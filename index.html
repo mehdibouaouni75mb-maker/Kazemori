@@ -2719,7 +2719,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v113';
+const BUILD_TAG = 'v114';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -2764,7 +2764,7 @@ const EVENTS = [
       { label: TR('La laisser', 'Leave it'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('La graine se tait quand tu t’éloignes.', 'The seed falls silent as you walk away.') }] },
   { id: 'marcassin', act: 0, k: '仔', get title() { return TR('Le marcassin pris au piège', 'The Trapped Piglet'); }, get text() { return TR('Un marcassin couvert de rouille couine, la patte coincée dans un piège à mâchoires. Au loin, un sifflement de chaudière : sa mère, le Sanglier-Locomotive, n’est pas loin.', 'A rust-covered piglet squeals, its leg caught in a jaw trap. In the distance, a boiler whistles: its mother, the Locomotive Boar, is not far away.'); },
     choices: () => [
-      { label: TR('Le libérer', 'Free it'), desc: TR('Perds 6 PV. Le Sanglier-Locomotive commencera le combat blessé (−15 % PV), sans son petit.', 'Lose 6 HP. The Locomotive Boar will start its fight wounded (−15% HP), without its little one.'), go: () => { G.hp = Math.max(1, G.hp - 6); G.boarFreed = true; return TR('Le piège te mord la patte, mais le marcassin file vers les racines. Sa mère, inquiète, s’est blessée en le cherchant.', 'The trap bites your paw, but the piglet dashes off toward the roots. Its worried mother hurt herself searching for it.'); } },
+      { label: TR('Le libérer', 'Free it'), desc: TR('Perds 6 PV. Le petit te fixe longuement avant de disparaître… La forêt n’oublie jamais un tel geste.', 'Lose 6 HP. The little one stares at you for a long moment before vanishing… The forest never forgets such a deed.'), go: () => { G.hp = Math.max(1, G.hp - 6); G.boarFreed = true; return TR('Le piège te mord la patte, mais le marcassin file vers les racines. Au loin, la chaudière gronde… puis se calme.', 'The trap bites your paw, but the piglet dashes off toward the roots. In the distance, the boiler rumbles… then quiets down.'); } },
       { label: TR('L’ignorer', 'Ignore it'), desc: TR('Rien ne se passe… pour l’instant.', 'Nothing happens… for now.'), go: () => { G.boarLeft = true; return TR('Tu passes ton chemin. Derrière toi, la Rouille gagne le petit animal. Tu le reverras peut-être aux côtés de sa mère.', 'You move on. Behind you, the Rust takes over the little animal. You may see it again at its mother’s side.'); } }] },
   { id: 'miroir', k: '鏡', get title() { return TR('Le miroir de la rivière', 'The River Mirror'); }, get text() { return TR('L’eau est si calme que ton reflet te regarde sans bouger. Il tend la patte : « Donne-moi un peu de toi, et je te rendrai deux de tes techniques. »', 'The water is so still that your reflection stares back without moving. It reaches out a paw: “Give me a little of yourself, and I will give you back two of your techniques.”'); },
     choices: () => [
