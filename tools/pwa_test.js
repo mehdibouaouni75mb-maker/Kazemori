@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:915,height:412},isMobile:true,hasTouch:true});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/');await p.waitForTimeout(2500);
+console.log('sw ready',await p.evaluate(async()=>{const r=await navigator.serviceWorker.ready;return !!r.active}));
+await p.waitForTimeout(3000);
+console.log('caches',await p.evaluate(async()=>{const o={};for(const k of await caches.keys()){o[k]=(await (await caches.open(k)).keys()).length}return o}));
+await ctx.setOffline(true);await p.reload();await p.waitForTimeout(2500);
+console.log('offline title',await p.title(), 'has game', await p.evaluate(()=>!!window.__sylvaria));
+await p.screenshot({path:'webtool/offline.png'});
+console.log('errors',errs);await b.close();})();
