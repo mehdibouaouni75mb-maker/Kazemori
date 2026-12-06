@@ -2659,8 +2659,8 @@ const ENEMIES = {
     ai: e => [{ atk: 6, times: 4 }, { block: 20, weak: 1, vig: 2 }, { atk: 24 }, { atk: 10, times: 2, vuln: 1 }][e.step % 4] },
 };
 const BOSS_PHASES = { mante: 'mante2', mante2: 'mante3' };
-const phaseOk = e => BOSS_PHASES[e.key] && (e.key === 'mante2' ? CYC(15) : phaseHpPct() > 0);
-const phaseHpPct = () => DIFF === 'facile' ? 0 : DIFF === 'normal' ? .5 : 1;
+const phaseOk = e => BOSS_PHASES[e.key] && (e.key === 'mante2' ? (CYC(15) || (G.diff || DIFF) === 'cauchemar') : phaseHpPct() > 0);
+const phaseHpPct = () => { const d = (G && G.diff) || DIFF; return d === 'facile' ? 0 : d === 'normal' ? .5 : 1; };
 function bossRebirth(e) {
   const nk = BOSS_PHASES[e.key]; e.key = nk; e.def = ENEMIES[nk]; e.phase = e.def.phase || 2;
   e.hp = Math.max(1, Math.round(e.maxHp * phaseHpPct())); e.block = 0; e.vig = 0; e.weak = 0; e.vuln = 0; e.mark = 0; e.buds = 0; e.burn = 0; e.bleed = 0; e.cut = 0; e.stun = 0; e.stunned = false; e.enraged = false; e.fury = false;
@@ -2787,7 +2787,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v116';
+const BUILD_TAG = 'v117';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -2895,13 +2895,13 @@ const DIFFS = {
   facile:    { xp: .75, name: 'Facile',    ehp: .8,  edmg: .75, hp: 15, gold: 1.25, heal: 10, rest: 1,  desc: 'Ennemis moins robustes (−20 % PV) et moins forts (−25 % dégâts), +15 PV max, plus de graines et de soins. Le feu de camp rend 100 % des PV.' },
   normal:    { xp: 1, name: 'Normal',    ehp: 1,   edmg: 1,   hp: 0,  gold: 1,    heal: 5,  rest: .5,  desc: 'L’expérience prévue : chaque combat compte. Le feu de camp rend 50 % des PV.' },
   difficile: { xp: 1.3, name: 'Difficile', ehp: 1.2, edmg: 1.2, hp: -5, gold: .85,  heal: 2,  rest: .25, desc: 'Ennemis plus robustes (+20 % PV) et plus forts (+20 % dégâts), −5 PV max, moins de graines et de soins. Le feu de camp rend 25 % des PV.' },
-  cauchemar: { xp: 1.6, name: 'Cauchemar', ehp: 1.4, edmg: 1.35, hp: -10, gold: .75, heal: 0, rest: .2, hidden: true, desc: 'Les cases de la carte sont cachées dans la brume : tu ne sais pas où tu mets les pieds. Ennemis +40 % PV et +35 % dégâts, −10 PV max, aucun soin après les combats, feu de camp à 20 % des PV.' },
+  cauchemar: { xp: 1.6, name: 'Cauchemar', ehp: 1.4, edmg: 1.35, hp: -10, gold: .75, heal: 0, rest: .2, hidden: true, desc: 'Les cases de la carte sont cachées dans la brume : tu ne sais pas où tu mets les pieds. Ennemis +40 % PV et +35 % dégâts, −10 PV max, aucun soin après les combats, feu de camp à 20 % des PV. La Mante-Faucheuse a 3 phases.' },
 };
 /* Cauchemar : verrouillé tant qu'aucune run n'a été gagnée (boss final vaincu) */
 let WINS = 0; try { WINS = parseInt(localStorage.getItem('sylvaria_wins'), 10) || 0; } catch (e) {}
 const diffLocked = k => !!(DIFFS[k] && DIFFS[k].hidden && WINS < 1 && !DEV);
 function addWin() { const first = WINS < 1; WINS++; try { localStorage.setItem('sylvaria_wins', String(WINS)); } catch (e) {} return first; }
-let DIFF = 'normal'; try { const s = localStorage.getItem('sylvaria_diff'); if (DIFFS[s] && !diffLocked(s) && s !== 'cauchemar') DIFF = s; } catch (e) {}
+let DIFF = 'normal'; try { const s = localStorage.getItem('sylvaria_diff'); if (DIFFS[s] && !diffLocked(s)) DIFF = s; } catch (e) {}
 const UNLOCK_ORDER = ['kaze', 'wawa', 'hana', 'hiko'];
 let UNL = 1; try { const u = parseInt(localStorage.getItem('sylvaria_unl'), 10); if (u >= 1 && u <= 4) UNL = u; } catch (e) {}
 function isUnl(id) { return DEV || UNLOCK_ORDER.indexOf(id) < UNL; }
@@ -3556,7 +3556,7 @@ i18nObj(DIFFS, {
   facile: { name: 'Easy', desc: 'Weaker enemies (−20% HP) that hit softer (−25% damage), +15 max HP, more seeds and healing. Campfires restore 100% of your HP.' },
   normal: { name: 'Normal', desc: 'The intended experience: every fight matters. Campfires restore 50% of your HP.' },
   difficile: { name: 'Hard', desc: 'Tougher enemies (+20% HP) that hit harder (+20% damage), −5 max HP, fewer seeds and less healing. Campfires restore 25% of your HP.' },
-  cauchemar: { name: 'Nightmare', desc: 'The map spaces are hidden in the mist: you never know where you are stepping. Enemies +40% HP and +35% damage, −10 max HP, no healing after fights, campfires restore 20% of your HP.' },
+  cauchemar: { name: 'Nightmare', desc: 'The map spaces are hidden in the mist: you never know where you are stepping. Enemies +40% HP and +35% damage, −10 max HP, no healing after fights, campfires restore 20% of your HP. The Reaper Mantis has 3 phases.' },
 }, ['name', 'desc']);
 i18nObj(SEASONS, [
   { name: 'Spring', effect: '+1 card drawn per turn' },
@@ -4041,7 +4041,7 @@ function cycWin() {
   const m = cycWonMap(), before = cycWon(G.hero), won = G.cycle || 0;
   if (won <= before) return null;
   m[G.hero] = won; try { localStorage.setItem('sylvaria_cycw', JSON.stringify(m)); } catch (e) {}
-  if (won + 1 <= CYC_MAX) setCycSel(G.hero, won + 1);
+  if (won > 0 && won + 1 <= CYC_MAX) setCycSel(G.hero, won + 1);
   return { next: won + 1 <= CYC_MAX ? won + 1 : null, won, reward: won === 5 ? 'silver' : won === 10 ? 'gold' : won === 15 ? 'aura' : null };
 }
 /* modificateurs appliqués par DF() */
@@ -4654,7 +4654,7 @@ function winFight0() {
   if (G.deck.some(id => baseId(id) === 'pousse')) G.pousse = (G.pousse || 0) + (G.fightKind === 'combat' ? 1 : 2);
   const healed = Math.min(DF().heal + (has('omamori') ? 6 : 0), G.maxHp - G.hp); G.hp += healed;
   if (G.fightKind === 'boss') {
-    if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); addWin(); G.newCycle = cycWin(); } render(); return; }
+    if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); return; }
     G.act = (G.act || 0) + 1; const h2 = CYC(14) ? 0 : G.maxHp - G.hp; G.hp += h2;
     const gold = Math.round(rnd(70, 90) * DF().gold); G.gold += gold;
     G.map = genMap(); G.floor = 0;
@@ -4909,7 +4909,7 @@ function render() {
       <div class="side"><div class="logo" data-act="logo">KAZEMORI</div>${TESTER ? `<div class="testbar"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
         ${langPickHTML()}<p class="lead">${TR('Quatre Gardiens de la forêt contre la Rouille. Choisis ton chemin à travers les Racines, la Bambouseraie et la Forge, construis ton deck et abats la Mante-Faucheuse.', 'Four Guardians of the forest against the Rust. Choose your path through the Roots, the Bamboo Grove and the Forge, build your deck and bring down the Reaper Mantis.')}</p>
         <div class="rules">${TR('<div><b>Sève</b>3 points par tour pour jouer tes cartes.</div><div><b>Rafale</b>La 3e carte de chaque tour a ses effets ×1,5.</div><div><b>Saisons</b>Elles tournent tous les 3 tours et se suivent d’un combat à l’autre. Chacune donne un bonus, et les cartes Saison changent d’effet.</div><div><b>Chemins</b>Après chaque étape, choisis ta route : combat, mystère, marchand…</div>', '<div><b>Sap</b>3 points per turn to play your cards.</div><div><b>Gust</b>The 3rd card of each turn has its effects ×1.5.</div><div><b>Seasons</b>They turn every 3 turns and carry over from one fight to the next. Each gives a bonus, and Season cards change their effect.</div><div><b>Paths</b>After each step, choose your route: fight, mystery, merchant…</div>')}</div>
-        <div class="diffpick"><span>${TR('Difficulté', 'Difficulty')}</span>${Object.entries(DIFFS).filter(([k]) => k !== 'cauchemar').map(([k, D]) => diffLocked(k) ? `<button class="locked" data-act="diff" data-k="${k}" aria-label="${D.name}${TR(' : verrouillé', ': locked')}">${ICON.lock}${D.name}</button>` : `<button class="${DIFF === k ? 'on' : ''}" data-act="diff" data-k="${k}">${D.name}</button>`).join('')}<small>${DIFFS[DIFF].desc}</small></div>${(() => { const s = readSave(); if (!s) return `<button class="cta" data-act="start">${TR('Commencer', 'Start')}</button>`; const H = HEROES[s.G.hero]; return `<div class="controw"><button class="cta" data-act="continue">${TR('Continuer', 'Continue')}<small>${H.name} · ${TR('acte', 'act')} ${(s.G.act || 0) + 1}, ${TR('étage', 'floor')} ${(s.G.floor || 0) + 1} · ${s.G.hp}/${s.G.maxHp} ${TR('PV', 'HP')}</small></button><button class="cta ghost" data-act="start">${TR('Nouvelle partie', 'New game')}</button></div>`; })()}${dailyBtnHTML()}</div>${devAsk ? `<div class="devask"><b>${DEV ? TR('Désactiver le mode super dev', 'Turn off super dev mode') : TR('Activer le mode super dev', 'Turn on super dev mode')}</b><input id="devcode" type="password" placeholder="${TR('Code secret', 'Secret code')}" autocomplete="off"><div><button class="cta" data-act="dev-ok">${TR('Valider', 'Confirm')}</button><button class="cta ghost" data-act="dev-no">${TR('Annuler', 'Cancel')}</button></div></div>` : ''}</div>`;
+        <div class="diffpick"><span>${TR('Difficulté', 'Difficulty')}</span>${Object.entries(DIFFS).map(([k, D]) => diffLocked(k) ? `<button class="locked" data-act="diff" data-k="${k}" aria-label="${D.name}${TR(' : verrouillé', ': locked')}">${ICON.lock}${D.name}</button>` : `<button class="${DIFF === k ? 'on' : ''}" data-act="diff" data-k="${k}">${D.name}</button>`).join('')}<small>${DIFFS[DIFF].desc}</small></div>${(() => { const s = readSave(); if (!s) return `<button class="cta" data-act="start">${TR('Commencer', 'Start')}</button>`; const H = HEROES[s.G.hero]; return `<div class="controw"><button class="cta" data-act="continue">${TR('Continuer', 'Continue')}<small>${H.name} · ${TR('acte', 'act')} ${(s.G.act || 0) + 1}, ${TR('étage', 'floor')} ${(s.G.floor || 0) + 1} · ${s.G.hp}/${s.G.maxHp} ${TR('PV', 'HP')}</small></button><button class="cta ghost" data-act="start">${TR('Nouvelle partie', 'New game')}</button></div>`; })()}${dailyBtnHTML()}</div>${devAsk ? `<div class="devask"><b>${DEV ? TR('Désactiver le mode super dev', 'Turn off super dev mode') : TR('Activer le mode super dev', 'Turn on super dev mode')}</b><input id="devcode" type="password" placeholder="${TR('Code secret', 'Secret code')}" autocomplete="off"><div><button class="cta" data-act="dev-ok">${TR('Valider', 'Confirm')}</button><button class="cta ghost" data-act="dev-no">${TR('Annuler', 'Cancel')}</button></div></div>` : ''}</div>`;
   } else if (ph === 'daily') { setZone('racines'); html = dailyHTML();
   } else if (ph === 'hist') { setZone('racines'); html = histHTML();
   } else if (ph === 'select') {
@@ -4987,7 +4987,7 @@ function render() {
     html = topbar(win ? TR('Victoire', 'Victory') : TR('Défaite', 'Defeat')) + `<div class="veil"><div class="hero-full${!win && IMG[G.hero + '_ko'] ? ' ko' : ''}">${!win && IMG[G.hero + '_ko'] ? `<img class="kz-img" src="${IMG[G.hero + '_ko']}" alt="${H.name}" draggable="false">` : artHero()}</div>
       <div class="side"><div class="bigtitle"><span class="k">${win ? '浄' : '敗'}</span>${win ? TR('Purifié', 'Purified') : G.abandoned ? TR('Abandon', 'Abandoned') : TR('Défaite', 'Defeat')}</div>
         <p class="lead">${win && G.daily ? TR(`Défi relevé : le gardien des Racines est libéré. ${H.name} termine avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, `Challenge met: the guardian of the Roots is freed. ${H.name} ends with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : win ? TR(`Les trois gardiens corrompus sont libérés : le Sanglier, le Naja et la Mante-Faucheuse. La Forge s’éteint. ${H.name} termine la run avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, `The three corrupted guardians are freed: the Boar, the Cobra and the Reaper Mantis. The Forge goes dark. ${H.name} ends the run with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : TR(`${H.name} ${G.abandoned ? 'abandonne' : 'tombe'} à l’acte ${(G.act || 0) + 1} sur 3 (étage ${G.floor + 1} sur ${FLOORS + 1}), après ${G.fights} combat${G.fights > 1 ? 's' : ''} gagné${G.fights > 1 ? 's' : ''}. La Rouille gagne du terrain, mais chaque run t’en apprend un peu plus.`, `${H.name} ${G.abandoned ? 'gives up' : 'falls'} in act ${(G.act || 0) + 1} of 3 (floor ${G.floor + 1} of ${FLOORS + 1}), after ${G.fights} fight${G.fights > 1 ? 's' : ''} won. The Rust gains ground, but every run teaches you a little more.`)}</p>
-        ${win && G.newUnlock ? `<div class="unlockbox" style="--hc:${HEROES[G.newUnlock].color}"><div class="ua">${artHero(G.newUnlock)}</div><div><small>${TR('Nouveau Gardien débloqué', 'New Guardian unlocked')}</small><b>${HEROES[G.newUnlock].name}</b><span>${HEROES[G.newUnlock].animal} · ${HEROES[G.newUnlock].title}</span></div></div>` : ''}${win ? cycWinHTML() : ''}${G.xpRes ? (() => { const R = G.xpRes, X = xpBar(G.hero); return `<div class="xpbox" style="--hc:${H.color}"><div class="hpl"><b>+${R.gain} XP</b><span>${H.name} · ${TR('niveau', 'level')} ${X.l}${R.after > R.before ? ` <em class="lvup">${TR('Niveau supérieur !', 'Level up!')}</em>` : ''}</span></div><div class="xpbar"><i style="width:${X.p}%"></i></div>${R.news.map(u => `<div class="xpnew">${unlockText(u)}</div>`).join('')}</div>`; })() : ''}${G.daily ? dailyEndHTML() : `<button class="cta" data-act="restart">${TR('Nouvelle run', 'New run')}</button>`}</div></div>`;
+        ${win && G.newUnlock ? `<div class="unlockbox" style="--hc:${HEROES[G.newUnlock].color}"><div class="ua">${artHero(G.newUnlock)}</div><div><small>${TR('Nouveau Gardien débloqué', 'New Guardian unlocked')}</small><b>${HEROES[G.newUnlock].name}</b><span>${HEROES[G.newUnlock].animal} · ${HEROES[G.newUnlock].title}</span></div></div>` : ''}${win && G.newNightmare ? `<div class="unlockbox night"><div class="ua nk">霧</div><div><small>${TR('Nouveau mode débloqué', 'New mode unlocked')}</small><b>${DIFFS.cauchemar.name}</b><span>${TR('Carte cachée dans la brume, ennemis plus forts, Mante en 3 phases', 'Map hidden in the mist, stronger enemies, 3-phase Mantis')}</span></div></div>` : ''}${win ? cycWinHTML() : ''}${G.xpRes ? (() => { const R = G.xpRes, X = xpBar(G.hero); return `<div class="xpbox" style="--hc:${H.color}"><div class="hpl"><b>+${R.gain} XP</b><span>${H.name} · ${TR('niveau', 'level')} ${X.l}${R.after > R.before ? ` <em class="lvup">${TR('Niveau supérieur !', 'Level up!')}</em>` : ''}</span></div><div class="xpbar"><i style="width:${X.p}%"></i></div>${R.news.map(u => `<div class="xpnew">${unlockText(u)}</div>`).join('')}</div>`; })() : ''}${G.daily ? dailyEndHTML() : `<button class="cta" data-act="restart">${TR('Nouvelle run', 'New run')}</button>`}</div></div>`;
   } else {
     syncUnits(); settleHp();
     const hl = handLayout(G.hand.length, selected);
@@ -5519,7 +5519,7 @@ const MECH_TIPS = [
   { id: 'phase2', when: () => tutoFight() && !!mFoe(e => e.key === 'mante2'), target: mFoeEl(e => e.key === 'mante2'),
     text: () => TR(`<b>Deuxième phase !</b> La Mante se relève, plus forte${DIFF === 'normal' ? ' (avec la moitié de ses PV)' : ' (avec tous ses PV)'}. Sa nouvelle série d’attaques est visible au-dessus d’elle : tiens bon, c’est le dernier effort.`, `<b>Second phase!</b> The Mantis rises again, stronger${DIFF === 'normal' ? ' (with half its HP)' : ' (with all its HP)'}. Its new attack pattern shows above it: hold on, this is the final push.`) },
   { id: 'phase3', when: () => tutoFight() && !!mFoe(e => e.key === 'mante3'), target: mFoeEl(e => e.key === 'mante3'),
-    text: () => TR('<b>Troisième phase !</b> Au Cycle 15, la Mante devient l’<b>Impératrice de la Rouille</b>. C’est le combat ultime : regarde bien ses intentions.', '<b>Third phase!</b> At Cycle 15, the Mantis becomes the <b>Rust Empress</b>. This is the ultimate fight: watch her intents closely.') },
+    text: () => TR('<b>Troisième phase !</b> La Mante devient l’<b>Impératrice de la Rouille</b>. C’est le combat ultime : regarde bien ses intentions.', '<b>Third phase!</b> The Mantis becomes the <b>Rust Empress</b>. This is the ultimate fight: watch her intents closely.') },
   { id: 'cycle', when: () => tutoFight() && cyc() > 0 && G.fights === 0, target: () => document.querySelector('#player') || null,
     text: () => TR(`<b>Cycle ${cyc()}</b> : ${cyc()} règle${cyc() > 1 ? 's' : ''} de plus s’applique${cyc() > 1 ? 'nt' : ''} à cette partie (ennemis plus forts, moins de soins…). Tu peux revoir la liste sur l’écran de choix du Gardien, bouton « Règles ».`, `<b>Cycle ${cyc()}</b>: ${cyc()} extra rule${cyc() > 1 ? 's apply' : ' applies'} to this run (stronger enemies, less healing…). You can check the list on the Guardian selection screen, “Rules” button.`) },
   { id: 'contre', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.counter), target: mFoeEl(e => e.intent && e.intent.counter),
