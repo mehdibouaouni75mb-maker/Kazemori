@@ -826,6 +826,11 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 /* v113 : accueil — tout tient dans 720 px (texte d'intro sur 2 lignes, difficulté sur 1 ligne) */
 .side:has(.modesrow) .lead{max-width:800px}
 .side:has(.modesrow) .diffpick{max-width:680px}.side:has(.modesrow) .diffpick small{max-width:680px}
+
+/* v115 : Mante phase 2 (provisoire tant que l'image dédiée n'est pas là) */
+.ph2art{width:100%;height:100%;transform:scale(1.08);transform-origin:50% 100%;filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-28deg) brightness(.6) contrast(1.6) drop-shadow(0 0 10px #ff4a1a) drop-shadow(0 0 26px #ff2a0099);animation:ph2glow 1.6s ease-in-out infinite alternate}
+.ph2art .kz-img{width:100%;height:100%}
+@keyframes ph2glow{to{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-28deg) brightness(.72) contrast(1.6) drop-shadow(0 0 16px #ff6a1a) drop-shadow(0 0 40px #ff2a00cc)}}
 </style>
 
 <div id="viewport">
@@ -1346,7 +1351,10 @@ function artPH(k) { const [b, g, kj] = PH[k]; return () => `<svg viewBox="0 0 20
   <text x="100" y="160" text-anchor="middle" font-family="Yuji Syuku, serif" font-size="44" fill="${g}" opacity=".85">${kj}</text></svg>`; }
 const ART = { taupe: artPH('taupe'), sanglier: artPH('sanglier'), kappa: artPH('kappa'), tengu: artPH('tengu'), naja: artPH('naja'), fourmi: artPH('fourmi'), lanterne: artPH('lanterne'), samourai: artPH('samourai'), scara: artScara, champi: artChampi, loup: artLoup, louveteau: artLoup, crapaud: artCrapaud, corbeau: artCorbeau, mante: artMante, golem: artChampi };
 for (const k of Object.keys(ART)) if (IMG[k]) ART[k] = () => `<img class="kz-img" src="${IMG[k]}" alt="" draggable="false">`;
+/* v115 : Mante phase 2 — image dédiée si IMG.mante2 existe, sinon la Mante recolorée en rouge ardent */
+ART.mante2 = () => IMG.mante2 ? `<img class="kz-img" src="${IMG.mante2}" alt="" draggable="false">` : `<div class="ph2art">${ART.mante()}</div>`;
 const SIZE = { taupe: IMG.taupe ? [270, 161] : [220, 200], sanglier: IMG.sanglier ? [440, 272] : [380, 320], kappa: IMG.kappa ? [250, 238] : [210, 240], tengu: IMG.tengu ? [440, 234] : [260, 300], naja: IMG.naja ? [400, 297] : [360, 340], fourmi: IMG.fourmi ? [320, 163] : [210, 180], lanterne: IMG.lanterne ? [186, 218] : [170, 240], samourai: IMG.samourai ? [420, 263] : [280, 300], scara: IMG.scara ? [250, 149] : [196, 158], champi: IMG.champi ? [180, 236] : [150, 171], golem: [250, 246], loup: IMG.loup ? [400, 247] : [290, 230], louveteau: IMG.louveteau ? [220, 185] : [170, 135], crapaud: IMG.crapaud ? [226, 250] : [200, 168], corbeau: IMG.corbeau ? [200, 179] : [132, 125], mante: IMG.mante ? [252, 366] : [270, 288] };
+SIZE.mante2 = IMG.mante2 && SIZE.mante2 ? SIZE.mante2 : SIZE.mante;
 ART.marcassin = IMG.marcassin ? () => `<img class="kz-img" src="${IMG.marcassin}" alt="" draggable="false">` : ART.sanglier; SIZE.marcassin = IMG.marcassin ? [215, 155] : [170, 143];
 
 /* ---- card vignettes ---- */
@@ -1915,6 +1923,18 @@ function impactPlayer(n, blocked) {
   spawn('hurtvig', '', 0, 0, 650);
   shake(Math.min(20, 5 + n * .7), 200 + tier * 60);
   spawnNum(String(n), 'ph ' + ['', 't1', 't2', 't3'][tier], c.x + rf(-20, 20), c.y - 50);
+}
+
+/* v115 : passage en 2e phase d'un boss (Mante-Faucheuse Ardente) */
+function bossPhaseFx(uid) {
+  const e = G.enemies.find(x => x.uid === uid), el = document.querySelector(`.enemy[data-uid="${uid}"]`); if (!e || !el) return;
+  const body = el.querySelector('.body'), c = center(body);
+  vFlash('#ffffff', .7, 260); shake(16, 700); hitStop(160);
+  vBurst(c.x, c.y, { n: 40, color: '#8a6a4a', speed: 260, size: 12, shape: 'shard', dur: 900 });
+  vRing(c.x, c.y, 30, 380, '#ff5a1a', 12, 800); vRing(c.x, c.y, 20, 260, '#ffd27a', 6, 700, 150);
+  vAura(c.x, c.y - 30, '#ff3a10', 1600, 200); vText(c.x, c.y - 190, '覚醒！', { size: 96, color: '#ff6a2a' });
+  setTimeout(() => { const sh = body.querySelector('.shadow'); body.innerHTML = ''; if (sh) body.appendChild(sh); body.insertAdjacentHTML('beforeend', ART[e.key]()); el.classList.add('phase2'); el.setAttribute('aria-label', TR('Cibler ', 'Target ') + e.def.name); }, 220);
+  hint(TR(`La carapace éclate… <b>${e.def.name}</b> se relève avec ${e.hp} PV !`, `The shell bursts… <b>${e.def.name}</b> rises again with ${e.hp} HP!`));
 }
 
 /* ===================== AMBIANCE INTERACTIVE (v27) ===================== */
@@ -2597,7 +2617,17 @@ const ENEMIES = {
     ai: e => [{ block: 15, atk: 8 }, { atk: 22 }, { atk: 7, times: 3 }][e.step % 3] },
   mante: { name: 'Mante-Faucheuse', desc: 'La gardienne de la Forge, aux faux en lames de scie. Elle frappe plusieurs fois et devient furieuse quand elle est blessée.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Tous les 3 tours : posture de Contre (chaque Attaque contre elle te renvoie 4 dégâts). Sous 50 % PV : furie (+4 Vigueur, 15 Garde)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, vig: 4, block: 15 } : [{ atk: 6, times: 3 }, { block: 12, weak: 1, counter: 4 }, { atk: 19 }][e.step % 3] },
+  /* v115 : 2e phase de la Mante (Normal : 50 % PV, Difficile / Cauchemar : 100 %, Facile : pas de 2e phase) */
+  mante2: { name: 'Mante-Faucheuse Ardente', phase: 2, desc: 'La Mante a brisé sa carapace rouillée : son cœur de forge brûle à nu et ses quatre faux sont chauffées au rouge. Plus rapide, plus cruelle.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Deuxième phase. Alterne une volée de 3 coups, un coup qui te rend Flétri, et une posture de Contre (5) qui la renforce (+3 Vigueur).',
+    ai: e => [{ atk: 7, times: 3 }, { atk: 14, vuln: 1 }, { block: 16, vig: 3, counter: 5 }][e.step % 3] },
 };
+const BOSS_PHASES = { mante: 'mante2' };
+const phaseHpPct = () => DIFF === 'facile' ? 0 : DIFF === 'normal' ? .5 : 1;
+function bossRebirth(e) {
+  const nk = BOSS_PHASES[e.key]; e.key = nk; e.def = ENEMIES[nk]; e.phase = e.def.phase || 2;
+  e.hp = Math.max(1, Math.round(e.maxHp * phaseHpPct())); e.block = 0; e.vig = 0; e.weak = 0; e.vuln = 0; e.mark = 0; e.buds = 0; e.burn = 0; e.bleed = 0; e.cut = 0; e.stun = 0; e.stunned = false; e.enraged = false; e.fury = false;
+  e.step = 0; e.intent = e.def.ai(e); e.step = 1; e.immune = true; fxQ.push({ k: 'phase', uid: e.uid });
+}
 const ENC = {
   first: [['scara', 'scara'], ['champi', 'scara'], ['taupe']],
   racines: [['scara', 'scara'], ['champi', 'scara'], ['taupe', 'scara'], ['champi', 'champi'], ['scara', 'scara', 'scara'], ['taupe', 'champi']],
@@ -2719,7 +2749,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v114';
+const BUILD_TAG = 'v115';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -2898,11 +2928,13 @@ function hit(c, base, enemy) {
   if (G.nettle && e.hp > 0) e.bleed = (e.bleed || 0) + 1;
 }
 function damageEnemy(e, d, crit, kind) {
+  if (e.immune) return;
   if (e.grounded) d = Math.floor(d * 1.5);
   const ab = Math.min(e.block, d); e.block -= ab; const real = d - ab;
   e.hp = Math.max(0, e.hp - real); fxQ.push({ k: 'ehit', uid: e.uid, n: real, crit, kind, blocked: ab });
   if (G.phase === 'player' && G.st && real > G.st.best) { G.st.best = real; G.st.bestCard = G.curCard || null; }
-  if (e.hp === 0 && !e.dead) {
+  if (e.hp === 0 && !e.dead && BOSS_PHASES[e.key] && phaseHpPct() > 0) bossRebirth(e);
+  else if (e.hp === 0 && !e.dead) {
     e.dead = true; sfx('vaincu', 180); e.buds = 0; e.burn = 0; e.bleed = 0; e.cut = 0; e.stun = 0; e.stunned = false; G.gold += Math.round(rnd(5, 10) * DF().gold); if (e.def.onDeath) e.def.onDeath(e);
     if (G.powers.predateur && G.phase === 'player') { G.energy += G.powers.predateur; draw(G.powers.predateur); fxQ.push({ k: 'pbuff', s: '+Sève' }); }
   }
@@ -3473,6 +3505,7 @@ i18nObj(ENEMIES, {
   lanterne: { name: 'Haunted Lantern', desc: 'An old paper lantern possessed by the Rust. Its cold light numbs you.', passive: 'Its glow makes you Numb' },
   samourai: { name: 'Samurai Beetle', desc: 'A rhinoceros beetle in rusted samurai armor. It parries, then cuts with a terrible blow.', passive: 'Parries, then slashes' },
   mante: { name: 'Reaper Mantis', desc: 'The guardian of the Forge, with scythes made of saw blades. It strikes several times and goes into a frenzy when wounded.', passive: 'Every 3 turns: Counter stance (each Attack against it deals 4 damage back to you). Below 50% HP: frenzy (+4 Vigor, 15 Guard)' },
+  mante2: { name: 'Blazing Reaper Mantis', desc: 'The Mantis has shattered its rusty shell: its forge heart burns in the open and its four scythes glow red-hot. Faster, crueler.', passive: 'Second phase. Alternates a 3-hit flurry, a blow that makes you Withered, and a Counter stance (5) that strengthens it (+3 Vigor).' },
 }, ['name', 'desc', 'passive']);
 
 /* ---- places, map, acts ---- */
@@ -4352,6 +4385,7 @@ async function endTurn() { try { return await endTurnInner(); } catch (err) { kz
 let kzBusySince = 0;
 setInterval(() => { if (!busy || !G || !['player', 'enemy'].includes(G.phase)) { kzBusySince = 0; return; } if (!kzBusySince) kzBusySince = Date.now(); else if (Date.now() - kzBusySince > 25000) { kzBusySince = 0; kzRecover('watchdog', new Error('busy > 25 s')); } }, 1000);
 async function playCardInner(i, targetUid) {
+  G.enemies.forEach(e => { e.immune = false; });
   if (G.phase !== 'player' || busy) return false;
   const card = G.hand[i]; if (!card) return false; const d = CARDS[card.id];
   if (d.cost < 0) { hint(TR('Cette carte est injouable.', 'This card cannot be played.')); fxQ.push({ k: 'nope', uid: card.uid }); selected = null; render(); return false; }
@@ -4412,7 +4446,7 @@ async function endTurnInner() {
   await sleep(450);
   for (const e of alive().slice()) {
     if (e.hp <= 0) continue;
-    e.block = 0;
+    e.immune = false; e.block = 0;
     if (burnTick(e)) { const bm = document.querySelector(`.enemy[data-uid="${e.uid}"] .body`); if (bm) { const bc = center(bm); vEmbers(bc.x, bc.y, 18, 700); } hint(TR(`${e.def.name} brûle !`, `${e.def.name} burns!`)); render(); await sleep(420); if (e.hp <= 0) continue; }
     if (bleedTick(e)) { hint(TR(`${e.def.name} saigne !`, `${e.def.name} bleeds!`)); render(); await sleep(360); if (e.hp <= 0) continue; }
     if (e.stunned) {
@@ -4866,6 +4900,7 @@ function runFx() {
   q.forEach(f => {
     if (f.k === 'ehit') { const n = per[f.uid] = (per[f.uid] || 0) + 1; sfx(f.kind === 'burn' ? 'brule' : f.kind === 'bloom' ? 'hana' : G.hero, (n - 1) * 85); setTimeout(() => impactEnemy(f.uid, f.n, f.crit, n, f.kind, f.blocked), (n - 1) * 85); }
     else if (f.k === 'nope') { const el = document.querySelector(`[data-uid="${f.uid}"]`); if (el) retrigger(el, 'hurt'); }
+    else if (f.k === 'phase') bossPhaseFx(f.uid);
     else if (f.k === 'phit') { sfx(f.n > 0 ? 'touche' : 'garde'); impactPlayer(f.n, f.blocked); }
     else if (['pblock', 'pheal', 'pbuff', 'overheat', 'heat'].includes(f.k)) {
       const el = $('#player .body'); if (!el) return; const c = center(el);
@@ -5106,7 +5141,7 @@ $('#rotate-skip').addEventListener('click', () => { rotateSkipped = true; fit();
 window.addEventListener('resize', fit);
 setZone('racines');
 newRun(); fit(); render(); requestAnimationFrame(loop);
-window.__sylvaria = { CARDS, RELICS, RTIER, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun };
+window.__sylvaria = { CARDS, RELICS, RTIER, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun, setDiff, get DIFF() { return DIFF; } };
 
 /* ---------- Musique ---------- */
 const MUSIC = { accueil: 'music/accueil.mp3', combat: 'music/combat.mp3', elite: 'music/elite.mp3', boss0: 'music/boss1.mp3', boss1: 'music/boss2.mp3', boss2: 'music/boss3.mp3', fin: 'music/fin.mp3', mystere: 'music/mystere.mp3', camp: 'music/camp.mp3', marchand: 'music/marchand.mp3', defaite: 'music/defaite.mp3' };
@@ -5338,6 +5373,8 @@ const MECH_TIPS = [
     text: () => { const e = mFoe(x => x.key === 'naja'); return TR(`Le Naja-Dynamo prépare des <b>Surtensions</b> (éclair jaune) : au tour qui suit, seules tes cartes de <b>${LOCK_NAME(e.pol || 'atk')}</b> seront jouables. Garde-en quelques-unes en main ! Sous 50 % PV, le type s’inverse.`, `The Dynamo Cobra prepares <b>Overloads</b> (yellow lightning): on the following turn, only your <b>${LOCK_NAME(e.pol || 'atk')}</b> cards can be played. Keep a few in hand! Below 50% HP, the type is reversed.`); } },
   { id: 'furie', when: () => tutoFight() && !!mFoe(e => e.key === 'marcassin') && !!mFoe(e => e.key === 'sanglier'), target: mFoeEl(e => e.key === 'marcassin'),
     text: () => TR('Le <b>marcassin</b> défend sa mère. Si tu le mets K.O., le Sanglier-Locomotive entre en <b>furie</b> (+5 Vigueur, 10 Garde). À toi de choisir : l’ignorer, ou t’en débarrasser au bon moment.', 'The <b>piglet</b> defends its mother. If you knock it out, the Locomotive Boar goes into a <b>fury</b> (+5 Vigor, 10 Guard). Your call: ignore it, or get rid of it at the right time.') },
+  { id: 'phase2', when: () => tutoFight() && !!mFoe(e => e.key === 'mante2'), target: mFoeEl(e => e.key === 'mante2'),
+    text: () => TR(`<b>Deuxième phase !</b> La Mante se relève, plus forte${DIFF === 'normal' ? ' (avec la moitié de ses PV)' : ' (avec tous ses PV)'}. Sa nouvelle série d’attaques est visible au-dessus d’elle : tiens bon, c’est le dernier effort.`, `<b>Second phase!</b> The Mantis rises again, stronger${DIFF === 'normal' ? ' (with half its HP)' : ' (with all its HP)'}. Its new attack pattern shows above it: hold on, this is the final push.`) },
   { id: 'contre', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.counter), target: mFoeEl(e => e.intent && e.intent.counter),
     text: () => TR('La Mante prend une posture de <b>Contre</b> : ce tour-ci, chaque carte d’<b>Attaque</b> jouée contre elle te renvoie des dégâts. Bon moment pour te protéger ou jouer tes autres cartes.', 'The Mantis takes a <b>Counter</b> stance: this turn, each <b>Attack</b> card played against it deals damage back to you. A good time to protect yourself or play your other cards.') },
 ];
