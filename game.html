@@ -883,6 +883,44 @@ html[lang="en"] .num.crit::after{content:"GUST"}
   -webkit-mask-image:conic-gradient(from 200deg at 73.4% 43.5%,#000 var(--ra),transparent calc(var(--ra) + 1deg));mask-image:conic-gradient(from 200deg at 73.4% 43.5%,#000 var(--ra),transparent calc(var(--ra) + 1deg))}
 .unit .body img.kz-rock.rockin{animation:rockIn 1.2s linear forwards,defIn .35s ease-out}
 @keyframes rockIn{0%,15%{--ra:0deg}75%,100%{--ra:360deg}}
+
+/* v120 : Hiko en Surchauffe — lueur de braise qui pulse autour de lui */
+#player.overheat .mover{animation:kzOverGlow 1.1s ease-in-out infinite alternate}
+@keyframes kzOverGlow{from{filter:drop-shadow(0 0 6px #ff5a1a) drop-shadow(0 0 2px #ffb02a)}to{filter:drop-shadow(0 0 16px #ff3a0a) drop-shadow(0 0 5px #ffd27a) brightness(1.08)}}
+@media (prefers-reduced-motion: reduce){#player.overheat .mover{animation:none;filter:drop-shadow(0 0 10px #ff5a1a)}}
+
+/* ---------- Emplacements de sauvegarde ---------- */
+.slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
+.slotsveil[hidden]{display:none}
+body.slots-open .menubtn{display:none}
+.slwrap{width:min(980px,100%);display:flex;flex-direction:column;gap:clamp(8px,2.2vh,18px);color:#f3e7cc;font:15px/1.35 system-ui,sans-serif;margin:auto}
+.sltop{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.sltitle{font:700 clamp(22px,4.4vh,34px)/1.1 Georgia,serif;letter-spacing:.06em;color:#ffd27a;text-shadow:0 2px 0 #000,0 0 18px #000;text-align:center}
+.slwrap .langpick{margin:0}
+.slrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,18px)}
+.slcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1vh,8px);background:linear-gradient(#1c130e,#0d0907);border:2px solid #6b5530;border-radius:16px;padding:clamp(8px,1.8vh,16px) 10px;box-shadow:0 0 0 3px #000,0 14px 34px #000a;text-align:center;min-width:0}
+.slcard.on{border-color:#d2ad5c;box-shadow:0 0 0 3px #000,0 0 22px color-mix(in srgb,var(--hc,#d2ad5c) 45%,transparent),0 14px 34px #000a}
+.slh{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.slh b{font:700 clamp(16px,3vh,20px)/1.1 Georgia,serif;color:#ffd27a;letter-spacing:.04em}
+.sltag{font:700 11px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#1a0f08;background:#d2ad5c;border-radius:20px;padding:4px 8px}
+.slart{height:clamp(70px,24vh,190px);width:100%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--hc,#d2ad5c) 55%,transparent))}
+.slart img,.slart svg{max-height:100%;max-width:100%;width:auto;object-fit:contain}
+.slcard.empty .slart{filter:grayscale(1) brightness(.25);opacity:.7}
+.slemp{margin:0;font:600 16px/1.2 system-ui,sans-serif;color:#c9b48a;opacity:.8}
+.slrun{margin:0;font-size:clamp(13px,2.4vh,15px)}
+.slst{margin:0;font-size:clamp(11px,2vh,13px);color:#d8c7a3}
+.sldate{margin:0;font-size:clamp(10px,1.8vh,12px);opacity:.65}
+.slbtns{display:flex;gap:8px;align-items:stretch;justify-content:center;margin-top:auto;width:100%}
+.slcard .cta{font-size:clamp(15px,2.8vh,18px);padding:clamp(6px,1.4vh,10px) 16px;flex:1;max-width:190px}
+.slcard.empty .cta{margin-top:auto;flex:0 0 auto}
+.sldel{flex:0 0 auto;width:clamp(38px,7vh,46px);display:grid;place-items:center;background:#0008;border:1.5px solid #7a3528;border-radius:12px;color:#ff9d8a;cursor:pointer;padding:0}
+.sldel svg{width:22px;height:22px}
+.sldel:hover,.sldel:focus-visible{background:#3a1510;border-color:#ff9d8a}
+.slask .slwarn{color:#ff9d8a;font-weight:700}
+.cta.danger{background:linear-gradient(#c2452f,#7a2318);border-color:#ff9d8a;color:#fff}
+.slotchip{position:absolute;bottom:18px;right:22px;z-index:5;pointer-events:auto;cursor:pointer;font:600 16px/1 system-ui,sans-serif;color:#e8d6ae;background:#000a;border:1.5px solid #6b5530;border-radius:22px;padding:10px 16px}
+.slotchip b{color:#ffd27a}
+.slotchip:hover,.slotchip:focus-visible{border-color:#ffd27a}
 </style>
 
 <div id="viewport">
@@ -909,6 +947,135 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 <script>
 (() => {
 'use strict';
+/* ===================== EMPLACEMENTS DE SAUVEGARDE (3) =====================
+   Chaque emplacement est un profil complet : run en cours, XP, Gardiens débloqués,
+   victoires, Cycles, historique, défis, tutoriel.
+   Les réglages (langue, son, bruitages, mode dev, avis) restent communs.
+   Le code du jeu lit et écrit toujours 'sylvaria_xxx' : ce fichier, chargé en premier,
+   redirige ces clés vers 'kz1:sylvaria_xxx', 'kz2:…' ou 'kz3:…' selon l'emplacement actif.
+   Première ouverture : la sauvegarde existante est copiée dans l'emplacement 1
+   (l'original est laissé en place, comme copie de secours). */
+const SLOT_N = 3, SLOT_META = 'kz_slots', SLOT_GO = 'kz_go';
+const SLOT_GLOBAL = ['sylvaria_lang', 'sylvaria_sfx', 'sylvaria_son', 'sylvaria_dev', 'sylvaria_lasterr', 'sylvaria_avis'];
+const slotScoped = k => typeof k === 'string' && k.indexOf('sylvaria_') === 0 && SLOT_GLOBAL.indexOf(k) < 0;
+const slotPre = n => 'kz' + n + ':';
+let SLOT = 1, slotsOn = false, slotMeta = { active: 1, t: {} };
+const SLOT_RAW = { get: () => null, set: () => {}, del: () => {}, keys: () => [] };
+function slotMetaSave() { try { SLOT_RAW.set(SLOT_META, JSON.stringify(slotMeta)); } catch (e) {} }
+(function slotShim() {
+  let LS = null; try { LS = window.localStorage; LS.getItem('x'); } catch (e) { LS = null; }
+  if (!LS || typeof Storage === 'undefined') return;
+  const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem;
+  SLOT_RAW.get = k => g.call(LS, k); SLOT_RAW.set = (k, v) => s.call(LS, k, v); SLOT_RAW.del = k => r.call(LS, k);
+  SLOT_RAW.keys = () => { const out = []; for (let i = 0; i < LS.length; i++) out.push(LS.key(i)); return out; };
+  let m = null; try { m = JSON.parse(SLOT_RAW.get(SLOT_META)); } catch (e) {}
+  if (!m || typeof m !== 'object') {
+    /* migration : la sauvegarde d'avant les emplacements devient l'emplacement 1 */
+    m = { active: 1, t: {} };
+    const old = SLOT_RAW.keys().filter(slotScoped);
+    try { for (const k of old) SLOT_RAW.set(slotPre(1) + k, SLOT_RAW.get(k)); if (old.length) m.t[1] = Date.now(); m.migrated = old.length; } catch (e) {}
+  }
+  if (!m.t || typeof m.t !== 'object') m.t = {};
+  if (!(m.active >= 1 && m.active <= SLOT_N)) m.active = 1;
+  slotMeta = m; SLOT = m.active; slotMetaSave();
+  let lastMark = 0;
+  const map = (st, k) => (st === LS && slotScoped(k) ? slotPre(SLOT) + k : k);
+  P.getItem = function (k) { return g.call(this, map(this, k)); };
+  P.removeItem = function (k) { return r.call(this, map(this, k)); };
+  P.setItem = function (k, v) {
+    const res = s.call(this, map(this, k), v);
+    if (this === LS && slotScoped(k)) { const now = Date.now(); if (!slotMeta.t[SLOT] || now - lastMark > 30000) { lastMark = now; slotMeta.t[SLOT] = now; slotMetaSave(); } }
+    return res;
+  };
+  slotsOn = true;
+})();
+
+/* ---------- Résumé d'un emplacement (lu sans changer d'emplacement) ---------- */
+function slotInfo(n) {
+  const raw = k => SLOT_RAW.get(slotPre(n) + k);
+  const J = k => { try { return JSON.parse(raw(k)); } catch (e) { return null; } };
+  const used = !!slotMeta.t[n] || SLOT_RAW.keys().some(k => k.indexOf(slotPre(n)) === 0);
+  let run = null; const s = J('sylvaria_run'); if (s && s.G && s.G.map && HEROES[s.G.hero]) run = s.G;
+  const xp = J('sylvaria_xp') || {};
+  const unl = Math.min(4, Math.max(1, parseInt(raw('sylvaria_unl'), 10) || 1));
+  const wins = parseInt(raw('sylvaria_wins'), 10) || 0;
+  const hist = J('sylvaria_hist'); const games = Array.isArray(hist) ? hist.length : 0;
+  let best = null; for (const h in xp) if (HEROES[h] && (!best || xp[h] > xp[best])) best = h;
+  const lv = h => { let l = 1; for (let i = 1; i < LV_XP.length; i++) if ((xp[h] || 0) >= LV_XP[i]) l = i + 1; return l; };
+  return { n, used, run, unl, wins, games, hero: (run && run.hero) || best || 'kaze', lv, t: slotMeta.t[n] || 0 };
+}
+function slotDate(t) {
+  if (!t) return '';
+  const d = new Date(t);
+  try { return d.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+}
+
+/* ---------- Écran de choix ---------- */
+const slotsBox = document.createElement('div'); slotsBox.className = 'slotsveil'; slotsBox.hidden = true;
+let slotAsk = 0; /* emplacement dont on demande la suppression */
+function slotCardHTML(n) {
+  const I = slotInfo(n), H = HEROES[I.hero], on = n === SLOT;
+  const head = `<div class="slh"><b>${TR('Emplacement', 'Slot')} ${n}</b>${on && I.used ? `<span class="sltag">${TR('Actuel', 'Current')}</span>` : ''}</div>`;
+  if (!I.used) return `<div class="slcard empty">${head}<div class="slart">${artHero('kaze')}</div><p class="slemp">${TR('Vide', 'Empty')}</p>
+    <button type="button" class="cta" data-sl="use" data-n="${n}">${TR('Nouvelle partie', 'New game')}</button></div>`;
+  const r = I.run;
+  const runLine = r ? `<p class="slrun"><b style="color:${H.color}">${H.name}</b> · ${TR('acte', 'act')} ${(r.act || 0) + 1}, ${TR('étage', 'floor')} ${(r.floor || 0) + 1}<br>${r.hp}/${r.maxHp} ${TR('PV', 'HP')}${r.diff && DIFFS[r.diff] ? ' · ' + DIFFS[r.diff].name : ''}</p>` : `<p class="slrun">${TR('Aucune run en cours', 'No run in progress')}</p>`;
+  return `<div class="slcard${on ? ' on' : ''}" style="--hc:${H.color}">${head}<div class="slart">${artHero(I.hero)}</div>${runLine}
+    <p class="slst">${TR('Gardiens', 'Guardians')} ${I.unl}/4 · ${TR('Niv.', 'Lv.')} ${I.lv(I.hero)} · ${TR('Victoires', 'Wins')} ${I.wins}${I.games ? ` · ${TR('Parties', 'Games')} ${I.games}` : ''}</p>
+    ${I.t ? `<p class="sldate">${TR('Joué le', 'Played')} ${slotDate(I.t)}</p>` : ''}
+    <div class="slbtns"><button type="button" class="cta" data-sl="use" data-n="${n}">${r ? TR('Continuer', 'Continue') : TR('Jouer', 'Play')}</button><button type="button" class="sldel" data-sl="ask" data-n="${n}" aria-label="${TR('Supprimer l’emplacement', 'Delete slot')} ${n}" title="${TR('Supprimer', 'Delete')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;
+}
+function slotsDraw() {
+  if (slotAsk) {
+    const I = slotInfo(slotAsk);
+    slotsBox.innerHTML = `<div class="pmcard slask" role="alertdialog" aria-modal="true" aria-label="${TR('Supprimer', 'Delete')}"><b class="pmt">${TR(`Supprimer l’emplacement ${slotAsk} ?`, `Delete slot ${slotAsk}?`)}</b>
+      <p>${TR('Toute la progression de cet emplacement sera effacée : run en cours, XP, Gardiens débloqués, Cycles et historique.', 'All progress in this slot will be erased: current run, XP, unlocked Guardians, Cycles and history.')}${I.run ? ` <b>${TR('La run de', 'The run with')} ${HEROES[I.run.hero].name} ${TR('sera perdue.', 'will be lost.')}</b>` : ''}</p>
+      <p class="slwarn">${TR('Cette action est définitive.', 'This cannot be undone.')}</p>
+      <div class="pmrow"><button type="button" class="cta danger" data-sl="del" data-n="${slotAsk}">${TR('Supprimer', 'Delete')}</button><button type="button" class="cta ghost" data-sl="no">${TR('Annuler', 'Cancel')}</button></div></div>`;
+    return;
+  }
+  slotsBox.innerHTML = `<div class="slwrap" role="dialog" aria-modal="true" aria-label="${TR('Choisis ta sauvegarde', 'Choose your save')}">
+    <div class="sltop"><b class="sltitle">${TR('Choisis ta sauvegarde', 'Choose your save')}</b><div class="langpick" role="group" aria-label="Langue / Language">${[['fr', 'Français'], ['en', 'English']].map(([k, nm]) => `<button type="button" class="${LANG === k ? 'on' : ''}" data-sl="lang" data-k="${k}">${nm}</button>`).join('')}</div></div>
+    <div class="slrow">${[1, 2, 3].map(slotCardHTML).join('')}</div></div>`;
+}
+function slotsOpen() { if (!slotsOn) return; slotAsk = 0; slotsDraw(); slotsBox.hidden = false; document.body.classList.add('slots-open'); }
+function slotsClose() { slotsBox.hidden = true; document.body.classList.remove('slots-open'); }
+function slotUse(n) {
+  if (!slotMeta.t[n]) slotMeta.t[n] = Date.now();
+  if (n === SLOT) { slotMetaSave(); slotsClose(); return; }
+  slotMeta.active = n; slotMetaSave();
+  try { sessionStorage.setItem(SLOT_GO, '1'); } catch (e) {}
+  slotsBox.innerHTML = `<div class="slwrap"><b class="sltitle">${TR('Chargement…', 'Loading…')}</b></div>`;
+  location.reload();
+}
+function slotDelete(n) {
+  for (const k of SLOT_RAW.keys()) if (k.indexOf(slotPre(n)) === 0) SLOT_RAW.del(k);
+  delete slotMeta.t[n]; slotMetaSave();
+  if (n === SLOT) { location.reload(); return; } /* l'emplacement actif est vidé : on recharge pour repartir de zéro */
+  slotAsk = 0; slotsDraw();
+}
+slotsBox.addEventListener('click', e => {
+  const b = e.target.closest('[data-sl]'); if (!b) return;
+  try { sfx('clic'); } catch (err) {}
+  const a = b.dataset.sl, n = +b.dataset.n;
+  if (a === 'use') slotUse(n);
+  else if (a === 'ask') { slotAsk = n; slotsDraw(); }
+  else if (a === 'no') { slotAsk = 0; slotsDraw(); }
+  else if (a === 'del') slotDelete(n);
+  else if (a === 'lang') { setLang(b.dataset.k); slotsDraw(); try { render(); } catch (err) {} }
+});
+['pointerdown', 'pointerup', 'click', 'keydown'].forEach(ev => slotsBox.addEventListener(ev, e => e.stopPropagation()));
+/* bouton sur l'écran d'accueil */
+function slotChipHTML() { return slotsOn ? `<button class="slotchip" data-act="slots">${TR('Sauvegarde', 'Save')} ${SLOT} · <b>${TR('Changer', 'Change')}</b></button>` : ''; }
+function slotsAct(act) { if (act !== 'slots') return false; slotsOpen(); return true; }
+/* au lancement : l'écran de choix s'ouvre, sauf juste après avoir choisi un emplacement */
+addEventListener('DOMContentLoaded', () => {
+  document.body.appendChild(slotsBox);
+  if (!slotsOn) return;
+  let go = false; try { go = sessionStorage.getItem(SLOT_GO) === '1'; sessionStorage.removeItem(SLOT_GO); } catch (e) {}
+  if (!go) slotsOpen();
+});
+
 /* ===================== LANGUE (FR / EN) =====================
    Règle : tout nouveau texte doit exister en français ET en anglais.
    TR('texte fr', 'english text') pour les textes du code ;
@@ -1663,6 +1830,10 @@ function setZone(z) { if (z === zoneNow) return; zoneNow = z; if (typeof GROUND_
 const PX = $('#particles').getContext('2d');
 const VC = $('#vfx').getContext('2d');
 let parts = [], pKind = '', VFX = [];
+/* v120 : calque d'effets DERRIÈRE les personnages (flammes qui dépassent de la silhouette) */
+const VB = (() => { const cv = document.createElement('canvas'); cv.id = 'vfxb'; cv.width = 1280; cv.height = 720; cv.style.cssText = 'position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none;z-index:7'; $('#world').insertBefore(cv, $('#units')); return cv.getContext('2d'); })();
+let VFXB = [], VBHOOK = null;
+function addVB(dur, draw, delay = 0) { const now = performance.now(); VFXB.push({ t0: now + delay, dur, draw, born: now }); }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function newP(any) { return { x: Math.random() * 1280, y: any ? Math.random() * 720 : -20, vx: (Math.random() - .3) * .6, vy: .4 + Math.random() * .9, r: Math.random() * 6.28, vr: (Math.random() - .5) * .05, s: .6 + Math.random() * .9, t: Math.random() * 100 }; }
 function seedParticles() { parts = Array.from({ length: pKind === 'firefly' ? 34 : 46 }, () => newP(true)); }
@@ -1687,8 +1858,11 @@ function addV(dur, draw, delay = 0) { const now = performance.now(); VFX.push({ 
 function vfxFrame(now) {
   const dt = vfxLast ? now - vfxLast : 0; vfxLast = now;
   if (freezeT && now - dt < freezeT) { const fz = Math.min(now, freezeT) - Math.max(now - dt, freezeS); if (fz > 0) VFX.forEach(o => { if (o.born < freezeS) o.t0 += fz; }); }
-  VC.clearRect(0, 0, 1280, 720);
-  VFX = VFX.filter(o => { const k = (now - o.t0) / o.dur; if (k < 0) return true; if (k >= 1) return false; VC.save(); try { o.draw(VC, k); } catch (e) { console.error("vfx", e); } VC.restore(); return true; });
+  if (freezeT && now - dt < freezeT) { const fz = Math.min(now, freezeT) - Math.max(now - dt, freezeS); if (fz > 0) VFXB.forEach(o => { if (o.born < freezeS) o.t0 += fz; }); }
+  VC.clearRect(0, 0, 1280, 720); VB.clearRect(0, 0, 1280, 720);
+  if (VBHOOK) { VB.save(); try { VBHOOK(VB, now); } catch (e) { console.error("vfxb", e); } VB.restore(); }
+  const run = (C, L) => L.filter(o => { const k = (now - o.t0) / o.dur; if (k < 0) return true; if (k >= 1) return false; C.save(); try { o.draw(C, k); } catch (e) { console.error("vfx", e); } C.restore(); return true; });
+  VFXB = run(VB, VFXB); VFX = run(VC, VFX);
 }
 function loop(now) { if (!reduce) stepParticles(); vfxFrame(now || performance.now()); requestAnimationFrame(loop); }
 
@@ -1855,11 +2029,72 @@ function vEyeCut(dur = 800, delay = 0, color = '#ffd65a') {
     c.globalAlpha = o; c.font = "70px 'Yuji Syuku', serif"; c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 10; c.fillText('本能', 1120, 300);
   }, delay);
 }
-function vAura(x, y, color, dur = 900, delay = 0) {
+/* v120 : de vraies flammes (dégradé, flamboiement, lumière additive) au lieu des pointes plates */
+function vFlameTongue(c, x, y, w, h, sway, col, core) {
+  if (h < 2) return;
+  const g = c.createLinearGradient(x, y + w * .3, x + sway, y - h);
+  g.addColorStop(0, core); g.addColorStop(.3, col); g.addColorStop(.75, col + '66'); g.addColorStop(1, col + '00');
+  c.fillStyle = g; c.beginPath(); c.moveTo(x - w / 2, y);
+  c.bezierCurveTo(x - w * .66, y - h * .4, x + sway * .45 - w * .2, y - h * .74, x + sway, y - h);
+  c.bezierCurveTo(x + sway * .45 + w * .2, y - h * .74, x + w * .66, y - h * .4, x + w / 2, y);
+  c.quadraticCurveTo(x, y + w * .5, x - w / 2, y); c.fill();
+}
+/* couronne de flammes autour d'un corps (dessinée derrière lui), o.s = échelle, o.front = devant */
+function flameRing(c, x, y, s, amp, t, seed, col, n = 11) {
+  c.globalCompositeOperation = 'lighter';
+  const gl = c.createRadialGradient(x, y + 20 * s, 10, x, y + 20 * s, 190 * s); gl.addColorStop(0, col + '55'); gl.addColorStop(1, col + '00');
+  c.globalAlpha = Math.min(1, amp); c.fillStyle = gl; c.beginPath(); c.ellipse(x, y + 20 * s, 190 * s, 210 * s, 0, 0, 6.283); c.fill();
+  for (let i = 0; i < n; i++) {
+    const u = n === 1 ? 0 : i / (n - 1) * 2 - 1, ph = seed + i * 2.39;
+    const bx = x + u * 82 * s, by = y + (108 - 26 * u * u) * s;
+    const fl = 1 + .18 * Math.sin(t * .013 + ph) + .1 * Math.sin(t * .029 + ph * 1.7);
+    const h = (150 + 150 * (1 - Math.abs(u)) * .9 + 40 * Math.sin(ph * 3)) * s * amp * fl;
+    const sw = (16 * Math.sin(t * .009 + ph) + u * 26) * s;
+    vFlameTongue(c, bx, by, (62 - 18 * Math.abs(u)) * s, h, sw, col, '#ffd27a');
+    vFlameTongue(c, bx, by, (30 - 8 * Math.abs(u)) * s, h * .62, sw * .6, '#ffb02a', '#fff6d8');
+  }
+}
+function vAura(x, y, color, dur = 900, delay = 0, o = {}) {
+  const seed = rf(0, 99), s = o.s || 1, t0 = performance.now();
+  addVB(dur, (c, k) => { const env = k < .18 ? eo(k / .18) : k > .6 ? 1 - eo((k - .6) / .4) : 1; flameRing(c, x, y, s, env * (o.amp || 1), performance.now() - t0, seed, color); }, delay);
+  addV(dur, (c, k) => { c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.sin(k * Math.PI) * .22; const g = c.createRadialGradient(x, y + 90 * s, 4, x, y + 90 * s, 120 * s); g.addColorStop(0, color + 'aa'); g.addColorStop(1, color + '00'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y + 100 * s, 120 * s, 36 * s, 0, 0, 6.283); c.fill(); }, delay);
+}
+/* souffle de feu : un panache qui sort de la bouche, part vers l'avant puis s'enroule vers le haut */
+function vFlameBreath(x, y, dur = 900, delay = 0, o = {}) {
+  const N = 30, P = Array.from({ length: N }, (_, i) => ({ t: i / (N - 1), r: rf(.75, 1.2), ph: rf(0, 6.28), j: rf(-1, 1) }));
+  const len = o.len || 260, t0 = performance.now() + delay;
+  const path = t => { const a = -.15 - t * 1.6; return [x + Math.cos(a) * len * .6 * t + 70 * t, y + Math.sin(a) * len * .75 * t]; };
   addV(dur, (c, k) => {
-    c.globalAlpha = Math.sin(k * Math.PI) * .9; c.fillStyle = color; c.shadowColor = color; c.shadowBlur = 24;
-    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, fx = x + Math.cos(a) * 80, fy = y + 30 + Math.sin(a) * 120 * .9; const hgt = 30 + 26 * Math.sin(k * 20 + i * 1.7); c.beginPath(); c.moveTo(fx - 12, fy); c.quadraticCurveTo(fx - 6, fy - hgt * .6, fx, fy - hgt); c.quadraticCurveTo(fx + 6, fy - hgt * .6, fx + 12, fy); c.fill(); }
+    c.globalCompositeOperation = 'lighter';
+    const head = Math.min(1, eo(k / .4)), fade = k > .5 ? 1 - eo((k - .5) / .5) : 1, now = performance.now() - t0;
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i];
+      if (p.t > head) continue;
+      const [px0, py0] = path(p.t), wob = Math.sin(now * .02 + p.ph) * 10 * p.t, px = px0 + wob + p.j * 14 * p.t, py = py0 - (head - p.t) * 40;
+      const r = (12 + p.t * 42) * p.r * (1 + .15 * Math.sin(now * .03 + p.ph));
+      const g = c.createRadialGradient(px, py, 1, px, py, r);
+      g.addColorStop(0, '#fff8d8'); g.addColorStop(.3, '#ffcf5a'); g.addColorStop(.65, '#ff6a1ab0'); g.addColorStop(1, '#ff3a0a00');
+      c.globalAlpha = fade * (1 - p.t * .7) * .75; c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, 6.283); c.fill();
+    }
   }, delay);
+}
+/* colonne de feu qui jaillit du sol (Surchauffe) */
+function vFirePillar(x, y, h, dur = 1100, delay = 0) {
+  const seed = rf(0, 99), t0 = performance.now() + delay;
+  const draw = back => (c, k) => {
+    const up = eo(Math.min(1, k / .22)), env = k > .55 ? 1 - eo((k - .55) / .45) : 1, t = performance.now() - t0;
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = env;
+    const w = (back ? 150 : 120) * (1 + .1 * Math.sin(t * .02));
+    const g = c.createLinearGradient(x, y, x, y - h * up);
+    g.addColorStop(0, back ? '#ff7a1a' : '#fff6d855'); g.addColorStop(.25, back ? '#ff3a0acc' : '#ffd25a22'); g.addColorStop(1, '#ff3a0a00');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - w, y); c.bezierCurveTo(x - w * .9, y - h * up * .5, x - w * .35, y - h * up * .8, x + 12 * Math.sin(t * .01), y - h * up); c.bezierCurveTo(x + w * .35, y - h * up * .8, x + w * .9, y - h * up * .5, x + w, y); c.closePath(); c.fill();
+    if (back) for (let i = 0; i < 9; i++) { const u = i / 8 * 2 - 1, ph = seed + i * 1.9; vFlameTongue(c, x + u * 140, y + 4, 70, (h * .55 + 90 * Math.sin(t * .015 + ph)) * up, 20 * Math.sin(t * .01 + ph) + u * 30, '#ff4a12', '#ffd27a'); }
+  };
+  addVB(dur, draw(true), delay); addV(dur * .45, draw(false), delay);
+}
+/* fumée qui s'élève (fin de Surchauffe) */
+function vSmoke(x, y, n = 14, dur = 1500, delay = 0, col = '120,110,100') {
+  const P = Array.from({ length: n }, () => ({ x: rf(-70, 70), v: rf(90, 190), r: rf(22, 42), d: rf(-30, 30), ph: rf(0, 6.28) }));
+  addV(dur, (c, k) => { for (const p of P) { const e = eo(k), r = p.r * (1 + k * 1.6); c.globalAlpha = (k < .15 ? k / .15 : 1 - (k - .15) / .85) * .45; const px = x + p.x + p.d * e + Math.sin(k * 5 + p.ph) * 10, py = y - p.v * e; const g = c.createRadialGradient(px, py, 1, px, py, r); g.addColorStop(0, `rgba(${col},.9)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(px, py, r, 0, 6.283); c.fill(); } }, delay);
 }
 function vWindShield(x, y, dur = 900, delay = 0) {
   addV(dur, (c, k) => {
@@ -2469,7 +2704,7 @@ const CARDS = {
   /* ---------------- HIKO ---------------- */
   poing:       { hero: 'hiko', rar: 'b', name: 'Poing de braise', cost: 1, type: 'atk', anim: 'punch', k: '拳', fire: 1, kw: ['Feu', 'Brûlure'], text: c => `Inflige ${c.D(6)} dégâts et <b>1</b> Brûlure. <b>+1</b> Chaleur.`, play: c => { const t = c.target; hit(c, 6); burn(t, 1); }, tip: 'Le coup de base de Hiko : il enflamme la cible et fait monter la Chaleur.' },
   paume:       { hero: 'hiko', rar: 'b', name: 'Paume ouverte', cost: 1, type: 'def', anim: 'palmshield', k: '掌', text: c => `Gagne ${c.B(5)} Garde.`, play: c => guard(c, 5) },
-  souffle:     { hero: 'hiko', rar: 'c', name: 'Souffle ardent', cost: 0, type: 'tec', anim: 'flameup', k: '息', kw: ['Chaleur', 'Saison'], text: c => `Gagne <b>2</b> Chaleur.<br><span class="sz ${c.sid === 'printemps' ? 'up' : ''}">Printemps : pioche <b>1</b> carte.</span>`, play: () => { heat(2); if (season().id === 'printemps') draw(1); } },
+  souffle:     { hero: 'hiko', rar: 'c', name: 'Souffle ardent', cost: 0, type: 'tec', anim: 'breath', k: '息', kw: ['Chaleur', 'Saison'], text: c => `Gagne <b>2</b> Chaleur.<br><span class="sz ${c.sid === 'printemps' ? 'up' : ''}">Printemps : pioche <b>1</b> carte.</span>`, play: () => { heat(2); if (season().id === 'printemps') draw(1); } },
   refroidir:   { hero: 'hiko', rar: 'c', name: 'Méditation froide', cost: 1, type: 'def', anim: 'cool', k: '冷', kw: ['Chaleur', 'Saison'], small: true, text: c => `Retire jusqu’à <b>4</b> Chaleur. Gagne ${c.B(4)} Garde + <b class="${c.sid === 'hiver' ? 'up' : ''}">${c.sid === 'hiver' ? 3 : 2}</b> par Chaleur retirée (3 en Hiver).`, play: c => { const n = G.over ? 0 : Math.min(4, G.heat); G.heat -= n; guard(c, 4 + (season().id === 'hiver' ? 3 : 2) * n); }, tip: 'Fait redescendre la Chaleur quand tu ne veux pas encore surchauffer, et transforme-la en Garde.' },
   flammeche:   { hero: 'hiko', rar: 'c', name: 'Flammèche', cost: 0, type: 'atk', anim: 'fireball', k: '火', fire: 1, kw: ['Feu', 'Brûlure', 'Saison'], text: c => `Inflige ${c.D(3)} dégâts et <b class="${c.sid === 'ete' ? 'up' : ''}">${c.sid === 'ete' ? 4 : 2}</b> Brûlure (4 en Été). <b>+1</b> Chaleur.`, play: c => { const t = c.target; hit(c, 3); burn(t, season().id === 'ete' ? 4 : 2); } },
   enchainement:{ hero: 'hiko', rar: 'c', name: 'Enchaînement', cost: 1, type: 'atk', anim: 'combo', k: '連', text: c => `Inflige ${c.D(3)} dégâts 3 fois.`, play: c => { for (let i = 0; i < 3; i++) hit(c, 3); } },
@@ -2477,7 +2712,7 @@ const CARDS = {
   cendres:     { hero: 'hiko', rar: 'c', name: 'Voile de cendres', cost: 1, type: 'def', anim: 'emberguard', k: '灰', kw: ['Chaleur'], text: c => `Gagne ${c.B(6)} Garde. <b>+1</b> Chaleur.`, play: c => { guard(c, 6); heat(1); } },
   braises:     { hero: 'hiko', rar: 'c', name: 'Pluie de braises', cost: 1, type: 'atk', anim: 'firestorm', k: '炎', fire: 2, kw: ['Feu', 'Brûlure', 'Saison'], text: c => `Inflige ${c.D(4, true)} dégâts et <b class="${c.sid === 'automne' ? 'up' : ''}">${c.sid === 'automne' ? 2 : 1}</b> Brûlure à tous (2 en Automne). <b>+2</b> Chaleur.`, play: c => { const n = season().id === 'automne' ? 2 : 1; alive().forEach(e => { hit(c, 4, e); burn(e, n); }); } },
   tisonnier:   { hero: 'hiko', rar: 'c', name: 'Coup de tisonnier', cost: 1, type: 'atk', anim: 'punch', k: '突', fire: 1, kw: ['Feu', 'Flétri'], text: c => `Inflige ${c.D(5)} dégâts et <b>1</b> Flétri. <b>+1</b> Chaleur.`, play: c => { const t = c.target; hit(c, 5); if (t) t.vuln += 1; } },
-  dragonsouffle:{ hero: 'hiko', rar: 'c', name: 'Respiration du dragon', cost: 1, type: 'tec', anim: 'flameup', k: '龍', kw: ['Chaleur'], text: () => `Pioche <b>2</b> cartes. <b>+1</b> Chaleur.`, play: () => { draw(2); heat(1); } },
+  dragonsouffle:{ hero: 'hiko', rar: 'c', name: 'Respiration du dragon', cost: 1, type: 'tec', anim: 'breath', k: '龍', kw: ['Chaleur'], text: () => `Pioche <b>2</b> cartes. <b>+1</b> Chaleur.`, play: () => { draw(2); heat(1); } },
   gardefeu:    { hero: 'hiko', rar: 'c', name: 'Garde de feu', cost: 1, type: 'def', anim: 'emberguard', k: '護', kw: ['Chaleur'], text: c => `Gagne ${c.B(4 + G.heat)} Garde (4 + ta Chaleur).`, play: c => guard(c, 4 + G.heat) },
   dragon:      { hero: 'hiko', rar: 'u', name: 'Poing du dragon', cost: 2, type: 'atk', anim: 'punch', k: '龍', fire: 3, kw: ['Feu', 'Brûlure'], text: c => `Inflige ${c.D(12)} dégâts et <b>3</b> Brûlure. <b>+3</b> Chaleur.`, play: c => { const t = c.target; hit(c, 12); burn(t, 3); } },
   brasier:     { hero: 'hiko', rar: 'u', name: 'Brasier', cost: 2, type: 'atk', anim: 'firestorm', k: '焔', fire: 3, kw: ['Feu', 'Brûlure'], text: c => `Inflige ${c.D(7, true)} dégâts et <b>2</b> Brûlure à tous. <b>+3</b> Chaleur.`, play: c => alive().forEach(e => { hit(c, 7, e); burn(e, 2); }) },
@@ -2810,7 +3045,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v119';
+const BUILD_TAG = 'v121';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -4496,9 +4731,25 @@ const ANIM = {
     a.impact(); shake(18, 520); await sleep(500);
   },
   flameup: async a => {
-    vAura(a.P.x, a.P.y, '#ff7a2a', 1000); vEmbers(a.P.x, a.P.y + 100, 30, 1100);
+    vAura(a.P.x, a.P.y, '#ff7a2a', 1100); vEmbers(a.P.x, a.P.y + 100, 30, 1100);
+    vRing(a.P.x, a.P.y + 110, 30, 170, '#ff9a2a', 6, 600, 120, .3);
     moveP([tr(0), { ...tr(0, 10, 0, .96), offset: .3 }, { ...tr(0, -10, 0, 1.04), offset: .6 }, tr(0)], 800);
     await sleep(450); a.impact(); await sleep(400);
+  },
+  /* v120 : Souffle ardent / Respiration du dragon — Hiko inspire, puis souffle une flamme qui monte en spirale */
+  breath: async a => {
+    const mx = a.P.x + 36, my = a.P.y - 78;
+    moveP([tr(0), { ...tr(-12, 8, -4, .97), offset: .38 }, { ...tr(10, -12, 3, 1.04), offset: .55 }, { ...tr(4, -4, 1, 1.01), offset: .8 }, tr(0)], 1150);
+    /* inspiration : des braises sont aspirées vers la bouche */
+    const S = Array.from({ length: 18 }, () => ({ a: rf(0, 6.28), r: rf(90, 170), s: rf(2, 5) }));
+    addV(420, (c, k) => { c.globalCompositeOperation = 'lighter'; c.fillStyle = '#ffc24a'; c.shadowColor = '#ff7a1a'; c.shadowBlur = 10; for (const p of S) { const r = p.r * (1 - eo(k)); c.globalAlpha = Math.min(1, k * 4) * (1 - k * .5); c.beginPath(); c.arc(mx + Math.cos(p.a + k) * r, my + Math.sin(p.a + k) * r * .8, p.s, 0, 6.283); c.fill(); } });
+    addV(420, (c, k) => { c.globalCompositeOperation = 'lighter'; c.globalAlpha = k; const g = c.createRadialGradient(a.P.x, a.P.y - 30, 2, a.P.x, a.P.y - 30, 70); g.addColorStop(0, '#ffb02a88'); g.addColorStop(1, '#ff6a1a00'); c.fillStyle = g; c.beginPath(); c.arc(a.P.x, a.P.y - 30, 70, 0, 6.283); c.fill(); });
+    await sleep(430);
+    /* expiration : jet de flamme + couronne de feu derrière Hiko */
+    vFlameBreath(mx + 6, my - 4, 950, 0, { len: 330 }); vAura(a.P.x, a.P.y, '#ff6a1a', 1000, 60, { amp: .85 });
+    vBurst(mx + 10, my - 10, { n: 20, color: '#ffd27a', speed: 220, size: 4, dir: -1.2, spread: .6, glow: true, dur: 700 });
+    vEmbers(a.P.x, a.P.y + 100, 26, 1200, 100);
+    await sleep(260); a.impact(); await sleep(520);
   },
   palmshield: async a => {
     moveP([tr(0), { ...tr(18, 4, 3, 1.02), offset: .3 }, { ...tr(14, 0, 2, 1.02), offset: .8 }, tr(0)], 1000);
@@ -4600,7 +4851,7 @@ async function endTurnInner() {
   if (curses) { loseHp(2 * curses); hint(TR('Les Échardes de rouille te blessent.', 'The Rust Splinters hurt you.')); }
   G.discard.push(...G.hand); G.hand = [];
   if (G.weak > 0) G.weak--; if (G.vuln > 0) G.vuln--;
-  if (G.over > 0) { G.over--; if (G.over === 0) { G.heat = 0; if (G.powers.phenix) { heal(6); hint(TR('La Surchauffe s’éteint : le phénix te soigne.', 'Overheat fades: the phoenix heals you.')); } else { loseHp(6); hint(TR('La Surchauffe s’éteint et te brûle : 6 dégâts.', 'Overheat fades and burns you: 6 damage.')); } } }
+  if (G.over > 0) { G.over--; if (G.over === 0) { G.heat = 0; fxQ.push({ k: 'overend', phx: !!G.powers.phenix }); if (G.powers.phenix) { heal(6); hint(TR('La Surchauffe s’éteint : le phénix te soigne.', 'Overheat fades: the phoenix heals you.')); } else { loseHp(6); hint(TR('La Surchauffe s’éteint et te brûle : 6 dégâts.', 'Overheat fades and burns you: 6 damage.')); } } }
   if (G.extraTurn && G.hp > 0) { G.extraTurn = false; busy = false; hint(TR('<b>Vent sans fin</b> : tu rejoues aussitôt !', '<b>Endless Wind</b>: you play again right away!')); startTurn(); return; }
   G.phase = 'enemy'; if (!curses && !hintText) hint(TR('Tour des ennemis…', 'Enemy turn…')); render();
   if (G.hp <= 0) { busy = false; return lose(); }
@@ -4831,6 +5082,7 @@ function syncUnits() {
   if (p && p.dataset.hero !== G.hero) { p.remove(); p = null; }
   if (!p) { p = document.createElement('div'); p.className = 'unit hero-' + G.hero; p.id = 'player'; p.dataset.hero = G.hero; const hk = uk(), hw = Math.round(312 * hk), hh = Math.round(300 * hk); p.style.cssText = `left:${120 + (312 - hw) / 2}px;top:${GROUND - hh}px;width:${hw}px`; p.innerHTML = `<div class="mover"><div class="body" style="width:${hw}px;height:${hh}px"><div class="shadow"></div>${artHero()}</div></div><div class="uinfo"></div>`; U.appendChild(p); }
   p.querySelector('.uinfo').innerHTML = hpHTML(G, 'player') + chipsHTML(G, true);
+  p.classList.toggle('overheat', G.over > 0 && (G.phase === 'player' || G.phase === 'enemy'));
   const lay = layoutEnemies(); const tgt = currentTarget();
   const keep = new Set(G.enemies.map(e => e.uid));
   U.querySelectorAll('.enemy').forEach(el => { if (!keep.has(el.dataset.uid)) el.remove(); });
@@ -4929,7 +5181,7 @@ function render() {
     setZone('racines');
     html = `<div class="veil" style="background:radial-gradient(ellipse at 60% 45%, #0003, #000c 80%)">
       <button class="hero-full" data-act="title-hero" aria-label="${TR('Voir un autre Gardien', 'See another Guardian')}"><div class="hf-art">${artHero(TITLE_HEROES[titleHero])}</div><div class="hf-tag" style="--hc:${HEROES[TITLE_HEROES[titleHero]].color}"><b>${HEROES[TITLE_HEROES[titleHero]].name}</b> ${HEROES[TITLE_HEROES[titleHero]].title}${cycWon(TITLE_HEROES[titleHero]) > 0 ? ` <span class="cyctag">Cycle ${cycWon(TITLE_HEROES[titleHero])}</span>` : ''}<small>${isUnl(TITLE_HEROES[titleHero]) ? '' : TR('À débloquer · ', 'Locked · ')}${TR('Touche pour voir un autre Gardien', 'Tap to see another Guardian')}</small></div></button><div class="vert l">森の守護者</div>
-      <div class="side"><div class="logo" data-act="logo">KAZEMORI</div>${TESTER ? `<div class="testbar"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
+      <div class="side"><div class="logo" data-act="logo">KAZEMORI</div>${slotChipHTML()}${TESTER ? `<div class="testbar"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
         ${langPickHTML()}<p class="lead">${TR('Quatre Gardiens de la forêt contre la Rouille. Choisis ton chemin à travers les Racines, la Bambouseraie et la Forge, construis ton deck et abats la Mante-Faucheuse.', 'Four Guardians of the forest against the Rust. Choose your path through the Roots, the Bamboo Grove and the Forge, build your deck and bring down the Reaper Mantis.')}</p>
         <div class="rules">${TR('<div><b>Sève</b>3 points par tour pour jouer tes cartes.</div><div><b>Rafale</b>La 3e carte de chaque tour a ses effets ×1,5.</div><div><b>Saisons</b>Elles tournent tous les 3 tours et se suivent d’un combat à l’autre. Chacune donne un bonus, et les cartes Saison changent d’effet.</div><div><b>Chemins</b>Après chaque étape, choisis ta route : combat, mystère, marchand…</div>', '<div><b>Sap</b>3 points per turn to play your cards.</div><div><b>Gust</b>The 3rd card of each turn has its effects ×1.5.</div><div><b>Seasons</b>They turn every 3 turns and carry over from one fight to the next. Each gives a bonus, and Season cards change their effect.</div><div><b>Paths</b>After each step, choose your route: fight, mystery, merchant…</div>')}</div>
         <div class="diffpick"><span>${TR('Difficulté', 'Difficulty')}</span>${Object.entries(DIFFS).map(([k, D]) => diffLocked(k) ? `<button class="locked" data-act="diff" data-k="${k}" aria-label="${D.name}${TR(' : verrouillé', ': locked')}">${ICON.lock}${D.name}</button>` : `<button class="${DIFF === k ? 'on' : ''}" data-act="diff" data-k="${k}">${D.name}</button>`).join('')}<small>${DIFFS[DIFF].desc}</small></div>${(() => { const s = readSave(); if (!s) return `<button class="cta" data-act="start">${TR('Commencer', 'Start')}</button>`; const H = HEROES[s.G.hero]; return `<div class="controw"><button class="cta" data-act="continue">${TR('Continuer', 'Continue')}<small>${H.name} · ${TR('acte', 'act')} ${(s.G.act || 0) + 1}, ${TR('étage', 'floor')} ${(s.G.floor || 0) + 1} · ${s.G.hp}/${s.G.maxHp} ${TR('PV', 'HP')}</small></button><button class="cta ghost" data-act="start">${TR('Nouvelle partie', 'New game')}</button></div>`; })()}${dailyBtnHTML()}</div>${devAsk ? `<div class="devask"><b>${DEV ? TR('Désactiver le mode super dev', 'Turn off super dev mode') : TR('Activer le mode super dev', 'Turn on super dev mode')}</b><input id="devcode" type="password" placeholder="${TR('Code secret', 'Secret code')}" autocomplete="off"><div><button class="cta" data-act="dev-ok">${TR('Valider', 'Confirm')}</button><button class="cta ghost" data-act="dev-no">${TR('Annuler', 'Cancel')}</button></div></div>` : ''}</div>`;
@@ -5041,12 +5293,47 @@ function render() {
 
 /* ===================== DOM FX ===================== */
 function fxHeat(c, n) {
-  vAura(c.x, c.y + 20, '#ff7a1a', 700); vEmbers(c.x, c.y + 60, 16 + n * 6, 900);
-  vRing(c.x, c.y + 110, 30, 150 + n * 20, '#ff9a2a', 7, 600, 0, .32);
-  vBurst(c.x, c.y + 100, { n: 10 + n * 4, color: '#ffd27a', speed: 170, size: 5, dir: -Math.PI / 2, spread: .7, glow: true, dur: 800 });
-  if (n >= 2) vText(c.x - 90, c.y - 150, '熱', { size: 70 + n * 8, color: '#ff8a2a' });
-  setTimeout(() => { const g = $('.gauge.g-hiko'); if (g) retrigger(g, 'gpulse'); }, 30);
+  /* v120 : la chaleur monte (couronne de flammes, braises) et une étincelle file vers la jauge */
+  vAura(c.x, c.y, '#ff7a1a', 650 + n * 60, 0, { amp: .45 + Math.min(n, 5) * .08 });
+  vEmbers(c.x, c.y + 60, 12 + n * 5, 900);
+  vRing(c.x, c.y + 110, 30, 140 + n * 18, '#ff9a2a', 6, 600, 0, .3);
+  const g = $('.gauge.g-hiko .gbar') || $('.gauge.g-hiko');
+  if (g) { const gc = center(g), sx = c.x + 30, sy = c.y - 40;
+    addV(420, (cx, k) => { cx.globalCompositeOperation = 'lighter'; const e = eo(k); for (let i = 0; i < 6; i++) { const t = Math.max(0, e - i * .05); const x = sx + (gc.x - sx) * t, y = sy + (gc.y - sy) * t - Math.sin(t * Math.PI) * 60; cx.globalAlpha = (1 - i / 6) * (k > .85 ? (1 - k) / .15 : 1); cx.fillStyle = i ? '#ff9a2a' : '#fff3c0'; cx.shadowColor = '#ff7a1a'; cx.shadowBlur = 16; cx.beginPath(); cx.arc(x, y, 7 - i, 0, 6.283); cx.fill(); } }, 120);
+    vBurst(gc.x, gc.y, { n: 12, color: '#ffd27a', speed: 90, size: 3, glow: true, dur: 450, delay: 520 }); }
+  setTimeout(() => { const g = $('.gauge.g-hiko'); if (g) retrigger(g, 'gpulse'); }, 540);
 }
+/* v120 : Surchauffe — Hiko se ramasse, une colonne de feu jaillit du sol, onde de choc, un seul titre lisible */
+function fxOverheat(c) {
+  const fy = c.y + 112;
+  const m = $('#player .mover'); if (m) m.animate([{ transform: 'none' }, { transform: 'translateY(10px) scale(1.03,.94)', offset: .3 }, { transform: 'translateY(-14px) scale(.98,1.07)', offset: .5 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,.7,.3,1)', composite: 'add' });
+  /* temps 1 : la chaleur se concentre */
+  addV(320, (cx, k) => { cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = k; const r = 160 * (1 - eo(k)) + 30; cx.strokeStyle = '#ff5a1a'; cx.lineWidth = 4 + k * 6; cx.shadowColor = '#ff3a0a'; cx.shadowBlur = 24; cx.beginPath(); cx.ellipse(c.x, fy, r, r * .3, 0, 0, 6.283); cx.stroke(); });
+  vEmbers(c.x, fy - 10, 20, 400);
+  /* temps 2 : éruption */
+  setTimeout(() => {
+    vFirePillar(c.x, fy + 6, 470, 1300); vAura(c.x, c.y, '#ff3a12', 1500, 150, { amp: 1.15 });
+    vRing(c.x, fy, 40, 320, '#ffb02a', 10, 650, 0, .28); vRing(c.x, fy, 30, 220, '#fff3c0', 5, 450, 60, .28);
+    vBurst(c.x, fy - 20, { n: 46, color: '#ffb02a', speed: 360, size: 6, dir: -Math.PI / 2, spread: 1.25, grav: 380, glow: true, dur: 1000, shape: 'shard' });
+    vEmbers(c.x, fy, 50, 1600, 200);
+    vFlash('#ff5a1a', .3, 380); shake(14, 520); hitStop(110);
+    /* temps 3 : titre */
+    vText(c.x + 200, c.y - 190, '過熱', { size: 104, color: '#ff8a2a', dur: 1300, rot: -.08 });
+    vText(c.x + 215, c.y - 118, TR('SURCHAUFFE ×2', 'OVERHEAT ×2'), { size: '900 34', color: '#ffe0a0', dur: 1300, rot: -.08, font: "'Zen Kaku Gothic New', sans-serif", delay: 120 });
+    const g = $('.gauge.g-hiko'); if (g) retrigger(g, 'gpulse');
+  }, 300);
+}
+/* v120 : fin de Surchauffe — fumée (ou éclat doré du phénix) */
+function fxOverEnd(c, phx) {
+  if (phx) { vAura(c.x, c.y, '#ffd24a', 1000, 0, { amp: .8 }); vBurst(c.x, c.y - 40, { n: 28, color: '#ffe27a', speed: 200, size: 5, dir: -Math.PI / 2, spread: 1.2, glow: true, dur: 900 }); vText(c.x + 110, c.y - 160, '鳳', { size: 90, color: '#ffe27a' }); }
+  else { vSmoke(c.x, c.y + 60, 16, 1600); vBurst(c.x, c.y + 40, { n: 14, color: '#ff7a2a', speed: 110, size: 3, dir: -Math.PI / 2, spread: 1, grav: 120, glow: true, dur: 700 }); }
+}
+/* v120 : tant que dure la Surchauffe, des flammes dansent derrière Hiko */
+VBHOOK = (cx, now) => {
+  if (reduce || !G || !(G.over > 0) || (G.phase !== 'player' && G.phase !== 'enemy')) return;
+  const el = $('#player .body'); if (!el) return; const c = center(el);
+  flameRing(cx, c.x, c.y, 1, .62 + .06 * Math.sin(now * .004), now, 7, '#ff4a12', 9);
+};
 /* v118 : animation de Garde propre à chaque perso (image peinte quand elle existe) */
 const GUARD_ART = {
   hana: { img: 'hana_guard', dx: 175, dy: -10, cls: 'petalguard', col: '#ffd6e4', shape: 'petal' },
@@ -5109,13 +5396,14 @@ function runFx() {
     else if (f.k === 'nope') { const el = document.querySelector(`[data-uid="${f.uid}"]`); if (el) retrigger(el, 'hurt'); }
     else if (f.k === 'phase') bossPhaseFx(f.uid);
     else if (f.k === 'phit') { sfx(f.n > 0 ? 'touche' : 'garde'); impactPlayer(f.n, f.blocked); }
-    else if (['pblock', 'pheal', 'pbuff', 'overheat', 'heat'].includes(f.k)) {
+    else if (['pblock', 'pheal', 'pbuff', 'overheat', 'overend', 'heat'].includes(f.k)) {
       const el = $('#player .body'); if (!el) return; const c = center(el);
       if (f.k === 'pblock') { sfx('garde'); spawnNum('+' + f.n + ' Garde', 'blk', c.x - 30, c.y - 60); fxGuard(c, f.n); }
-      else if (f.k === 'heat') { spawnNum('+' + f.n + ' Chaleur', 'heatN', c.x + 20, c.y - 110); fxHeat(c, f.n); }
+      else if (f.k === 'heat') { if (q.some(x => x.k === 'overheat')) return; spawnNum('+' + f.n + ' Chaleur', 'heatN', c.x - 80, c.y - 150); fxHeat(c, f.n); }
       else if (f.k === 'pbuff') spawnNum(f.s, 'buff', c.x + rf(-30, 30), c.y - 100);
       else if (f.k === 'pheal') { sfx('soin'); spawnNum('+' + f.n + ' PV', 'heal', c.x, c.y - 60); }
-      else { vAura(c.x, c.y, '#ff3a2a', 1200); vFlash('#ff7a2a', .35, 400); vText(c.x + 60, c.y - 170, '過熱！', { size: 110, color: '#ff7a2a' }); shake(12, 500); hitStop(120); }
+      else if (f.k === 'overend') fxOverEnd(c, f.phx);
+      else fxOverheat(c);
     }
     else if (f.k === 'buds' || f.k === 'bloom') {
       const el = document.querySelector(`.enemy[data-uid="${f.uid}"] .body`); if (!el) return; const c = center(el);
@@ -5269,6 +5557,7 @@ document.addEventListener('click', ev => {
   const act = t.dataset.act, i = +t.dataset.i;
   if ((act.startsWith('item') || act === 'rw-item' || act === 'buy-item') && itemAct(act, i)) return;
   if (dailyAct(act, t)) return;
+  if (slotsAct(act)) return;
   if (act === 'start') { G.phase = 'select'; render(); }
   else if (act === 'continue') { continueRun(); }
   else if (act === 'title') { G.phase = 'title'; render(); }
