@@ -883,6 +883,39 @@ html[lang="en"] .num.crit::after{content:"GUST"}
   -webkit-mask-image:conic-gradient(from 200deg at 73.4% 43.5%,#000 var(--ra),transparent calc(var(--ra) + 1deg));mask-image:conic-gradient(from 200deg at 73.4% 43.5%,#000 var(--ra),transparent calc(var(--ra) + 1deg))}
 .unit .body img.kz-rock.rockin{animation:rockIn 1.2s linear forwards,defIn .35s ease-out}
 @keyframes rockIn{0%,15%{--ra:0deg}75%,100%{--ra:360deg}}
+
+/* ---------- Emplacements de sauvegarde ---------- */
+.slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
+.slotsveil[hidden]{display:none}
+body.slots-open .menubtn{display:none}
+.slwrap{width:min(980px,100%);display:flex;flex-direction:column;gap:clamp(8px,2.2vh,18px);color:#f3e7cc;font:15px/1.35 system-ui,sans-serif;margin:auto}
+.sltop{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.sltitle{font:700 clamp(22px,4.4vh,34px)/1.1 Georgia,serif;letter-spacing:.06em;color:#ffd27a;text-shadow:0 2px 0 #000,0 0 18px #000;text-align:center}
+.slwrap .langpick{margin:0}
+.slrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,18px)}
+.slcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1vh,8px);background:linear-gradient(#1c130e,#0d0907);border:2px solid #6b5530;border-radius:16px;padding:clamp(8px,1.8vh,16px) 10px;box-shadow:0 0 0 3px #000,0 14px 34px #000a;text-align:center;min-width:0}
+.slcard.on{border-color:#d2ad5c;box-shadow:0 0 0 3px #000,0 0 22px color-mix(in srgb,var(--hc,#d2ad5c) 45%,transparent),0 14px 34px #000a}
+.slh{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.slh b{font:700 clamp(16px,3vh,20px)/1.1 Georgia,serif;color:#ffd27a;letter-spacing:.04em}
+.sltag{font:700 11px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#1a0f08;background:#d2ad5c;border-radius:20px;padding:4px 8px}
+.slart{height:clamp(70px,24vh,190px);width:100%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--hc,#d2ad5c) 55%,transparent))}
+.slart img,.slart svg{max-height:100%;max-width:100%;width:auto;object-fit:contain}
+.slcard.empty .slart{filter:grayscale(1) brightness(.25);opacity:.7}
+.slemp{margin:0;font:600 16px/1.2 system-ui,sans-serif;color:#c9b48a;opacity:.8}
+.slrun{margin:0;font-size:clamp(13px,2.4vh,15px)}
+.slst{margin:0;font-size:clamp(11px,2vh,13px);color:#d8c7a3}
+.sldate{margin:0;font-size:clamp(10px,1.8vh,12px);opacity:.65}
+.slbtns{display:flex;gap:8px;align-items:stretch;justify-content:center;margin-top:auto;width:100%}
+.slcard .cta{font-size:clamp(15px,2.8vh,18px);padding:clamp(6px,1.4vh,10px) 16px;flex:1;max-width:190px}
+.slcard.empty .cta{margin-top:auto;flex:0 0 auto}
+.sldel{flex:0 0 auto;width:clamp(38px,7vh,46px);display:grid;place-items:center;background:#0008;border:1.5px solid #7a3528;border-radius:12px;color:#ff9d8a;cursor:pointer;padding:0}
+.sldel svg{width:22px;height:22px}
+.sldel:hover,.sldel:focus-visible{background:#3a1510;border-color:#ff9d8a}
+.slask .slwarn{color:#ff9d8a;font-weight:700}
+.cta.danger{background:linear-gradient(#c2452f,#7a2318);border-color:#ff9d8a;color:#fff}
+.slotchip{position:absolute;bottom:18px;right:22px;z-index:5;pointer-events:auto;cursor:pointer;font:600 16px/1 system-ui,sans-serif;color:#e8d6ae;background:#000a;border:1.5px solid #6b5530;border-radius:22px;padding:10px 16px}
+.slotchip b{color:#ffd27a}
+.slotchip:hover,.slotchip:focus-visible{border-color:#ffd27a}
 </style>
 
 <div id="viewport">
@@ -909,6 +942,135 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 <script>
 (() => {
 'use strict';
+/* ===================== EMPLACEMENTS DE SAUVEGARDE (3) =====================
+   Chaque emplacement est un profil complet : run en cours, XP, Gardiens débloqués,
+   victoires, Cycles, historique, défis, tutoriel.
+   Les réglages (langue, son, bruitages, mode dev, avis) restent communs.
+   Le code du jeu lit et écrit toujours 'sylvaria_xxx' : ce fichier, chargé en premier,
+   redirige ces clés vers 'kz1:sylvaria_xxx', 'kz2:…' ou 'kz3:…' selon l'emplacement actif.
+   Première ouverture : la sauvegarde existante est copiée dans l'emplacement 1
+   (l'original est laissé en place, comme copie de secours). */
+const SLOT_N = 3, SLOT_META = 'kz_slots', SLOT_GO = 'kz_go';
+const SLOT_GLOBAL = ['sylvaria_lang', 'sylvaria_sfx', 'sylvaria_son', 'sylvaria_dev', 'sylvaria_lasterr', 'sylvaria_avis'];
+const slotScoped = k => typeof k === 'string' && k.indexOf('sylvaria_') === 0 && SLOT_GLOBAL.indexOf(k) < 0;
+const slotPre = n => 'kz' + n + ':';
+let SLOT = 1, slotsOn = false, slotMeta = { active: 1, t: {} };
+const SLOT_RAW = { get: () => null, set: () => {}, del: () => {}, keys: () => [] };
+function slotMetaSave() { try { SLOT_RAW.set(SLOT_META, JSON.stringify(slotMeta)); } catch (e) {} }
+(function slotShim() {
+  let LS = null; try { LS = window.localStorage; LS.getItem('x'); } catch (e) { LS = null; }
+  if (!LS || typeof Storage === 'undefined') return;
+  const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem;
+  SLOT_RAW.get = k => g.call(LS, k); SLOT_RAW.set = (k, v) => s.call(LS, k, v); SLOT_RAW.del = k => r.call(LS, k);
+  SLOT_RAW.keys = () => { const out = []; for (let i = 0; i < LS.length; i++) out.push(LS.key(i)); return out; };
+  let m = null; try { m = JSON.parse(SLOT_RAW.get(SLOT_META)); } catch (e) {}
+  if (!m || typeof m !== 'object') {
+    /* migration : la sauvegarde d'avant les emplacements devient l'emplacement 1 */
+    m = { active: 1, t: {} };
+    const old = SLOT_RAW.keys().filter(slotScoped);
+    try { for (const k of old) SLOT_RAW.set(slotPre(1) + k, SLOT_RAW.get(k)); if (old.length) m.t[1] = Date.now(); m.migrated = old.length; } catch (e) {}
+  }
+  if (!m.t || typeof m.t !== 'object') m.t = {};
+  if (!(m.active >= 1 && m.active <= SLOT_N)) m.active = 1;
+  slotMeta = m; SLOT = m.active; slotMetaSave();
+  let lastMark = 0;
+  const map = (st, k) => (st === LS && slotScoped(k) ? slotPre(SLOT) + k : k);
+  P.getItem = function (k) { return g.call(this, map(this, k)); };
+  P.removeItem = function (k) { return r.call(this, map(this, k)); };
+  P.setItem = function (k, v) {
+    const res = s.call(this, map(this, k), v);
+    if (this === LS && slotScoped(k)) { const now = Date.now(); if (!slotMeta.t[SLOT] || now - lastMark > 30000) { lastMark = now; slotMeta.t[SLOT] = now; slotMetaSave(); } }
+    return res;
+  };
+  slotsOn = true;
+})();
+
+/* ---------- Résumé d'un emplacement (lu sans changer d'emplacement) ---------- */
+function slotInfo(n) {
+  const raw = k => SLOT_RAW.get(slotPre(n) + k);
+  const J = k => { try { return JSON.parse(raw(k)); } catch (e) { return null; } };
+  const used = !!slotMeta.t[n] || SLOT_RAW.keys().some(k => k.indexOf(slotPre(n)) === 0);
+  let run = null; const s = J('sylvaria_run'); if (s && s.G && s.G.map && HEROES[s.G.hero]) run = s.G;
+  const xp = J('sylvaria_xp') || {};
+  const unl = Math.min(4, Math.max(1, parseInt(raw('sylvaria_unl'), 10) || 1));
+  const wins = parseInt(raw('sylvaria_wins'), 10) || 0;
+  const hist = J('sylvaria_hist'); const games = Array.isArray(hist) ? hist.length : 0;
+  let best = null; for (const h in xp) if (HEROES[h] && (!best || xp[h] > xp[best])) best = h;
+  const lv = h => { let l = 1; for (let i = 1; i < LV_XP.length; i++) if ((xp[h] || 0) >= LV_XP[i]) l = i + 1; return l; };
+  return { n, used, run, unl, wins, games, hero: (run && run.hero) || best || 'kaze', lv, t: slotMeta.t[n] || 0 };
+}
+function slotDate(t) {
+  if (!t) return '';
+  const d = new Date(t);
+  try { return d.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+}
+
+/* ---------- Écran de choix ---------- */
+const slotsBox = document.createElement('div'); slotsBox.className = 'slotsveil'; slotsBox.hidden = true;
+let slotAsk = 0; /* emplacement dont on demande la suppression */
+function slotCardHTML(n) {
+  const I = slotInfo(n), H = HEROES[I.hero], on = n === SLOT;
+  const head = `<div class="slh"><b>${TR('Emplacement', 'Slot')} ${n}</b>${on && I.used ? `<span class="sltag">${TR('Actuel', 'Current')}</span>` : ''}</div>`;
+  if (!I.used) return `<div class="slcard empty">${head}<div class="slart">${artHero('kaze')}</div><p class="slemp">${TR('Vide', 'Empty')}</p>
+    <button type="button" class="cta" data-sl="use" data-n="${n}">${TR('Nouvelle partie', 'New game')}</button></div>`;
+  const r = I.run;
+  const runLine = r ? `<p class="slrun"><b style="color:${H.color}">${H.name}</b> · ${TR('acte', 'act')} ${(r.act || 0) + 1}, ${TR('étage', 'floor')} ${(r.floor || 0) + 1}<br>${r.hp}/${r.maxHp} ${TR('PV', 'HP')}${r.diff && DIFFS[r.diff] ? ' · ' + DIFFS[r.diff].name : ''}</p>` : `<p class="slrun">${TR('Aucune run en cours', 'No run in progress')}</p>`;
+  return `<div class="slcard${on ? ' on' : ''}" style="--hc:${H.color}">${head}<div class="slart">${artHero(I.hero)}</div>${runLine}
+    <p class="slst">${TR('Gardiens', 'Guardians')} ${I.unl}/4 · ${TR('Niv.', 'Lv.')} ${I.lv(I.hero)} · ${TR('Victoires', 'Wins')} ${I.wins}${I.games ? ` · ${TR('Parties', 'Games')} ${I.games}` : ''}</p>
+    ${I.t ? `<p class="sldate">${TR('Joué le', 'Played')} ${slotDate(I.t)}</p>` : ''}
+    <div class="slbtns"><button type="button" class="cta" data-sl="use" data-n="${n}">${r ? TR('Continuer', 'Continue') : TR('Jouer', 'Play')}</button><button type="button" class="sldel" data-sl="ask" data-n="${n}" aria-label="${TR('Supprimer l’emplacement', 'Delete slot')} ${n}" title="${TR('Supprimer', 'Delete')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;
+}
+function slotsDraw() {
+  if (slotAsk) {
+    const I = slotInfo(slotAsk);
+    slotsBox.innerHTML = `<div class="pmcard slask" role="alertdialog" aria-modal="true" aria-label="${TR('Supprimer', 'Delete')}"><b class="pmt">${TR(`Supprimer l’emplacement ${slotAsk} ?`, `Delete slot ${slotAsk}?`)}</b>
+      <p>${TR('Toute la progression de cet emplacement sera effacée : run en cours, XP, Gardiens débloqués, Cycles et historique.', 'All progress in this slot will be erased: current run, XP, unlocked Guardians, Cycles and history.')}${I.run ? ` <b>${TR('La run de', 'The run with')} ${HEROES[I.run.hero].name} ${TR('sera perdue.', 'will be lost.')}</b>` : ''}</p>
+      <p class="slwarn">${TR('Cette action est définitive.', 'This cannot be undone.')}</p>
+      <div class="pmrow"><button type="button" class="cta danger" data-sl="del" data-n="${slotAsk}">${TR('Supprimer', 'Delete')}</button><button type="button" class="cta ghost" data-sl="no">${TR('Annuler', 'Cancel')}</button></div></div>`;
+    return;
+  }
+  slotsBox.innerHTML = `<div class="slwrap" role="dialog" aria-modal="true" aria-label="${TR('Choisis ta sauvegarde', 'Choose your save')}">
+    <div class="sltop"><b class="sltitle">${TR('Choisis ta sauvegarde', 'Choose your save')}</b><div class="langpick" role="group" aria-label="Langue / Language">${[['fr', 'Français'], ['en', 'English']].map(([k, nm]) => `<button type="button" class="${LANG === k ? 'on' : ''}" data-sl="lang" data-k="${k}">${nm}</button>`).join('')}</div></div>
+    <div class="slrow">${[1, 2, 3].map(slotCardHTML).join('')}</div></div>`;
+}
+function slotsOpen() { if (!slotsOn) return; slotAsk = 0; slotsDraw(); slotsBox.hidden = false; document.body.classList.add('slots-open'); }
+function slotsClose() { slotsBox.hidden = true; document.body.classList.remove('slots-open'); }
+function slotUse(n) {
+  if (!slotMeta.t[n]) slotMeta.t[n] = Date.now();
+  if (n === SLOT) { slotMetaSave(); slotsClose(); return; }
+  slotMeta.active = n; slotMetaSave();
+  try { sessionStorage.setItem(SLOT_GO, '1'); } catch (e) {}
+  slotsBox.innerHTML = `<div class="slwrap"><b class="sltitle">${TR('Chargement…', 'Loading…')}</b></div>`;
+  location.reload();
+}
+function slotDelete(n) {
+  for (const k of SLOT_RAW.keys()) if (k.indexOf(slotPre(n)) === 0) SLOT_RAW.del(k);
+  delete slotMeta.t[n]; slotMetaSave();
+  if (n === SLOT) { location.reload(); return; } /* l'emplacement actif est vidé : on recharge pour repartir de zéro */
+  slotAsk = 0; slotsDraw();
+}
+slotsBox.addEventListener('click', e => {
+  const b = e.target.closest('[data-sl]'); if (!b) return;
+  try { sfx('clic'); } catch (err) {}
+  const a = b.dataset.sl, n = +b.dataset.n;
+  if (a === 'use') slotUse(n);
+  else if (a === 'ask') { slotAsk = n; slotsDraw(); }
+  else if (a === 'no') { slotAsk = 0; slotsDraw(); }
+  else if (a === 'del') slotDelete(n);
+  else if (a === 'lang') { setLang(b.dataset.k); slotsDraw(); try { render(); } catch (err) {} }
+});
+['pointerdown', 'pointerup', 'click', 'keydown'].forEach(ev => slotsBox.addEventListener(ev, e => e.stopPropagation()));
+/* bouton sur l'écran d'accueil */
+function slotChipHTML() { return slotsOn ? `<button class="slotchip" data-act="slots">${TR('Sauvegarde', 'Save')} ${SLOT} · <b>${TR('Changer', 'Change')}</b></button>` : ''; }
+function slotsAct(act) { if (act !== 'slots') return false; slotsOpen(); return true; }
+/* au lancement : l'écran de choix s'ouvre, sauf juste après avoir choisi un emplacement */
+addEventListener('DOMContentLoaded', () => {
+  document.body.appendChild(slotsBox);
+  if (!slotsOn) return;
+  let go = false; try { go = sessionStorage.getItem(SLOT_GO) === '1'; sessionStorage.removeItem(SLOT_GO); } catch (e) {}
+  if (!go) slotsOpen();
+});
+
 /* ===================== LANGUE (FR / EN) =====================
    Règle : tout nouveau texte doit exister en français ET en anglais.
    TR('texte fr', 'english text') pour les textes du code ;
@@ -2810,7 +2972,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v119';
+const BUILD_TAG = 'v120';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -4929,7 +5091,7 @@ function render() {
     setZone('racines');
     html = `<div class="veil" style="background:radial-gradient(ellipse at 60% 45%, #0003, #000c 80%)">
       <button class="hero-full" data-act="title-hero" aria-label="${TR('Voir un autre Gardien', 'See another Guardian')}"><div class="hf-art">${artHero(TITLE_HEROES[titleHero])}</div><div class="hf-tag" style="--hc:${HEROES[TITLE_HEROES[titleHero]].color}"><b>${HEROES[TITLE_HEROES[titleHero]].name}</b> ${HEROES[TITLE_HEROES[titleHero]].title}${cycWon(TITLE_HEROES[titleHero]) > 0 ? ` <span class="cyctag">Cycle ${cycWon(TITLE_HEROES[titleHero])}</span>` : ''}<small>${isUnl(TITLE_HEROES[titleHero]) ? '' : TR('À débloquer · ', 'Locked · ')}${TR('Touche pour voir un autre Gardien', 'Tap to see another Guardian')}</small></div></button><div class="vert l">森の守護者</div>
-      <div class="side"><div class="logo" data-act="logo">KAZEMORI</div>${TESTER ? `<div class="testbar"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
+      <div class="side"><div class="logo" data-act="logo">KAZEMORI</div>${slotChipHTML()}${TESTER ? `<div class="testbar"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
         ${langPickHTML()}<p class="lead">${TR('Quatre Gardiens de la forêt contre la Rouille. Choisis ton chemin à travers les Racines, la Bambouseraie et la Forge, construis ton deck et abats la Mante-Faucheuse.', 'Four Guardians of the forest against the Rust. Choose your path through the Roots, the Bamboo Grove and the Forge, build your deck and bring down the Reaper Mantis.')}</p>
         <div class="rules">${TR('<div><b>Sève</b>3 points par tour pour jouer tes cartes.</div><div><b>Rafale</b>La 3e carte de chaque tour a ses effets ×1,5.</div><div><b>Saisons</b>Elles tournent tous les 3 tours et se suivent d’un combat à l’autre. Chacune donne un bonus, et les cartes Saison changent d’effet.</div><div><b>Chemins</b>Après chaque étape, choisis ta route : combat, mystère, marchand…</div>', '<div><b>Sap</b>3 points per turn to play your cards.</div><div><b>Gust</b>The 3rd card of each turn has its effects ×1.5.</div><div><b>Seasons</b>They turn every 3 turns and carry over from one fight to the next. Each gives a bonus, and Season cards change their effect.</div><div><b>Paths</b>After each step, choose your route: fight, mystery, merchant…</div>')}</div>
         <div class="diffpick"><span>${TR('Difficulté', 'Difficulty')}</span>${Object.entries(DIFFS).map(([k, D]) => diffLocked(k) ? `<button class="locked" data-act="diff" data-k="${k}" aria-label="${D.name}${TR(' : verrouillé', ': locked')}">${ICON.lock}${D.name}</button>` : `<button class="${DIFF === k ? 'on' : ''}" data-act="diff" data-k="${k}">${D.name}</button>`).join('')}<small>${DIFFS[DIFF].desc}</small></div>${(() => { const s = readSave(); if (!s) return `<button class="cta" data-act="start">${TR('Commencer', 'Start')}</button>`; const H = HEROES[s.G.hero]; return `<div class="controw"><button class="cta" data-act="continue">${TR('Continuer', 'Continue')}<small>${H.name} · ${TR('acte', 'act')} ${(s.G.act || 0) + 1}, ${TR('étage', 'floor')} ${(s.G.floor || 0) + 1} · ${s.G.hp}/${s.G.maxHp} ${TR('PV', 'HP')}</small></button><button class="cta ghost" data-act="start">${TR('Nouvelle partie', 'New game')}</button></div>`; })()}${dailyBtnHTML()}</div>${devAsk ? `<div class="devask"><b>${DEV ? TR('Désactiver le mode super dev', 'Turn off super dev mode') : TR('Activer le mode super dev', 'Turn on super dev mode')}</b><input id="devcode" type="password" placeholder="${TR('Code secret', 'Secret code')}" autocomplete="off"><div><button class="cta" data-act="dev-ok">${TR('Valider', 'Confirm')}</button><button class="cta ghost" data-act="dev-no">${TR('Annuler', 'Cancel')}</button></div></div>` : ''}</div>`;
@@ -5269,6 +5431,7 @@ document.addEventListener('click', ev => {
   const act = t.dataset.act, i = +t.dataset.i;
   if ((act.startsWith('item') || act === 'rw-item' || act === 'buy-item') && itemAct(act, i)) return;
   if (dailyAct(act, t)) return;
+  if (slotsAct(act)) return;
   if (act === 'start') { G.phase = 'select'; render(); }
   else if (act === 'continue') { continueRun(); }
   else if (act === 'title') { G.phase = 'title'; render(); }
