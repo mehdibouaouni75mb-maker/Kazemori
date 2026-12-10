@@ -899,6 +899,7 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 .mnode.fox{box-shadow:0 0 0 3px #b07ae8,0 0 22px 6px #b07ae8aa;animation:foxp 1.4s ease-in-out infinite}
 @keyframes foxp{50%{box-shadow:0 0 0 3px #d8b8ff,0 0 30px 10px #b07ae8cc}}
 .intent .fogI{font:900 30px 'Yuji Syuku',serif;color:#d8dde4;text-shadow:0 0 10px #fff8,0 2px 0 #000}
+.intent .rustI{font:900 22px 'Yuji Syuku',serif;color:#ffb070;background:#5a2a10;border:2px solid #140d09;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -2555,7 +2556,7 @@ const TYPE = { atk: 'Attaque', def: 'Garde', rit: 'Rituel', tec: 'Technique', cu
 const RAR = { b: 'De départ', c: 'Commune', u: 'Peu commune', r: 'Rare', l: 'Légendaire', x: 'Malédiction', s: 'Spéciale' };
 const hlFR = (on, v) => `<b class="${on ? 'up' : ''}">${v}</b>`;
 /* coût réel d'une carte (Pas de plume : moitié prix pendant 3 tours) */
-const costOf = (d, hc) => { const b = hc && hc.rc != null && d.cost >= 0 ? hc.rc : d.cost; return b >= 0 && G && G.freeNext > 0 ? 0 : b > 0 && G && (G.halfCost || 0) > 0 ? b / 2 : b; };
+const costOf = (d, hc) => { const b0 = hc && hc.rc != null && d.cost >= 0 ? hc.rc : d.cost; const b = b0 >= 0 && hc && hc.id !== 'grippe' && G && G.phase === 'player' && !G.played && G.hand && G.hand.some(c => c.id === 'grippe') ? b0 + 1 : b0; return b >= 0 && G && G.freeNext > 0 ? 0 : b > 0 && G && (G.halfCost || 0) > 0 ? b / 2 : b; };
 const fmtN = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const KW = {
   'Élan': '+1 dégât par coup pour chaque Élan. Se perd au tour suivant.',
@@ -2800,6 +2801,12 @@ const CARDS = {
   /* ---------------- MALÉDICTION ---------------- */
   mazout:      { hero: 'any', rar: 's', name: 'Mazout', cost: 1, type: 'tec', k: '油', exhaust: true, kw: ['Épuisée'], text: () => `Une flaque collante qui encombre ta main. Joue-la pour <b>t’en débarrasser</b>. Épuisée.`, play: () => {}, tip: 'Laissée par la Limace-Mazout et l’Éléphant-Pétrolier. Elle ne dure que le temps du combat. Quand l’Éléphant est en Furie, chaque Mazout gardé en main à la fin du tour s’enflamme : 3 dégâts.' },
   pousse:      { hero: 'any', rar: 's', name: 'Pousse', cost: 1, type: 'atk', k: '芽', text: c => { const p = G && G.pousse || 0; return `Inflige ${c.D(5 + p)} dégâts et gagne ${c.B(3 + Math.floor(p / 2))} Garde.${p >= 8 ? ' Pioche 1 carte.' : ' Grandit à chaque victoire.'}`; }, play: c => { const p = G.pousse || 0; hit(c, 5 + p); guard(c, 3 + Math.floor(p / 2)); if (p >= 8) draw(1); }, tip: 'La graine qui écoute a germé dans ton deck. Chaque combat gagné la fait grandir : plus de dégâts, plus de Garde, et une fois en fleur (croissance 8), elle pioche aussi une carte.' },
+  /* v125 : cartes Rouille (malédictions) */
+  grippe:      { hero: 'any', rar: 'x', name: 'Engrenage grippé', cost: -1, type: 'cur', k: '軋', text: () => `Injouable. Tant qu’elle est dans ta main, la <b>première carte</b> que tu joues chaque tour coûte <b>1</b> Sève de plus.`, play: () => {}, tip: 'Un rouage bloqué par la Rouille, qui freine tout ce que tu entreprends. Tu peux t’en débarrasser chez la marchande ou au feu de camp.' },
+  chaine:      { hero: 'any', rar: 'x', name: 'Chaîne rouillée', cost: -1, type: 'cur', k: '鎖', text: () => `Injouable. <b>Reste dans ta main</b> à la fin du tour. Tant qu’elle est en main, tu pioches <b>1</b> carte de moins.`, play: () => {}, tip: 'Une lourde chaîne qui s’accroche à toi d’un tour à l’autre. Seule la fin du combat t’en libère, ou une carte qui l’Épuise.' },
+  rouilledust: { hero: 'any', rar: 'x', name: 'Poussière de rouille', cost: 1, type: 'cur', k: '塵', exhaust: true, text: () => `Joue-la pour la balayer. Épuisée. Si elle est encore <b>en main</b> à la fin du tour, elle <b>se copie</b> dans ta défausse.`, play: () => {}, tip: 'Une poussière orange qui se répand si tu la laisses traîner. Les copies disparaissent à la fin du combat.' },
+  talon:       { hero: 'any', rar: 'x', name: 'Talon d’acier', cost: -1, type: 'cur', k: '踵', text: () => `Injouable. Quand tu la pioches : tu es <b>Flétri</b> jusqu’à la fin du tour ennemi (+50 % de dégâts subis).`, play: () => {}, tip: 'Le point faible de ton armure, rongé par la Rouille. Tu peux t’en débarrasser chez la marchande ou au feu de camp.' },
+  boulon:      { hero: 'any', rar: 'x', name: 'Boulon perdu', cost: -1, type: 'cur', k: '螺', text: () => `Injouable. Quand tu la pioches : tu perds <b>1</b> Sève ce tour-ci.`, play: () => {}, tip: 'Un boulon tombé de ta sacoche, qui te fait perdre du temps à le chercher. Tu peux t’en débarrasser chez la marchande ou au feu de camp.' },
   echarde:     { hero: 'any', rar: 'x', name: 'Écharde de rouille', cost: -1, type: 'cur', k: '錆', text: () => `Injouable. Fin du tour, si elle est en main : perds <b>2</b> PV.`, play: () => {}, tip: 'Un éclat de Rouille coincé dans ta fourrure. Tu peux t’en débarrasser chez le marchand ou au feu de camp.' },
 };
 const TIPS = {
@@ -2938,17 +2945,17 @@ function randomRelic() { const L = Object.keys(RELICS).filter(r => relicOk(r) &&
 
 /* ---------------- ENNEMIS ---------------- */
 const ENEMIES = {
-  scara: { name: 'Scarabouille', atkStyle: 'charge', desc: 'Un scarabée dont la carapace a été remplacée par de l’acier rouillé. Il alterne attaques et protection.', hp: [13, 16], ai: e => wpick(e, [[50, 'a', { atk: 7 }], [50, 'd', { block: 8, atk: 3 }]]) },
+  scara: { name: 'Scarabouille', atkStyle: 'charge', desc: 'Un scarabée dont la carapace a été remplacée par de l’acier rouillé. Il alterne attaques et protection.', hp: [13, 16], ai: e => wpick(e, [[40, 'a', { atk: 7 }], [40, 'd', { block: 8, atk: 3 }], [20, 'r', { atk: 4, rust: 'rouilledust' }, 1]]) },
   champi: { name: 'Champi-Spore', desc: 'Un champignon gonflé de spores de Rouille. Attention : il explose quand il tombe.', hp: [20, 24], passive: 'Explose à sa mort : 6 dégâts', ai: e => wpick(e, [[45, 'w', { atk: 4, weak: 2 }, 1], [55, 'a', { atk: 9 }]]),
     onDeath: () => { damagePlayer(6); hint(TR('Le Champi-Spore explose : 6 dégâts !', 'The Spore Shroom explodes: 6 damage!')); } },
   loup: { name: 'Loup de Fer', desc: 'Ancien gardien de la forêt changé en machine par la Rouille. Il se renforce, puis frappe très fort.', elite: true, hp: [74, 78], passive: 'Son hurlement donne le Vertige (coûts aléatoires). Sous 50 % PV, appelle un louveteau',
-    ai: e => (!e.summoned && e.hp <= e.maxHp / 2) ? { summon: true } : [{ vig: 3, block: 8, dizzy: 1 }, { atk: 14 }, { atk: 7, times: 2 }][e.step % 3] },
+    ai: e => (!e.summoned && e.hp <= e.maxHp / 2) ? { summon: true } : [{ vig: 3, block: 8, dizzy: 1, rustP: 'chaine' }, { atk: 14 }, { atk: 7, times: 2 }][e.step % 3] },
   golem: { name: 'Golem-Spore', desc: 'Une brute de fer rouillé gorgée de spores toxiques. Il cogne lentement mais très fort, et ses spores t’affaiblissent.', elite: true, hp: [62, 68], passive: 'Ses spores donnent le Vertige (coûts aléatoires). Tous les 3 tours : +3 Vigueur et 12 Garde',
-    ai: e => [{ atk: 12 }, { atk: 6, dizzy: 1 }, { block: 12, vig: 3 }][e.step % 3] },
+    ai: e => [{ atk: 12 }, { atk: 6, dizzy: 1, rustP: 'rouilledust' }, { block: 12, vig: 3 }][e.step % 3] },
   marcassin: { name: 'Marcassin rouillé', desc: 'Le petit du Sanglier-Locomotive, rattrapé par la Rouille. Il défend sa mère et n’est pas bien fort… mais s’il tombe, elle entre en furie.', passive: 'S’il tombe : le Sanglier entre en Furie (+5 Vigueur, 10 Garde)', onDeath: () => MECH.boarFury(), hp: [16, 18], ai: e => wpick(e, [[50, 'a', { atk: 4 }], [50, 'd', { block: 5, atk: 2 }]]) },
   louveteau: { name: 'Louveteau rouillé', desc: 'Un jeune loup à moitié rouillé, appelé à l’aide par le Loup de Fer.', hp: [12, 14], ai: () => ({ atk: 5 }) },
   crapaud: { name: 'Crapaud-Boulon', desc: 'Un crapaud-chaudière qui crache une bave rouillée. Elle te rend Flétri : tu subis 50 % de dégâts en plus.', hp: [30, 34], atkStyle: 'tongue', passive: 'Sa bave te rend Flétri',
-    ai: e => wpick(e, [[35, 'v', { atk: 6, vuln: 2 }, 1], [30, 'd', { block: 10, atk: 5 }], [35, 'a', { atk: 11 }]]) },
+    ai: e => wpick(e, [[30, 'v', { atk: 6, vuln: 2 }, 1], [25, 'd', { block: 10, atk: 5 }], [30, 'a', { atk: 11 }], [15, 'r', { atk: 5, rust: 'boulon' }, 1]]) },
   corbeau: { name: 'Corbeau-Rouage', desc: 'Des corbeaux aux ailes d’engrenages. Ils attaquent en groupe, par petits coups rapides.', hp: [11, 14], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre',
     ai: e => wpick(e, [[55, 'm', { atk: 3, times: 2 }], [45, 'a', { atk: 6 }]]) },
   taupe: { name: 'Taupe-Foreuse', desc: 'Une taupe dont les griffes ont été remplacées par une foreuse rouillée. Elle creuse pour se protéger, puis surgit.', hp: [22, 26], atkStyle: 'charge', passive: 'Creuse : Garde un tour sur deux',
@@ -2962,11 +2969,11 @@ const ENEMIES = {
   naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [150, 158], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 24 }][e.step % 3] },
   fourmi: { name: 'Fourmi-Soudeuse', desc: 'Une fourmi-ouvrière de la Forge, armée d’un chalumeau. Elle attaque en duo de coups brûlants.', hp: [20, 24], atkStyle: 'claw',
-    ai: e => wpick(e, [[50, 'm', { atk: 6, times: 2 }], [50, 'v', { atk: 9, vuln: 1 }, 1]]) },
+    ai: e => wpick(e, [[40, 'm', { atk: 6, times: 2 }], [40, 'v', { atk: 9, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
   lanterne: { name: 'Lanterne-Hantée', desc: 'Une vieille lanterne de papier possédée par la Rouille. Sa lumière froide t’engourdit.', hp: [26, 30], atkStyle: 'peck', passive: 'Sa lueur t’Engourdit',
     ai: e => wpick(e, [[45, 'w', { atk: 5, weak: 2 }, 1], [55, 'a', { atk: 13 }]]) },
   samourai: { name: 'Samouraï-Scarabée', desc: 'Un scarabée-rhinocéros en armure de samouraï rouillée. Il pare, puis tranche d’un coup terrible.', elite: true, hp: [92, 98], atkStyle: 'scythe', passive: 'Pare puis tranche',
-    ai: e => [{ block: 15, atk: 8 }, { atk: 22 }, { atk: 7, times: 3 }][e.step % 3] },
+    ai: e => [{ block: 15, atk: 8, rustP: 'talon' }, { atk: 22 }, { atk: 7, times: 3 }][e.step % 3] },
   mante: { name: 'Mante-Faucheuse', desc: 'La gardienne de la Forge, aux faux en lames de scie. Elle frappe plusieurs fois et devient furieuse quand elle est blessée.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Tous les 3 tours : posture de Contre (chaque Attaque contre elle te renvoie 4 dégâts). Sous 50 % PV : furie (+4 Vigueur, 15 Garde)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, vig: 4, block: 15 } : [{ atk: 6, times: 3 }, { block: 12, weak: 1, counter: 4 }, { atk: 19 }][e.step % 3] },
   /* v115 : 2e phase de la Mante (Normal : 50 % PV, Difficile / Cauchemar : 100 %, Facile : pas de 2e phase) */
@@ -3164,7 +3171,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v124';
+const BUILD_TAG = 'v126';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3272,9 +3279,9 @@ function rollCards(n, kind) {
 let G, busy = false, fxQ = [], hintText = '', selected = null;
 /* ---------------- DIFFICULTÉ ---------------- */
 const DIFFS = {
-  facile:    { xp: .75, name: 'Facile',    ehp: .8,  edmg: .75, hp: 15, gold: 1.25, heal: 10, rest: 1,  desc: 'Ennemis moins robustes (−20 % PV) et moins forts (−25 % dégâts), +15 PV max, plus de graines et de soins. Le feu de camp rend 100 % des PV.' },
-  normal:    { xp: 1, name: 'Normal',    ehp: 1,   edmg: 1,   hp: 0,  gold: 1,    heal: 5,  rest: .5,  desc: 'L’expérience prévue : chaque combat compte. Le feu de camp rend 50 % des PV.' },
-  difficile: { xp: 1.3, name: 'Difficile', ehp: 1.2, edmg: 1.2, hp: -5, gold: .85,  heal: 2,  rest: .25, desc: 'Ennemis plus robustes (+20 % PV) et plus forts (+20 % dégâts), −5 PV max, moins de graines et de soins. Le feu de camp rend 25 % des PV.' },
+  facile:    { xp: .75, name: 'Facile',    ehp: .8,  edmg: .75, hp: 15, gold: 1.25, heal: 10, rest: 1,  desc: 'Ennemis moins robustes (−20 % PV) et moins forts (−25 % dégâts), +15 PV max, plus de graines. Seul mode avec un soin après chaque combat (10 PV). Le feu de camp rend 100 % des PV.' },
+  normal:    { xp: 1, name: 'Normal',    ehp: 1,   edmg: 1,   hp: 0,  gold: 1,    heal: 0,  rest: .5,  desc: 'L’expérience prévue : chaque combat compte. Pas de soin après les combats, le feu de camp rend 50 % des PV.' },
+  difficile: { xp: 1.3, name: 'Difficile', ehp: 1.2, edmg: 1.2, hp: -5, gold: .85,  heal: 0,  rest: .25, desc: 'Ennemis plus robustes (+20 % PV) et plus forts (+20 % dégâts), −5 PV max, moins de graines, pas de soin après les combats. Le feu de camp rend 25 % des PV.' },
   cauchemar: { xp: 1.6, name: 'Cauchemar', ehp: 1.4, edmg: 1.35, hp: -10, gold: .75, heal: 0, rest: .2, hidden: true, desc: 'Les cases de la carte sont cachées dans la brume : tu ne sais pas où tu mets les pieds. Ennemis +40 % PV et +35 % dégâts, −10 PV max, aucun soin après les combats, feu de camp à 20 % des PV. La Mante-Faucheuse a 3 phases.' },
 };
 /* Cauchemar : verrouillé tant qu'aucune run n'a été gagnée (boss final vaincu) */
@@ -3415,8 +3422,13 @@ function draw(n) {
   for (let i = 0; i < n; i++) {
     if (G.hand.length >= 10) break;
     if (!G.draw.length) { if (!G.discard.length) break; G.draw = shuffle(G.discard); G.discard = []; sfx('melange'); }
-    G.hand.push(G.draw.pop());
+    const c = G.draw.pop(); G.hand.push(c); rustDrawn(c);
   }
+}
+/* v125 : cartes Rouille qui agissent quand on les pioche */
+function rustDrawn(c) {
+  if (c.id === 'talon') { G.vuln += 2; fxQ.push({ k: 'pbuff', s: TR('Flétri', 'Withered') }); hint(TR('<b>Talon d’acier</b> : tu es Flétri jusqu’à la fin du tour ennemi (+50 % de dégâts subis).', '<b>Steel Heel</b>: you are Withered until the end of the enemy turn (+50% damage taken).')); }
+  if (c.id === 'boulon') { G.energy = Math.max(0, G.energy - 1); hint(TR('<b>Boulon perdu</b> : tu perds 1 Sève ce tour-ci.', '<b>Lost Bolt</b>: you lose 1 Sap this turn.')); }
 }
 function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .3) * DF().edmg * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
 function textCtx(plain, d) {
@@ -3467,7 +3479,7 @@ function startTurn() {
   if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
-  draw(5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0));
+  draw(5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length);
   MECH.turnStart(); MECH.turnStart2();
   G.itemUsed = false; if (G.resin > 0) { G.resin--; G.block += 5; fxQ.push({ k: 'pblock', n: 5 }); }
   if (G.turn > 1) growBuds();
@@ -3737,6 +3749,11 @@ const CARDS_EN = {
   /* ---- SPECIAL / CURSE ---- */
   pousse: { name: 'Sprout', text: c => { const p = G && G.pousse || 0; return `Deal ${c.D(5 + p)} damage and gain ${c.B(3 + Math.floor(p / 2))} Guard.${p >= 8 ? ' Draw 1 card.' : ' Grows with each victory.'}`; }, tip: 'The listening seed has sprouted in your deck. Every fight you win makes it grow: more damage, more Guard, and once in bloom (growth 8), it also draws a card.' },
   mazout: { name: 'Oil', text: () => `A sticky puddle cluttering your hand. Play it to <b>get rid of it</b>. Exhausted.`, tip: 'Left by the Oil Slug and the Oil Tanker Elephant. It only lasts for the fight. When the Elephant is in Fury, each Oil kept in hand at the end of the turn catches fire: 3 damage.' },
+  grippe: { name: 'Seized Gear', text: () => `Unplayable. While it is in your hand, the <b>first card</b> you play each turn costs <b>1</b> more Sap.`, tip: 'A cog jammed by the Rust that slows down everything you do. You can get rid of it at the merchant or the campfire.' },
+  chaine: { name: 'Rusty Chain', text: () => `Unplayable. <b>Stays in your hand</b> at the end of the turn. While it is in your hand, you draw <b>1</b> fewer card.`, tip: 'A heavy chain that clings to you from one turn to the next. Only the end of the fight frees you from it, or a card that Exhausts it.' },
+  rouilledust: { name: 'Rust Dust', text: () => `Play it to sweep it away. Exhausted. If it is still <b>in your hand</b> at the end of the turn, it <b>copies itself</b> into your discard pile.`, tip: 'An orange dust that spreads if you leave it lying around. The copies disappear at the end of the fight.' },
+  talon: { name: 'Steel Heel', text: () => `Unplayable. When you draw it: you are <b>Withered</b> until the end of the enemy turn (+50% damage taken).`, tip: 'The weak spot of your armor, eaten away by the Rust. You can get rid of it at the merchant or the campfire.' },
+  boulon: { name: 'Lost Bolt', text: () => `Unplayable. When you draw it: you lose <b>1</b> Sap this turn.`, tip: 'A bolt fallen from your bag that makes you waste time looking for it. You can get rid of it at the merchant or the campfire.' },
   echarde: { name: 'Rust Splinter', text: () => `Unplayable. End of turn, if it is in your hand: lose <b>2</b> HP.`, tip: 'A shard of Rust stuck in your fur. You can get rid of it at the merchant or the campfire.' },
   /* ---- v101 : nouvelles cartes Kaze ---- */
   brume: { name: 'Mist Claw', text: c => `Deal ${c.D(2)} damage and <b>1</b> Cut. Marked target: draw 1.` },
@@ -3961,9 +3978,9 @@ i18nObj(NODE, { combat: { name: 'Fight' }, elite: { name: 'Elite' }, rest: { nam
 i18nMap(ACT_NAMES, ['Act I · Edge of the Roots', 'Act II · Bamboo Grove', 'Act III · Forge of the Rust']);
 i18nMap(BOSS_PLACES, ['Boar’s Lair', 'Cobra’s Nest', 'Heart of the Forge']);
 i18nObj(DIFFS, {
-  facile: { name: 'Easy', desc: 'Weaker enemies (−20% HP) that hit softer (−25% damage), +15 max HP, more seeds and healing. Campfires restore 100% of your HP.' },
-  normal: { name: 'Normal', desc: 'The intended experience: every fight matters. Campfires restore 50% of your HP.' },
-  difficile: { name: 'Hard', desc: 'Tougher enemies (+20% HP) that hit harder (+20% damage), −5 max HP, fewer seeds and less healing. Campfires restore 25% of your HP.' },
+  facile: { name: 'Easy', desc: 'Weaker enemies (−20% HP) that hit softer (−25% damage), +15 max HP, more seeds. The only mode that heals you after each fight (10 HP). Campfires restore 100% of your HP.' },
+  normal: { name: 'Normal', desc: 'The intended experience: every fight matters. No healing after fights, campfires restore 50% of your HP.' },
+  difficile: { name: 'Hard', desc: 'Tougher enemies (+20% HP) that hit harder (+20% damage), −5 max HP, fewer seeds, no healing after fights. Campfires restore 25% of your HP.' },
   cauchemar: { name: 'Nightmare', desc: 'The map spaces are hidden in the mist: you never know where you are stepping. Enemies +40% HP and +35% damage, −10 max HP, no healing after fights, campfires restore 20% of your HP. The Reaper Mantis has 3 phases.' },
 }, ['name', 'desc']);
 i18nObj(SEASONS, [
@@ -4528,6 +4545,12 @@ Object.assign(MECH, {
     if (it.fuse) { e.fuse = 1; const m = bodyPt(mover, .12, .45); vText(m.x, m.y - 120, 'カチッ', { size: 56, color: '#ffd25a' }); vEmbers(m.x, m.y - 20, 10, 700); hint(TR('L’Écureuil-Grenadier dégoupille une grenade : elle explosera à son prochain tour !', 'The Grenadier Squirrel pulls a grenade pin: it will explode on its next turn!')); }
     if (it.boom) e.fuse = 0;
     if (it.slime) { for (let i = 0; i < it.slime; i++) G.discard.push({ uid: uid(), id: 'mazout' }); fxQ.push({ k: 'pbuff', s: TR('+' + it.slime + ' Mazout', '+' + it.slime + ' Oil') }); hint(TR(`${it.slime > 1 ? it.slime + ' cartes' : 'Une carte'} <b>Mazout</b> ${it.slime > 1 ? 'glissent' : 'glisse'} dans ta défausse.`, `${it.slime > 1 ? it.slime + ' <b>Oil</b> cards slip' : 'An <b>Oil</b> card slips'} into your discard pile.`)); }
+    if (it.rust || it.rustP) {
+      const id = it.rust || it.rustP, perm = !!(it.rustP && !e.rustDone); if (perm) { e.rustDone = 1; G.deck.push(id); }
+      G.discard.push({ uid: uid(), id }); const nm = CARDS[id].name;
+      fxQ.push({ k: 'pbuff', s: '+' + nm }); const pb = $('#player .body'); if (pb) { const pc = center(pb); vBurst(pc.x, pc.y - 20, { n: 16, color: '#c8703a', speed: 110, size: 6, dur: 800, shape: 'shard' }); }
+      hint(perm ? TR(`${e.def.name} t’inflige une carte Rouille : <b>${nm}</b> rejoint ton deck (enlève-la chez la marchande ou au feu de camp).`, `${e.def.name} curses you with a Rust card: <b>${nm}</b> joins your deck (remove it at the merchant or the campfire).`) : TR(`${e.def.name} glisse <b>${nm}</b> dans ta défausse pour ce combat.`, `${e.def.name} slips <b>${nm}</b> into your discard pile for this fight.`));
+    }
     if (it.pburn) { G.pburn = (G.pburn || 0) + it.pburn; fxQ.push({ k: 'pbuff', s: TR('Brûlure ' + G.pburn, 'Burn ' + G.pburn) }); }
     if (it.blind) { G.blind = it.blind; fxQ.push({ k: 'pbuff', s: TR('Ébloui', 'Dazzled') }); }
     if (it.steal) { const n = Math.min(it.steal, G.gold); if (n > 0) { G.gold -= n; e.loot = (e.loot || 0) + n; hint(TR(`Le Singe-Ferrailleur te vole ${n} graines ! Bats-le avant qu’il s’enfuie.`, `The Scrap Monkey steals ${n} seeds from you! Beat it before it runs away.`)); } }
@@ -5367,7 +5390,8 @@ async function endTurnInner() {
   if (curses) { loseHp(2 * curses); hint(TR('Les Échardes de rouille te blessent.', 'The Rust Splinters hurt you.')); }
   MECH.ignite();
   G.hand.forEach(c => { delete c.blind; });
-  G.discard.push(...G.hand); G.hand = [];
+  const dust = G.hand.filter(c => c.id === 'rouilledust').length; for (let i = 0; i < dust; i++) G.discard.push({ uid: uid(), id: 'rouilledust' }); if (dust) hint(TR('La <b>Poussière de rouille</b> se répand dans ta défausse.', 'The <b>Rust Dust</b> spreads into your discard pile.'));
+  const keep = G.hand.filter(c => c.id === 'chaine'); G.discard.push(...G.hand.filter(c => c.id !== 'chaine')); G.hand = keep;
   if (G.weak > 0) G.weak--; if (G.vuln > 0) G.vuln--;
   if (G.over > 0) { G.over--; if (G.over === 0) { G.heat = 0; fxQ.push({ k: 'overend', phx: !!G.powers.phenix }); if (G.powers.phenix) { heal(6); hint(TR('La Surchauffe s’éteint : le phénix te soigne.', 'Overheat fades: the phoenix heals you.')); } else { loseHp(6); hint(TR('La Surchauffe s’éteint et te brûle : 6 dégâts.', 'Overheat fades and burns you: 6 damage.')); } } }
   if (G.extraTurn && G.hp > 0) { G.extraTurn = false; busy = false; hint(TR('<b>Vent sans fin</b> : tu rejoues aussitôt !', '<b>Endless Wind</b>: you play again right away!')); startTurn(); return; }
@@ -5523,6 +5547,7 @@ function intentHTML(e) {
   if (it.reload) p.push(ICON.reload);
   if (it.fuse) p.push(ICON.bomb); if (it.boom) p.push(ICON.bomb + '<span>!</span>');
   if (it.slime) p.push(ICON.oil + `<span>${it.slime}</span>`);
+  if (it.rust || (it.rustP)) p.push(`<span class="rustI">錆</span>`);
   if (it.pburn) p.push(ICON.fire + `<span>${it.pburn}</span>`);
   if (it.blind) p.push(ICON.eye);
   if (it.bite) p.push(ICON.bite);
@@ -6015,6 +6040,7 @@ function intentText(e) {
   if (it.fuse) p.push(TR('<b>Dégoupille une grenade</b> : elle explosera à son prochain tour (10 dégâts). S’il tombe avant, elle blesse ses alliés !', '<b>Pulls a grenade pin</b>: it will explode on its next turn (10 damage). If it falls first, it hurts its allies!'));
   if (it.boom) p.push(TR('<b>Lance la grenade</b> !', '<b>Throws the grenade</b>!'));
   if (it.slime) p.push(TR(`Glisse <b>${it.slime}</b> carte${it.slime > 1 ? 's' : ''} <b>Mazout</b> dans ta défausse.`, `Slips <b>${it.slime}</b> <b>Oil</b> card${it.slime > 1 ? 's' : ''} into your discard pile.`));
+  if (it.rust || it.rustP) { const nm = CARDS[it.rust || it.rustP].name, perm = it.rustP && !e.rustDone; p.push(perm ? TR(`Ajoute la carte Rouille <b>${nm}</b> à ton <b>deck</b> (pour toute la partie).`, `Adds the Rust card <b>${nm}</b> to your <b>deck</b> (for the whole run).`) : TR(`Glisse la carte Rouille <b>${nm}</b> dans ta défausse pour ce combat.`, `Slips the Rust card <b>${nm}</b> into your discard pile for this fight.`)); }
   if (it.pburn) p.push(TR(`Te pose <b>${it.pburn}</b> Brûlure (tu perds des PV au début de ton tour).`, `Gives you <b>${it.pburn}</b> Burn (you lose HP at the start of your turn).`));
   if (it.blind) p.push(TR(`<b>T’éblouit</b> : ${it.blind} cartes de ta prochaine main seront cachées.`, `<b>Dazzles you</b>: ${it.blind} cards in your next hand will be hidden.`));
   if (it.bite) p.push(TR('<b>Morsure</b> : broie une carte de ta défausse (Épuisée pour ce combat).', '<b>Bite</b>: crushes a card from your discard pile (Exhausted for this fight).'));
@@ -6453,6 +6479,8 @@ const MECH_TIPS = [
     text: () => TR('Le <b>Lion-Lance-flammes</b> a une jauge de <b>Chaleur</b> (+3 à chaque action). À 10, il crache un <b>cône de feu</b> : 3 coups et 3 Brûlure. Prépare ta Garde quand la jauge approche de 10 !', 'The <b>Flamethrower Lion</b> has a <b>Heat</b> gauge (+3 with each action). At 10, it breathes a <b>cone of fire</b>: 3 hits and 3 Burn. Get your Guard ready when the gauge gets close to 10!') },
   { id: 'petrole', when: () => tutoFight() && !!mFoe(e => e.key === 'elephant2'), target: mFoeEl(e => e.key === 'elephant2'),
     text: () => TR('L’Éléphant est en <b>Furie</b> : le mazout s’enflamme ! Chaque carte <b>Mazout</b> encore en main à la fin de ton tour t’inflige <b>3</b> dégâts. Joue-les en priorité.', 'The Elephant is in <b>Fury</b>: the oil catches fire! Each <b>Oil</b> card still in your hand at the end of your turn deals <b>3</b> damage to you. Play them first.') },
+  { id: 'rouille', when: () => tutoFight() && !!mFoe(e => e.intent && (e.intent.rust || e.intent.rustP)), target: mFoeEl(e => e.intent && (e.intent.rust || e.intent.rustP)),
+    text: () => TR('Cet ennemi va t’infliger une <b>carte Rouille</b> (kanji 錆). Les ennemis normaux la glissent dans ta défausse pour le combat ; les <b>élites</b> l’ajoutent à ton deck pour toute la partie. Débarrasse-t’en chez la marchande ou au feu de camp.', 'This enemy is about to give you a <b>Rust card</b> (kanji 錆). Normal enemies slip it into your discard pile for the fight; <b>elites</b> add it to your deck for the whole run. Get rid of it at the merchant or the campfire.') },
   { id: 'phase2', when: () => tutoFight() && !!mFoe(e => e.key === 'mante2'), target: mFoeEl(e => e.key === 'mante2'),
     text: () => TR(`<b>Deuxième phase !</b> La Mante se relève, plus forte${DIFF === 'normal' ? ' (avec la moitié de ses PV)' : ' (avec tous ses PV)'}. Sa nouvelle série d’attaques est visible au-dessus d’elle : tiens bon, c’est le dernier effort.`, `<b>Second phase!</b> The Mantis rises again, stronger${DIFF === 'normal' ? ' (with half its HP)' : ' (with all its HP)'}. Its new attack pattern shows above it: hold on, this is the final push.`) },
   { id: 'phase3', when: () => tutoFight() && !!mFoe(e => e.key === 'mante3'), target: mFoeEl(e => e.key === 'mante3'),
