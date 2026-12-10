@@ -3049,8 +3049,8 @@ const ENC = {
   racines: [['scara', 'scara'], ['champi', 'scara'], ['taupe', 'scara'], ['champi', 'champi'], ['scara', 'scara', 'scara'], ['taupe', 'champi'], ['ecureuil', 'scara'], ['limace', 'champi'], ['herisson', 'scara'], ['ecureuil', 'ecureuil'], ['herisson', 'limace']],
   bambous: [['crapaud', 'corbeau'], ['corbeau', 'corbeau', 'corbeau'], ['kappa', 'corbeau'], ['kappa', 'crapaud'], ['champi', 'corbeau', 'corbeau'], ['kappa', 'kappa'], ['tortue', 'corbeau'], ['singe', 'kappa'], ['tortue', 'crapaud'], ['singe', 'corbeau', 'corbeau']],
   forge: [['fourmi', 'fourmi'], ['lanterne', 'fourmi'], ['crapaud', 'lanterne'], ['fourmi', 'corbeau', 'corbeau'], ['lanterne', 'lanterne'], ['kappa', 'fourmi', 'scara'], ['rat', 'rat', 'rat'], ['salamandre', 'fourmi'], ['salamandre', 'lanterne'], ['rat', 'rat', 'salamandre']],
-  elite0: [['golem'], ['taupe', 'taupe', 'scara']],
-  elite1: [['loup'], ['tengu'], ['rhino'], ['hibou']],
+  elite0: [['golem'], ['hibou']],
+  elite1: [['loup'], ['tengu'], ['rhino']],
   elite2: [['samourai'], ['golem', 'fourmi'], ['tengu', 'lanterne'], ['croco'], ['rhino', 'rat']],
   boss: [['sanglier', 'gorille'], ['naja', 'elephant'], ['mante', 'lion']],
 };
@@ -3171,7 +3171,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v127';
+const BUILD_TAG = 'v128';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
