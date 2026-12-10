@@ -902,6 +902,8 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 .intent .rustI{font:900 22px 'Yuji Syuku',serif;color:#ffb070;background:#5a2a10;border:2px solid #140d09;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
 .card .xval{color:#9cf0c4;font-weight:700;white-space:nowrap}
 
+.num.t4{font-size:138px;-webkit-text-stroke:6px #2a0404;text-shadow:0 6px 0 #000,0 0 40px #ff3a2a,0 0 80px #ff7a2a}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -1897,6 +1899,7 @@ function vfxFrame(now) {
   const dt = vfxLast ? now - vfxLast : 0; vfxLast = now;
   if (freezeT && now - dt < freezeT) { const fz = Math.min(now, freezeT) - Math.max(now - dt, freezeS); if (fz > 0) VFX.forEach(o => { if (o.born < freezeS) o.t0 += fz; }); }
   if (freezeT && now - dt < freezeT) { const fz = Math.min(now, freezeT) - Math.max(now - dt, freezeS); if (fz > 0) VFXB.forEach(o => { if (o.born < freezeS) o.t0 += fz; }); }
+  if (slowT && now <= slowT + dt && dt > 0) { const d = Math.min(dt, Math.max(0, slowT - (now - dt))) * (1 - slowF); if (d > 0) { VFX.forEach(o => { if (o.born < slowS) o.t0 += d; }); VFXB.forEach(o => { if (o.born < slowS) o.t0 += d; }); } }
   VC.clearRect(0, 0, 1280, 720); VB.clearRect(0, 0, 1280, 720);
   if (VBHOOK) { VB.save(); try { VBHOOK(VB, now); } catch (e) { console.error("vfxb", e); } VB.restore(); }
   const run = (C, L) => L.filter(o => { const k = (now - o.t0) / o.dur; if (k < 0) return true; if (k >= 1) return false; C.save(); try { o.draw(C, k); } catch (e) { console.error("vfx", e); } C.restore(); return true; });
@@ -2153,6 +2156,25 @@ function shake(mag = 8, dur = 300) {
 }
 /* ---- v10: hit impact (hit-stop, impact star, knockback, debris) ---- */
 let freezeT = 0, freezeS = 0, vfxLast = 0;
+/* v133 : ralenti après les gros coups (animations CSS + effets du canvas) */
+let slowT = 0, slowS = 0, slowF = 1;
+function slowMo(ms, f = .3, delay = 0) {
+  if (reduce || !ms) return;
+  setTimeout(() => {
+    const now = performance.now(); slowS = now; slowT = now + ms; slowF = f;
+    const an = document.getAnimations().filter(a => a.playState === 'running' && !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#fx')));
+    an.forEach(a => { try { a.updatePlaybackRate ? a.updatePlaybackRate(f) : (a.playbackRate = f); } catch (e) {} });
+    setTimeout(() => { an.forEach(a => { try { a.updatePlaybackRate ? a.updatePlaybackRate(1) : (a.playbackRate = 1); } catch (e) {} }); slowT = 0; }, ms);
+  }, delay);
+}
+/* coup massif : assombrit l'écran, fissure le sol, gros « boum » */
+function heavyBlow(x, y, col) {
+  vFlash('#000', .38, 420); vFlash(col, .28, 220, 60);
+  vRing(x, y, 30, 340, col, 10, 520); vRing(x, y, 20, 220, '#fff', 5, 380, 80);
+  vBurst(x, y + 90, { n: 26, color: '#8a7a66', speed: 240, size: 9, grav: 520, dur: 900, dir: -Math.PI / 2, spread: 1.6 });
+  vCrack(x - 220, x + 220, y + 150, 1000);
+  punch(x, y, .07); sfx('boom');
+}
 function hitStop(ms) {
   if (reduce || !ms) return; const now = performance.now(); if (now < freezeT) return;
   freezeS = now; freezeT = now + ms;
@@ -2216,20 +2238,22 @@ function impactEnemy(uidv, n, crit, idx, kind, blocked) {
     vBurst(hx, hy, { n: 14, color: '#9fd0ff', speed: 150, shape: 'shard', glow: true, dur: 380 }); vRing(hx, hy, 10, 70, '#9fd0ff', 4, 300);
     spawnNum(blocked ? 'Bloqué' : '0', 'blk', c.x, c.y - 30); spawn('ono', 'ガキン！', c.x + 70, c.y - 90, 700); retrigger(body, 'clank'); return;
   }
-  const tier = n >= 18 ? 3 : n >= 9 ? 2 : 1;
-  const stop = idx === 1 ? [0, 50, 85, 140][tier] : idx % 3 === 0 ? 40 : 0;
+  const tier = n >= 30 ? 4 : n >= 18 ? 3 : n >= 9 ? 2 : 1;
+  const stop = idx === 1 ? [0, 35, 85, 150, 230][tier] : idx % 3 === 0 ? 40 : 0;
   hitStop(stop);
+  if (tier >= 3 && idx === 1) slowMo(tier >= 4 ? 460 : 260, tier >= 4 ? .25 : .45, stop);
+  if (tier >= 4 && idx === 1) heavyBlow(hx, hy, '#ffd65a');
   retrigger(body, 'hurt');
   const col = kind === 'bloom' ? '#ff8fb3' : kind === 'quake' ? '#e0a040' : crit ? '#ffd65a' : '#ff7a4a';
-  vImpact(hx, hy, [0, .55, .85, 1.25][tier], col);
+  vImpact(hx, hy, [0, .55, .85, 1.25, 1.7][tier], col);
   vBurst(hx, hy, { n: 10 + tier * 8, color: '#ffe0b0', speed: 170 + tier * 60, size: 5 + tier, shape: 'shard', glow: true, dur: 420 });
   vBurst(hx, hy, { n: 3 + tier * 4, color: '#b8642e', speed: 110 + tier * 40, size: 6, grav: 420, dur: 760, dir: -Math.PI / 2 + .5, spread: 1.5 });
   if (tier >= 2) vRing(hx, hy, 20, 90 + tier * 40, '#fff', 6, 320);
   if (tier >= 3) { vFlash('#fff', .32, 130); punch(hx, hy, .04); }
   const kb = Math.min(72, 10 + n * 2.2);
   if (mover) setTimeout(() => mover.animate([{ transform: 'translate(0px,0px) rotate(0deg)' }, { transform: `translate(${kb}px,${(-kb * .22).toFixed(1)}px) rotate(${(kb * .14).toFixed(1)}deg)`, offset: .18 }, { transform: 'translate(0px,0px) rotate(0deg)' }], { duration: 320 + kb * 4, easing: 'cubic-bezier(.2,.9,.3,1)', composite: 'add' }), stop);
-  shake(Math.min(18, 3 + n * .55), 160 + tier * 60);
-  spawnNum(String(n), ['', 't1', 't2', 't3'][tier] + (crit ? ' crit' : '') + (kind ? ' k-' + kind : ''), hx + rf(-16, 16), hy - 46);
+  shake([0, 3, 7, 13, 20][tier], [0, 130, 210, 300, 460][tier]);
+  spawnNum(String(n), ['', 't1', 't2', 't3', 't3 t4'][tier] + (crit ? ' crit' : '') + (kind ? ' k-' + kind : ''), hx + rf(-16, 16), hy - 46);
   if (tier >= 2 && idx === 1) spawn('ono', ONO[rnd(0, ONO.length - 1)] + '！', c.x + 80, c.y - 120, 850);
 }
 function impactPlayer(n, blocked) {
@@ -2238,19 +2262,22 @@ function impactPlayer(n, blocked) {
     vBurst(c.x + 50, c.y - 10, { n: 16, color: '#9fd0ff', speed: 160, shape: 'shard', glow: true, dur: 400 }); vRing(c.x + 40, c.y, 20, 110, '#9fd0ff', 5, 320);
     spawnNum('Bloqué', 'blk', c.x, c.y - 50); if (blocked > 0) spawn('ono', 'ガキン！', c.x + 90, c.y - 90, 800); retrigger(el, 'clank'); return;
   }
-  const tier = n >= 15 ? 3 : n >= 8 ? 2 : 1;
-  hitStop([0, 45, 75, 120][tier]);
+  const tier = n >= 25 || (n >= 15 && G.maxHp && n >= G.maxHp * .25) ? 4 : n >= 15 ? 3 : n >= 8 ? 2 : 1;
+  const stopP = [0, 30, 75, 150, 240][tier];
+  hitStop(stopP);
+  if (tier >= 3) slowMo(tier >= 4 ? 520 : 300, tier >= 4 ? .22 : .4, stopP);
+  if (tier >= 4) { heavyBlow(c.x + 30, c.y, '#ff2a1a'); spawn('ono', 'ドゴォン！', c.x + 60, c.y - 170, 1100); }
   retrigger(el, 'hurt');
   const hitSrc = IMG[G.hero + '_hit'], hImg = hitSrc && el.querySelector('img.kz-img');
   if (hImg && !hImg.classList.contains('atkpose')) { const base = IMG[G.hero]; hImg.src = hitSrc; hImg.classList.remove('defpose', 'defhold'); el.querySelectorAll('.kz-rock').forEach(r => r.remove()); hImg.classList.add('hitpose'); clearTimeout(hImg._ht);
     hImg._ht = setTimeout(() => { if (hImg.classList.contains('hitpose')) { hImg.src = base; hImg.classList.remove('hitpose'); } }, 380 + tier * 140); }
-  vImpact(c.x + 40, c.y - 10, .45 + tier * .25, '#ff3a2a');
+  vImpact(c.x + 40, c.y - 10, .45 + Math.min(tier, 3) * .25 + (tier >= 4 ? .45 : 0), '#ff3a2a');
   vBurst(c.x + 30, c.y, { n: 8 + tier * 6, color: '#ff8a7a', speed: 150 + tier * 40, size: 5, shape: 'shard', glow: true, dur: 420, dir: Math.PI, spread: 1.2 });
   const kb = Math.min(60, 12 + n * 2);
   if (mover) setTimeout(() => mover.animate([{ transform: 'translate(0px,0px) rotate(0deg)' }, { transform: `translate(${-kb}px,${(-kb * .2).toFixed(1)}px) rotate(${(-kb * .15).toFixed(1)}deg)`, offset: .18 }, { transform: 'translate(0px,0px) rotate(0deg)' }], { duration: 340 + kb * 4, easing: 'cubic-bezier(.2,.9,.3,1)', composite: 'add' }), [0, 45, 75, 120][tier]);
   spawn('hurtvig', '', 0, 0, 650);
-  shake(Math.min(20, 5 + n * .7), 200 + tier * 60);
-  spawnNum(String(n), 'ph ' + ['', 't1', 't2', 't3'][tier], c.x + rf(-20, 20), c.y - 50);
+  shake([0, 3, 8, 15, 24][tier], [0, 140, 230, 340, 520][tier]);
+  spawnNum(String(n), 'ph ' + ['', 't1', 't2', 't3', 't3 t4'][tier], c.x + rf(-20, 20), c.y - 50);
 }
 
 /* v115 : passage en 2e phase d'un boss (Mante-Faucheuse Ardente) */
@@ -3193,7 +3220,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v132';
+const BUILD_TAG = 'v133';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
