@@ -1,5 +1,5 @@
 // Service worker de Kazemori : la page passe d'abord par le réseau (mise à jour immédiate), puis le cache si hors ligne.
-const VER = 'v129-982fceb4', CORE = 'kz-core-' + VER, MEDIA = 'kz-media-v1';
+const VER = 'v130-9b218797', CORE = 'kz-core-' + VER, MEDIA = 'kz-media-v1';
 const CORE_FILES = ['./', './index.html', './game.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const MEDIA_FILES = ["./music/accueil.mp3", "./music/boss1.mp3", "./music/boss2.mp3", "./music/boss3.mp3", "./music/camp.mp3", "./music/combat.mp3", "./music/defaite.mp3", "./music/elite.mp3", "./music/fin.mp3", "./music/marchand.mp3", "./music/mystere.mp3", "./sfx/melange.mp3"];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CORE).then(c => c.addAll(CORE_FILES)).then(() => caches.open(MEDIA)).then(c => Promise.all(MEDIA_FILES.map(u => c.match(u).then(h => h || c.add(u).catch(() => {})))))); });
