@@ -2530,6 +2530,8 @@ const SFX = (() => {
     boom(t) { const b = bus(.35), d = dist(12, b); tone('sine', 110, 30, t, .002, 1, .8, d); noise(t, .9, 'lowpass', 2500, 120, .7, .002, 1, .8, b); noise(t, .05, 'highpass', 3000, 3000, .7, .001, .5, .06, b); },
     jet(t) { const b = bus(.25); fire(t, .9, .6, b); noise(t, .8, 'bandpass', 900, 500, 1.2, .05, .5, .7, b); },
     huile(t) { noise(t, .35, 'lowpass', 700, 180, 2, .02, .7, .3); tone('sine', 220, 90, t + .05, .01, .3, .25); tone('sine', 160, 70, t + .18, .01, .25, .22); },
+    elan(t) { const b = bus(.2); noise(t, .38, 'bandpass', 300, 1400, 2, .25, .35, .1, b); tone('sine', 140, 300, t, .2, .18, .15, b); },
+    elanfort(t) { const b = bus(.3), d = dist(6, b); noise(t, .6, 'bandpass', 180, 1800, 2.5, .45, .5, .12, b); tone('sawtooth', 70, 210, t, .4, .14, .2, d); },
     zap(t) { const b = bus(.15), d = dist(20, b); tone('sawtooth', 1800, 300, t, .001, .25, .18, d); noise(t, .2, 'highpass', 3000, 6000, .8, .001, .45, .16, b); },
     faisceau(t) { tone('sine', 900, 1400, t, .05, .18, .7); tone('triangle', 1350, 2100, t, .08, .08, .7); noise(t, .6, 'highpass', 5000, 7000, .5, .1, .12, .5); },
     croc(t) { const d = dist(14, bus(.15)); noise(t, .08, 'bandpass', 1400, 600, 2, .001, .9, .08, d); tone('square', 140, 60, t, .001, .5, .12, d); noise(t + .09, .1, 'bandpass', 900, 400, 2, .001, .8, .1, d); },
@@ -2538,7 +2540,7 @@ const SFX = (() => {
       tone('triangle', 392, 390, t, .003, .35, .9, e); tone('triangle', 784, 780, t, .003, .08, .6, e);
       [1047, 1319, 1568, 2093].forEach((f, i) => tone('sine', f, f, t + .15 + i * .08, .003, .12, .8, e)); },
   };
-  const GAP = { boom: 120, jet: 300, huile: 200, zap: 80, faisceau: 400, croc: 150, tir: 45, douille: 120, gatspin: 300, carte: 60, clic: 50, kaze: 70, wawa: 70, hiko: 160, hana: 90, brule: 200, touche: 80, garde: 120, soin: 200, graines: 300, melange: 400, vaincu: 150 };
+  const GAP = { elan: 150, elanfort: 250, boom: 120, jet: 300, huile: 200, zap: 80, faisceau: 400, croc: 150, tir: 45, douille: 120, gatspin: 300, carte: 60, clic: 50, kaze: 70, wawa: 70, hiko: 160, hana: 90, brule: 200, touche: 80, garde: 120, soin: 200, graines: 300, melange: 400, vaincu: 150 };
   function play(k, delayMs) {
     if (!lvl || !S[k]) return;
     if (delayMs) { setTimeout(() => play(k), delayMs); return; }
@@ -3191,7 +3193,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v131';
+const BUILD_TAG = 'v132';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -4940,6 +4942,34 @@ function foeAtkAnim(st, mover) {
   /* claw : petit recul, bond en arc, coup, retour */
   return { dur: 900, hit: 900 * .5, fr: [k(0, 0, 0, 0, 1), k(.24, 34, 6, 7, .94, I), k(.38, -D * .55, -70, -6, 1.02), k(.5, -D, 0, -12, 1.06), k(.6, -D + 20, 0, -5, 1, O), k(1, 0, 0, 0, 1)] };
 }
+/* v132 : élan avant chaque attaque ennemie (recul, charge, lueur). Les gros coups ont un élan plus long. */
+const FOE_GLOW = { fire: '#ff8a2a', boss: '#ff3a2a', elite: '#ff7a3c', normal: '#ff5a5a' };
+const FIRE_FOES = ['salamandre', 'lion', 'lion2', 'lanterne', 'elephant', 'elephant2'];
+function foeWindupInfo(e, it) {
+  let v = 0; try { v = enemyAtkValue(e, it) * (it.times || 1); } catch (x) {}
+  const heavy = !!(e.def.boss || v >= 18 || it.boom || it.cone || it.charge);
+  const col = FIRE_FOES.includes(e.key) ? FOE_GLOW.fire : e.def.boss ? FOE_GLOW.boss : e.def.elite ? FOE_GLOW.elite : FOE_GLOW.normal;
+  return { heavy, col, dur: heavy ? 640 : 430 };
+}
+async function foeWindup(e, mover, it) {
+  if (!mover || !it || !it.atk) return;
+  const W = foeWindupInfo(e, it), body = mover.querySelector('.body') || mover, c = center(body), d = W.dur;
+  if (reduce) { body.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.4)' }, { filter: 'brightness(1)' }], { duration: 300 }); await sleep(200); return; }
+  const back = W.heavy ? 40 : 26, j = W.heavy ? 5 : 3, S = W.heavy ? .92 : .95;
+  /* 1. recul : l'ennemi se ramasse en arrière ; 2. charge : il tremble en accumulant ; 3. il relâche juste avant de bondir */
+  mover.animate([tr(0), { ...tr(back, 8, 7, S), offset: .32, easing: 'cubic-bezier(.2,.7,.3,1)' },
+    { ...tr(back + j, 8, 8, S), offset: .44 }, { ...tr(back - j, 9, 6, S), offset: .54 }, { ...tr(back + j, 8, 8, S), offset: .64 },
+    { ...tr(back - j, 9, 6, S), offset: .74 }, { ...tr(back + j * 1.5, 10, 9, S - .01), offset: .86, easing: 'cubic-bezier(.6,0,1,.6)' }, tr(0)], { duration: d });
+  /* lueur : l'ennemi s'illumine de la couleur de son coup */
+  body.animate([{ filter: 'brightness(1) drop-shadow(0 0 0 rgba(0,0,0,0))' },
+    { filter: `brightness(${W.heavy ? 1.45 : 1.3}) drop-shadow(0 0 ${W.heavy ? 20 : 12}px ${W.col}) drop-shadow(0 0 ${W.heavy ? 38 : 22}px ${W.col})`, offset: .8 },
+    { filter: 'brightness(1) drop-shadow(0 0 0 rgba(0,0,0,0))' }], { duration: d + 260 });
+  /* anneaux qui se resserrent = énergie qui se concentre */
+  vRing(c.x, c.y, W.heavy ? 170 : 120, 14, W.col, W.heavy ? 5 : 3, d * .7);
+  if (W.heavy) { vRing(c.x, c.y, 220, 20, '#ffe2a0', 3, d * .7, d * .2); vText(c.x, c.y - (body.offsetHeight / 2 || 120) - 30, '!', { size: 84, color: W.col }); }
+  sfx(W.heavy ? 'elanfort' : 'elan');
+  await sleep(d);
+}
 function moveP(frames, dur, easing = 'cubic-bezier(.25,.7,.25,1)') { const m = $('#player .mover'); if (!m) return Promise.resolve(); return m.animate(frames, { duration: dur, easing }).finished.catch(() => {}); }
 function dashFrames(dx, dy = 0) { return [tr(0), { ...tr(-24, 4, -6), offset: .14 }, { ...tr(dx, dy, 8), offset: .38 }, { ...tr(dx + 10, dy, 4), offset: .62 }, tr(0)]; }
 function ghosts(n, dx, dy = 0, delay = 0, spacing = 1) {
@@ -5467,6 +5497,7 @@ async function endTurnInner() {
       hint(TR('Le Loup de Fer hurle : un louveteau rouillé arrive !', 'The Iron Wolf howls: a rusty wolf cub arrives!'));
     }
     if (it.reload) await MECH.reload(e, mover);
+    if (it.atk && !(it.charge && e.stumble)) await foeWindup(e, mover, it);
     if (it.atk && it.boom) await MECH.grenade(e, it, mover);
     else if (it.atk && it.cone) await MECH.cone(e, it, mover);
     else if (it.atk && it.charge) await MECH.ram(e, it, mover);
