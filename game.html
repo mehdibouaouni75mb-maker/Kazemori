@@ -914,6 +914,27 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 @keyframes heartBeat{0%,100%{opacity:.35}12%{opacity:1}24%{opacity:.5}36%{opacity:.9}60%{opacity:.35}}
 @media (prefers-reduced-motion: reduce){#player.lowhp .body,#lowhpv.on{animation:none}#lowhpv.on{opacity:.6}}
 #player.lowhp .body.hurt{animation:hurt .35s}
+/* v135 : attaques spéciales des boss */
+.intent .spcI{display:inline-flex;filter:drop-shadow(0 0 6px #ffd24a);animation:spcPulse 1s ease-in-out infinite}
+@keyframes spcPulse{50%{transform:scale(1.18) rotate(8deg)}}
+.cutin{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;pointer-events:none}
+.cutin .ci-band{position:absolute;left:-80px;top:205px;width:1440px;height:250px;background:linear-gradient(90deg,#0d0806f0,#1c120cf0 40%,#0d0806f0);border-top:6px solid var(--c);border-bottom:6px solid var(--c);transform:skewY(-6deg);box-shadow:0 0 60px #000c,0 0 30px var(--c);animation:ciBand .32s cubic-bezier(.2,.9,.3,1.2) both}
+.cutin .ci-lines{position:absolute;left:0;top:215px;width:1280px;height:230px;transform:skewY(-6deg);background:repeating-linear-gradient(90deg,transparent 0 60px,color-mix(in srgb,var(--c) 30%,transparent) 60px 64px);opacity:.55;animation:ciLines .5s linear infinite}
+.cutin .ci-por{position:absolute;right:40px;top:150px;width:420px;height:360px;display:flex;align-items:center;justify-content:center;animation:ciPor .4s cubic-bezier(.2,.9,.3,1.1) .06s both}
+.cutin .ci-por img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 14px var(--c)) drop-shadow(0 8px 0 #000a)}
+.cutin .ci-txt{position:absolute;left:110px;top:230px;width:720px;transform:skewY(-6deg);animation:ciTxt .4s cubic-bezier(.2,.9,.3,1.1) .1s both}
+.cutin .ci-jp{font-family:var(--brush);font-size:92px;font-weight:900;line-height:1;color:var(--c);-webkit-text-stroke:3px #140d09;text-shadow:0 0 24px var(--c),4px 5px 0 #000;letter-spacing:4px}
+.cutin .ci-name{font-size:48px;font-weight:800;color:#fff8e8;text-shadow:3px 3px 0 #000,0 0 14px var(--c);margin-top:6px}
+.cutin .ci-boss{font-size:22px;color:#d8c8b0;letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+.cutin.out{animation:ciOut .26s ease-in forwards}
+@keyframes ciBand{from{transform:skewY(-6deg) scaleX(0);transform-origin:right}to{transform:skewY(-6deg) scaleX(1)}}
+@keyframes ciLines{to{background-position:64px 0}}
+@keyframes ciPor{from{transform:translateX(500px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ciTxt{from{transform:skewY(-6deg) translateX(-600px);opacity:0}to{transform:skewY(-6deg);opacity:1}}
+@keyframes ciOut{to{opacity:0;transform:translateX(-120px)}}
+.card.elec{box-shadow:0 0 0 3px #7ad8ff,0 0 22px #7ad8ff,0 0 40px #2a8aff88;animation:elecBuzz .18s steps(2) infinite}
+.card.elec::after{content:'⚡';position:absolute;right:-6px;top:-10px;font-size:30px;filter:drop-shadow(0 0 6px #7ad8ff);z-index:5}
+@keyframes elecBuzz{50%{filter:brightness(1.25) hue-rotate(-8deg)}}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -3165,7 +3186,7 @@ const phaseHpPct = () => { const d = (G && G.diff) || DIFF; return d === 'facile
 function bossRebirth(e) {
   const nk = BOSS_PHASES[e.key]; e.key = nk; e.def = ENEMIES[nk]; e.phase = e.def.phase || 2;
   e.hp = Math.max(1, Math.round(e.maxHp * phaseHpPct())); e.block = 0; e.vig = 0; e.weak = 0; e.vuln = 0; e.mark = 0; e.buds = 0; e.burn = 0; e.bleed = 0; e.cut = 0; e.stun = 0; e.stunned = false; e.enraged = false; e.fury = false;
-  e.step = 0; e.intent = e.def.ai(e); e.step = 1; e.immune = true; fxQ.push({ k: 'phase', uid: e.uid });
+  e.spcN = null; e.jud = 0; e.judge = false; e.step = 0; e.intent = e.def.ai(e); e.step = 1; e.immune = true; fxQ.push({ k: 'phase', uid: e.uid });
 }
 const ENC = {
   first: [['scara', 'scara'], ['champi', 'scara'], ['taupe']],
@@ -3294,7 +3315,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v134';
+const BUILD_TAG = 'v135';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3470,6 +3491,7 @@ function dmgCalc(base, e, raf, d) {
 }
 function hit(c, base, enemy) {
   const e = enemy || c.target; if (!e || e.hp <= 0) return;
+  if (c && c.miss) { spcMiss(c); return; }
   base = upB(base, c && c.d);
   if (G.whet) { base += 8; G.whet = false; }
   damageEnemy(e, dmgCalc(base, e, c.rafale, c.d), c.rafale);
@@ -3603,8 +3625,8 @@ function startTurn() {
   if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
-  draw(5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length);
-  MECH.turnStart(); MECH.turnStart2();
+  draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
+  MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
   G.itemUsed = false; if (G.resin > 0) { G.resin--; G.block += 5; fxQ.push({ k: 'pblock', n: 5 }); }
   if (G.turn > 1) growBuds();
   if (G.powers.lanterne) heat(G.powers.lanterne);
@@ -3613,7 +3635,7 @@ function startTurn() {
   if (G.powers.coeurf) heat(2 * G.powers.coeurf);
   if (G.powers.tambour) rumble(3 * G.powers.tambour);
   if (G.powers.peau) { G.block += 4 * G.powers.peau; fxQ.push({ k: 'pblock', n: 4 * G.powers.peau }); }
-  alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = e.def.ai(e); e.step++; } });
+  alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
   G.phase = 'player'; render();
   if (G.hp <= 0) { lose(); return; }
   if (G.lastSeason !== season().id) { G.lastSeason = season().id; showBanner(); }
@@ -4732,6 +4754,358 @@ Object.assign(MECH, {
   };
 }
 
+/* ===================== v135 : ATTAQUES SPÉCIALES DES BOSS (validées par Mehdi le 10/12) =====================
+   Une attaque spéciale remplace une action du boss : la 1re au 3e tour, puis toutes les 4 actions
+   (jamais à la place d'une furie, d'un rechargement ou d'un cône de feu). Annoncée un tour à l'avance (icône dorée).
+   Avant le coup : un « cut-in » (bandeau avec le portrait du boss, le nom de l'attaque et son cri). */
+const SPC = {
+  derail: { fr: 'Déraillement', en: 'Derailment', jp: '脱線！', col: '#ffb02a' },
+  chaudiere: { fr: 'Chaudière qui saute', en: 'Boiler Blast', jp: '爆発！', col: '#ff5a2a' },
+  smoke: { fr: 'Fumigène', en: 'Smoke Bomb', jp: '煙幕！', col: '#c8c0b8' },
+  suppress: { fr: 'Tir de suppression', en: 'Suppressing Fire', jp: '制圧！', col: '#ff4a3a' },
+  elec: { fr: 'Cartes électrifiées', en: 'Electrified Cards', jp: '帯電！', col: '#7ad8ff' },
+  chain: { fr: 'Foudre en chaîne', en: 'Chain Lightning', jp: '雷撃！', col: '#9ae8ff' },
+  maree: { fr: 'Marée noire', en: 'Oil Spill', jp: '油！', col: '#a080e0' },
+  geyser: { fr: 'Geyser de feu', en: 'Fire Geyser', jp: '噴火！', col: '#ff6a1a' },
+  moisson: { fr: 'Moisson', en: 'Harvest', jp: '刈り！', col: '#ff3a2a' },
+  croix: { fr: 'Croix de braise', en: 'Ember Cross', jp: '十字！', col: '#ff7a2a' },
+  jugeprep: { fr: 'Jugement de la Forge', en: 'Judgment of the Forge', jp: '審判…', col: '#ffd24a' },
+  jugement: { fr: 'Jugement de la Forge', en: 'Judgment of the Forge', jp: '審判！', col: '#ffd24a' },
+  firefloor: { fr: 'Sol embrasé', en: 'Blazing Ground', jp: '火の海！', col: '#ff5a1a' },
+  soleil: { fr: 'Soleil rugissant', en: 'Roaring Sun', jp: '烈日！', col: '#ffd24a' },
+};
+const spcName = k => TR(SPC[k].fr, SPC[k].en);
+const MAZOUT_ALL = () => [G.hand, G.draw, G.discard].reduce((s, p) => s + p.filter(c => c.id === 'mazout').length, 0);
+function spcPick(e) {
+  const k = e.key;
+  if (k === 'sanglier') return e.fury ? { spc: 'chaudiere', atk: 10, pburn: 3 } : { spc: 'derail', atk: 14 };
+  if (k === 'gorille') return { spc: 'smoke', block: 8 };
+  if (k === 'gorille2') return { spc: 'suppress', atk: 3, times: 3 };
+  if (k === 'naja') return e.enraged ? { spc: 'chain', atk: 6 } : { spc: 'elec', atk: 6 };
+  if (k === 'elephant') return { spc: 'maree', slime: 3, block: 10 };
+  if (k === 'elephant2') return MAZOUT_ALL() >= 2 ? { spc: 'geyser' } : { spc: 'maree', slime: 3, block: 10 };
+  if (k === 'mante') return { spc: 'moisson', atk: 4, times: Math.max(1, G.hand.length), reap: true };
+  if (k === 'mante2') return { spc: 'croix', atk: 8, times: 2, pburn: 4, vuln: 1 };
+  if (k === 'mante3') { e.jud = 1; return { spc: 'jugeprep', block: 12 }; }
+  if (k === 'lion') return { spc: 'firefloor', atk: 8 };
+  if (k === 'lion2') return { spc: 'soleil', atk: 18 };
+  return null;
+}
+function bossAI(e) {
+  if (!e.def.boss) return e.def.ai(e);
+  if (e.jud === 1) { e.jud = 0; return { spc: 'jugement', atk: 25 }; }
+  const base = e.def.ai(e);
+  if (base.enrage || base.reload || base.cone || base.summon) return base;
+  e.spcN = (e.spcN == null ? 1 : e.spcN) + 1;
+  if (e.spcN < 4) return base;
+  const s = spcPick(e); if (!s) return base;
+  e.spcN = 0; return s;
+}
+
+/* ---------- textes de l'intention ---------- */
+function spcText(e, it) {
+  const v = it.atk ? enemyAtkValue(e, it) : 0, n = `<b>${spcName(it.spc)}</b>`;
+  switch (it.spc) {
+    case 'derail': return TR(`${n} : charge (${v} dégâts) et te fait perdre <b>2 cartes</b> à ta prochaine pioche.`, `${n}: charges (${v} damage) and makes you lose <b>2 cards</b> from your next draw.`);
+    case 'chaudiere': return TR(`${n} : sa chaudière explose (${v} dégâts) et te pose <b>3 Brûlure</b>.`, `${n}: its boiler explodes (${v} damage) and gives you <b>3 Burn</b>.`);
+    case 'smoke': return TR(`${n} : à ton prochain tour, chacune de tes Attaques a <b>1 chance sur 3</b> de rater.`, `${n}: on your next turn, each of your Attacks has a <b>1 in 3</b> chance to miss.`);
+    case 'suppress': return TR(`${n} : ${v} × ${it.times} balles, puis à ton prochain tour chaque carte jouée te coûte <b>2 PV</b>.`, `${n}: ${v} × ${it.times} bullets, then on your next turn each card you play costs you <b>2 HP</b>.`);
+    case 'elec': return TR(`${n} : ${v} dégâts, puis <b>2 cartes</b> de ta prochaine main seront électrifiées (3 dégâts si tu les joues).`, `${n}: ${v} damage, then <b>2 cards</b> in your next hand will be electrified (3 damage if you play them).`);
+    case 'chain': return TR(`${n} : ${v} dégâts, puis au début de ton tour la foudre rebondit sur chaque carte de ta main (<b>2</b> dégâts par carte).`, `${n}: ${v} damage, then at the start of your turn the lightning bounces off each card in your hand (<b>2</b> damage per card).`);
+    case 'maree': return TR(`${n} : se protège (${it.block} Garde) et glisse <b>3 Mazout</b> dans ta défausse.`, `${n}: protects itself (${it.block} Guard) and slips <b>3 Oil</b> cards into your discard pile.`);
+    case 'geyser': { const m = MAZOUT_ALL(); return TR(`${n} : chaque Mazout de ton deck explose (<b>5</b> dégâts chacun, ${m} en tout = <b>${5 * m}</b>), puis disparaît.`, `${n}: every Oil card in your deck explodes (<b>5</b> damage each, ${m} in total = <b>${5 * m}</b>), then disappears.`); }
+    case 'moisson': return TR(`${n} : un coup de faux de ${v} <b>par carte qui reste dans ta main</b> à la fin de ton tour (${it.times} pour l’instant). Joue tes cartes !`, `${n}: one scythe hit of ${v} <b>per card left in your hand</b> at the end of your turn (${it.times} right now). Play your cards!`);
+    case 'croix': return TR(`${n} : 2 coups en croix de ${v}, <b>4 Brûlure</b> et Flétri.`, `${n}: 2 cross hits of ${v}, <b>4 Burn</b> and Withered.`);
+    case 'jugeprep': return TR(`${n} : elle se charge (${it.block} Garde). <b>Au prochain tour</b>, un coup énorme… divisé par 2 si tu as au moins <b>20 Garde</b>.`, `${n}: she charges up (${it.block} Guard). <b>Next turn</b>, a huge blow… halved if you have at least <b>20 Guard</b>.`);
+    case 'jugement': return TR(`${n} : <b>${v}</b> dégâts ! Divisé par 2 si tu as au moins <b>20 Garde</b>.`, `${n}: <b>${v}</b> damage! Halved if you have at least <b>20 Guard</b>.`);
+    case 'firefloor': return TR(`${n} : ${v} dégâts, puis à ton prochain tour chaque carte jouée te brûle (<b>1</b> dégât).`, `${n}: ${v} damage, then on your next turn each card you play burns you (<b>1</b> damage).`);
+    case 'soleil': return TR(`${n} : un cône de feu de ${v} qui <b>ignore la moitié de ta Garde</b>.`, `${n}: a cone of fire of ${v} that <b>ignores half your Guard</b>.`);
+  }
+  return n;
+}
+ICON.spc = `<svg viewBox="0 0 40 40"><path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14Z" fill="#ffd24a" stroke="#140d09" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 9 L23 17 L30 17.5" fill="none" stroke="#fff6c8" stroke-width="2" stroke-linecap="round"/></svg>`;
+function spcIntentHTML(e, it) {
+  if (it.reap && G.phase === 'player') it.times = Math.max(1, G.hand.length);
+  let s = `<span class="spcI">${ICON.spc}</span>`;
+  if (it.spc === 'geyser') s += ICON.fire + `<span>5×${it.mz != null ? it.mz : MAZOUT_ALL()}</span>`;
+  return s;
+}
+
+/* ---------- effets pendant ton tour ---------- */
+function spcTurnStart() {
+  const pb = $('#player .body'), pc = pb ? center(pb) : { x: 280, y: 380 }, msg = [];
+  G.smokeNow = G.smoke || 0; G.smoke = 0; G.suppressNow = G.suppress || 0; G.suppress = 0; G.fireNow = G.firefloor || 0; G.firefloor = 0;
+  if (G.smokeNow) { msg.push(TR('<b>Fumigène</b> : tes Attaques ont 1 chance sur 3 de rater ce tour-ci.', '<b>Smoke Bomb</b>: your Attacks have a 1 in 3 chance to miss this turn.')); vSmoke(pc.x + 120, pc.y, 12, 1600, 0, '150,145,140'); }
+  if (G.suppressNow) msg.push(TR('<b>Tir de suppression</b> : chaque carte jouée te coûte 2 PV ce tour-ci.', '<b>Suppressing Fire</b>: each card you play costs you 2 HP this turn.'));
+  if (G.fireNow) { msg.push(TR('<b>Sol embrasé</b> : chaque carte jouée te brûle (1 dégât) ce tour-ci.', '<b>Blazing Ground</b>: each card you play burns you (1 damage) this turn.')); vEmbers(pc.x, pc.y + 110, 20, 1200); }
+  if (G.elec > 0) {
+    const L = shuffle(G.hand.filter(c => !c.elec)).slice(0, G.elec); L.forEach(c => { c.elec = true; }); G.elec = 0;
+    if (L.length) { msg.push(TR(`<b>Cartes électrifiées</b> : ${L.length} carte${L.length > 1 ? 's' : ''} de ta main te ${L.length > 1 ? 'feront' : 'fera'} 3 dégâts si tu ${L.length > 1 ? 'les' : 'la'} joues.`, `<b>Electrified Cards</b>: ${L.length} card${L.length > 1 ? 's' : ''} in your hand will deal 3 damage to you if you play ${L.length > 1 ? 'them' : 'it'}.`)); sfx('zap'); }
+  }
+  if (G.chainZap > 0) {
+    const per = G.chainZap, n = G.hand.length; G.chainZap = 0;
+    if (n) {
+      loseHp(per * n); sfx('zap');
+      for (let i = 0; i < n; i++) { const x = 380 + i * (520 / Math.max(1, n - 1)), y = 640; vLightning(i ? 380 + (i - 1) * (520 / Math.max(1, n - 1)) : pc.x, i ? 640 : pc.y, x, y, '#9ae8ff', 120 + i * 90, 240); vRing(x, y, 6, 60, '#9ae8ff', 4, 350, 150 + i * 90); }
+      vFlash('#9ae8ff', .22, 260, 100); vText(pc.x, pc.y - 150, '雷撃！', { size: 70, color: '#9ae8ff' });
+      msg.push(TR(`<b>Foudre en chaîne</b> : l’éclair rebondit sur tes ${n} cartes : −${per * n} PV !`, `<b>Chain Lightning</b>: the bolt bounces off your ${n} cards: −${per * n} HP!`));
+    }
+  }
+  if (msg.length) hint(((typeof hintText === 'string' && hintText && hintText !== G.spcHint) ? hintText + ' ' : '') + msg.join(' '));
+  G.spcHint = null;
+}
+/* quand tu joues une carte (appelé dans playCardInner) */
+function spcOnPlay(card, d, ctx) {
+  const pb = $('#player .body'), pc = pb ? center(pb) : { x: 280, y: 380 };
+  if (card.elec) { delete card.elec; loseHp(3); sfx('zap'); vLightning(pc.x + rf(-40, 40), pc.y - 200, pc.x, pc.y, '#7ad8ff', 0, 260); vRing(pc.x, pc.y, 10, 120, '#7ad8ff', 5, 380); vText(pc.x, pc.y - 160, 'ビリッ！', { size: 60, color: '#7ad8ff' }); hint(TR('La carte était <b>électrifiée</b> : 3 dégâts !', 'The card was <b>electrified</b>: 3 damage!')); }
+  if (G.suppressNow) { loseHp(2 * G.suppressNow); vRing(pc.x, pc.y, 60, 8, '#ff4a3a', 4, 300); vBurst(pc.x, pc.y, { n: 8, color: '#ff4a3a', speed: 120, size: 4, dur: 400 }); }
+  if (G.fireNow) { loseHp(G.fireNow); vEmbers(pc.x, pc.y + 100, 10, 600); }
+  if (G.smokeNow && d.type === 'atk' && Math.random() < 1 / 3) ctx.miss = true;
+}
+function spcEndTurn() {
+  G.smokeNow = 0; G.suppressNow = 0; G.fireNow = 0;
+  [...G.hand, ...G.draw, ...G.discard].forEach(c => { delete c.elec; });
+  G.handLeft = G.hand.length;
+  alive().forEach(e => { if (e.intent && e.intent.reap) e.intent.times = Math.max(1, G.handLeft); });
+}
+function spcMiss(c) {
+  const tb = c.target && document.querySelector(`.enemy[data-uid="${c.target.uid}"] .body`);
+  if (tb) { const t = center(tb); vText(t.x, t.y - 120, TR('Raté !', 'Miss!'), { size: 56, color: '#d8d0c8' }); vSmoke(t.x, t.y, 4, 700, 0, '170,165,160'); }
+  if (!c.missSaid) { c.missSaid = 1; hint(TR('Le <b>Fumigène</b> te fait rater ton coup !', 'The <b>Smoke Bomb</b> makes you miss!')); }
+}
+
+/* ---------- cut-in ---------- */
+async function bossCutin(e, it) {
+  const S = SPC[it.spc], fx = document.getElementById('fx'); if (!fx) return;
+  const img = document.querySelector(`.enemy[data-uid="${e.uid}"] .body img`);
+  const d = document.createElement('div'); d.className = 'cutin'; d.style.setProperty('--c', S.col);
+  d.innerHTML = `<div class="ci-band"></div><div class="ci-lines"></div><div class="ci-por">${img ? `<img src="${img.src}" alt="">` : ''}</div><div class="ci-txt"><div class="ci-jp">${S.jp}</div><div class="ci-name">${spcName(it.spc)}</div><div class="ci-boss">${e.def.name}</div></div>`;
+  fx.appendChild(d); sfx('elanfort'); vFlash(S.col, .18, 220);
+  await sleep(950); d.classList.add('out'); await sleep(260); d.remove();
+}
+
+/* ---------- animations + effets de chaque attaque ---------- */
+const PC = () => center($('#player .body'));
+function spcHit(e, it) { return MECH.hitP(e, it); }
+async function bossSpecial(e, it, mover) {
+  await bossCutin(e, it);
+  const run = SPC_RUN[it.spc]; if (run) await run(e, it, mover);
+  G.spcHint = hintText;
+  render();
+}
+const SPC_RUN = {
+  async derail(e, it, mover) {
+    const A = foeAtkAnim('charge', mover); mover.animate(A.fr, { duration: A.dur * 1.3, easing: 'linear' });
+    const c0 = bodyPt(mover, .5, .95);
+    for (let i = 0; i < 6; i++) vBurst(c0.x - i * 60, c0.y, { n: 6, color: '#ffd27a', speed: 160, size: 3, dur: 400, delay: i * 50, glow: true });
+    vSmoke(c0.x + 40, c0.y - 160, 8, 1100, 0, '200,195,190'); sfx('jet');
+    await sleep(A.hit * 1.3); const pc = PC();
+    heavyBlow(pc.x, pc.y, '#ffb02a'); vText(pc.x + 40, pc.y - 235, '脱線！', { size: 90, color: '#ffb02a' }); vBurst(pc.x + 30, pc.y + 60, { n: 30, color: '#9a7a52', speed: 240, size: 10, dur: 800 });
+    flyCards(pc, 2, '#ffb02a');
+    spcHit(e, it); G.drawMinus = (G.drawMinus || 0) + 2; fxQ.push({ k: 'pbuff', s: TR('−2 cartes', '−2 cards') });
+    hint(TR('<b>Déraillement</b> ! Tu perdras 2 cartes à ta prochaine pioche.', '<b>Derailment</b>! You will lose 2 cards from your next draw.'));
+    await sleep(A.dur * .5);
+  },
+  async chaudiere(e, it, mover) {
+    const m = bodyPt(mover, .55, .35);
+    mover.animate([tr(0), { ...tr(6, -4, 2, 1.04), offset: .2 }, { ...tr(-6, 2, -2, 1.08), offset: .4 }, { ...tr(8, -2, 3, 1.12), offset: .6 }, { ...tr(-30, 0, -4, .96), offset: .75 }, tr(0)], { duration: 1100 });
+    vAura(m.x, m.y, '#ff3a1a', 800); vSmoke(m.x, m.y - 80, 10, 900, 0, '230,220,210'); sfx('elanfort');
+    await sleep(700); vExplode(m.x, m.y, true); sfx('boom'); slowMo(380, .3); shake(16, 500); vFlash('#ff8a3a', .35, 300);
+    const pc = PC(); vJet(m.x, m.y, pc.x, pc.y, 700, { w: 110, n: 40 }); await sleep(380);
+    heavyBlow(pc.x, pc.y, '#ff5a2a'); vEmbers(pc.x, pc.y, 30, 1100); spcHit(e, it);
+    await sleep(500);
+  },
+  async smoke(e, it, mover) {
+    const m = bodyPt(mover, .3, .4), pc = PC();
+    mover.animate([tr(0), { ...tr(20, 0, 6), offset: .3 }, { ...tr(-30, -10, -8), offset: .55 }, tr(0)], { duration: 800 });
+    await sleep(380); sfx('jet');
+    addV(700, (c, k) => { const x = m.x + (pc.x - m.x) * k, y = m.y - Math.sin(k * Math.PI) * 220 + (pc.y - m.y) * k; c.fillStyle = '#4a5a3a'; c.strokeStyle = '#140d09'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 14, 0, 6.28); c.fill(); c.stroke(); });
+    await sleep(700); sfx('boom'); vRing(pc.x, pc.y + 80, 20, 260, '#d8d0c8', 10, 600);
+    for (let i = 0; i < 4; i++) vSmoke(pc.x + rf(-120, 220), pc.y + rf(-60, 100), 10, 2200, i * 120, '150,145,140');
+    vFlash('#8a8580', .35, 700); vText(pc.x, pc.y - 235, '煙幕！', { size: 80, color: '#e8e0d8' });
+    G.smoke = 1; fxQ.push({ k: 'pbuff', s: TR('Fumigène', 'Smoke') });
+    hint(TR('<b>Fumigène</b> ! À ton prochain tour, tes Attaques ont 1 chance sur 3 de rater.', '<b>Smoke Bomb</b>! On your next turn, your Attacks have a 1 in 3 chance to miss.'));
+    await sleep(900);
+  },
+  async suppress(e, it, mover) {
+    const m = bodyPt(mover, .1, .45);
+    for (let k = 0; k < (it.times || 3); k++) {
+      if (e.hp <= 0 || G.hp <= 0) break;
+      for (let b = 0; b < 4; b++) { const pc = PC(), ty = pc.y + rf(-120, 120); vMuzzle(m.x, m.y, Math.PI, '#ff6a2a', b === 0); vTracer(m.x - 20, m.y, pc.x + rf(-30, 60), ty, '#ffb02a'); sfx('tir'); mover.animate([tr(0), tr(10, -2, 1), tr(0)], { duration: 70 }); await sleep(70); }
+      const pc = PC(); vBurst(pc.x, pc.y, { n: 10, color: '#ffd27a', speed: 160, size: 4, dur: 400 }); spcHit(e, it); await sleep(120);
+    }
+    const pc = PC(); sfx('faisceau');
+    addV(1100, (c, k) => { const r = 110 - 60 * Math.min(1, k * 2); c.globalAlpha = k < .8 ? 1 : (1 - k) * 5; c.strokeStyle = '#ff2a2a'; c.lineWidth = 4; c.beginPath(); c.arc(pc.x, pc.y, r, 0, 6.28); c.stroke(); c.beginPath(); c.moveTo(pc.x - r - 30, pc.y); c.lineTo(pc.x + r + 30, pc.y); c.moveTo(pc.x, pc.y - r - 30); c.lineTo(pc.x, pc.y + r + 30); c.stroke(); });
+    vText(pc.x, pc.y - 235, '制圧！', { size: 80, color: '#ff4a3a' });
+    G.suppress = 1; fxQ.push({ k: 'pbuff', s: TR('Suppression', 'Suppressed') });
+    hint(TR('<b>Tir de suppression</b> ! À ton prochain tour, chaque carte jouée te coûte 2 PV.', '<b>Suppressing Fire</b>! On your next turn, each card you play costs you 2 HP.'));
+    await sleep(900);
+  },
+  async elec(e, it, mover) {
+    const m = bodyPt(mover, .3, .2);
+    mover.animate([tr(0), { ...tr(10, -16, 4, 1.05), offset: .4 }, { ...tr(-40, 0, -6), offset: .7 }, tr(0)], { duration: 900 });
+    vRing(m.x, m.y, 20, 200, '#7ad8ff', 6, 600); for (let i = 0; i < 5; i++) vLightning(m.x, m.y, m.x + rf(-150, 150), m.y + rf(-150, 60), '#7ad8ff', i * 60, 200); sfx('zap');
+    await sleep(550); const pc = PC();
+    vLightning(m.x, m.y, pc.x, pc.y, '#ffffff', 0, 300); vLightning(m.x, m.y, pc.x, pc.y, '#7ad8ff', 40, 320); vFlash('#7ad8ff', .3, 240); sfx('zap'); shake(10, 300);
+    spcHit(e, it);
+    await sleep(250); [440, 760].forEach((x, i) => { vLightning(pc.x, pc.y, x, 650, '#7ad8ff', 100 + i * 140, 260); vRing(x, 650, 8, 80, '#7ad8ff', 5, 500, 120 + i * 140); vBurst(x, 650, { n: 12, color: '#bfefff', speed: 150, size: 4, dur: 500, delay: 120 + i * 140, glow: true }); });
+    vText(pc.x, pc.y - 235, '帯電！', { size: 80, color: '#7ad8ff' });
+    G.elec = 2; fxQ.push({ k: 'pbuff', s: TR('Électrifié', 'Electrified') });
+    hint(TR('<b>Cartes électrifiées</b> ! 2 cartes de ta prochaine main te feront 3 dégâts si tu les joues.', '<b>Electrified Cards</b>! 2 cards in your next hand will deal 3 damage to you if you play them.'));
+    await sleep(700);
+  },
+  async chain(e, it, mover) {
+    const m = bodyPt(mover, .3, .2);
+    mover.animate([tr(0), { ...tr(10, -20, 4, 1.08), offset: .45 }, { ...tr(-50, 0, -8), offset: .7 }, tr(0)], { duration: 1000 });
+    for (let i = 0; i < 8; i++) vLightning(m.x + rf(-200, 200), -20, m.x + rf(-60, 60), m.y, '#9ae8ff', i * 70, 220); vFlash('#203050', .4, 700); sfx('zap');
+    await sleep(650); const pc = PC();
+    for (let i = 0; i < 3; i++) vLightning(m.x, m.y, pc.x, pc.y, i ? '#9ae8ff' : '#ffffff', i * 40, 340);
+    heavyBlow(pc.x, pc.y, '#9ae8ff'); sfx('zap'); spcHit(e, it);
+    vText(pc.x, pc.y - 235, '雷撃！', { size: 84, color: '#9ae8ff' });
+    G.chainZap = 2; fxQ.push({ k: 'pbuff', s: TR('Foudre en chaîne', 'Chain Lightning') });
+    hint(TR('<b>Foudre en chaîne</b> ! Au début de ton tour, l’éclair rebondira sur chaque carte de ta main (2 dégâts par carte).', '<b>Chain Lightning</b>! At the start of your turn, the bolt will bounce off each card in your hand (2 damage per card).'));
+    await sleep(700);
+  },
+  async maree(e, it, mover) {
+    const m = bodyPt(mover, .1, .9), pc = PC();
+    mover.animate([tr(0), { ...tr(20, -10, 8), offset: .3 }, { ...tr(-20, 0, -6), offset: .5 }, { ...tr(-20, 0, -6), offset: .85 }, tr(0)], { duration: 1300 });
+    await sleep(380); sfx('huile');
+    for (let i = 0; i < 3; i++) vJet(m.x, m.y, pc.x + rf(-40, 80), pc.y + rf(-40, 80), 800, { w: 90, n: 30, cols: OIL, dark: true, grav: -160, delay: i * 140 });
+    await sleep(700); vFlash('#140d1a', .45, 500);
+    for (let i = 0; i < 3; i++) { const x = 380 + i * 180; addV(1200, (c, k) => { c.globalAlpha = k < .7 ? .9 : (1 - k) * 3; c.fillStyle = '#1a1222'; c.beginPath(); c.ellipse(x, 690, 40 + 60 * Math.min(1, k * 3), 14, 0, 0, 6.28); c.fill(); }, i * 120); }
+    vText(pc.x, pc.y - 235, '油！', { size: 90, color: '#a080e0' });
+    await sleep(600);
+  },
+  async geyser(e, it, mover) {
+    const n = MAZOUT_ALL(), m = bodyPt(mover, .03, .07); it.mz = n;
+    [G.hand, G.draw, G.discard].forEach(p => { for (let i = p.length - 1; i >= 0; i--) if (p[i].id === 'mazout') p.splice(i, 1); });
+    mover.animate([tr(0), { ...tr(10, -20, 6, 1.06), offset: .3 }, { ...tr(-20, 0, -4), offset: .6 }, tr(0)], { duration: 1000 });
+    vFlameBreath(m.x, m.y, 900); sfx('jet');
+    await sleep(600);
+    if (!n) { hint(TR('Plus de Mazout dans ton deck : le <b>Geyser de feu</b> fait pschitt !', 'No Oil left in your deck: the <b>Fire Geyser</b> fizzles out!')); await sleep(500); return; }
+    const pc = PC(), shots = Math.min(n, 8);
+    for (let i = 0; i < n; i++) {
+      if (G.hp <= 0) break;
+      if (i < shots) { const x = pc.x + rf(-80, 120); vFirePillar(x, pc.y + 120, 280, 800); vExplode(x, pc.y + rf(-40, 40), i === n - 1); sfx('boom'); shake(8 + i, 220); }
+      damagePlayer(5); render(); await sleep(i < shots ? 240 : 40);
+    }
+    slowMo(300, .4); vText(pc.x, pc.y - 235, '噴火！', { size: 90, color: '#ff6a1a' });
+    hint(TR(`<b>Geyser de feu</b> : ${n} Mazout explose${n > 1 ? 'nt' : ''} (${5 * n} dégâts) et disparai${n > 1 ? 'ssent' : 't'} de ton deck.`, `<b>Fire Geyser</b>: ${n} Oil card${n > 1 ? 's explode' : ' explodes'} (${5 * n} damage) and ${n > 1 ? 'vanish' : 'vanishes'} from your deck.`));
+    await sleep(500);
+  },
+  async moisson(e, it, mover) {
+    const times = Math.max(1, G.handLeft || 0); it.times = times;
+    vText(PC().x, PC().y - 190, times + TR(' coups', ' hits'), { size: 60, color: '#ff3a2a' });
+    const D = 380 + times * 260 + 420, fr = [{ ...tr(0), offset: 0 }, { ...tr(-440, -20, -10), offset: 380 / D }];
+    for (let k = 0; k < times; k++) { const o = (380 + k * 260) / D; fr.push({ ...tr(-470, -14, (k % 2 ? 10 : -12)), offset: o + 110 / D }, { ...tr(-440, 0, 0), offset: o + 250 / D }); }
+    fr.push({ ...tr(0), offset: 1 }); const run = mover.animate(fr, { duration: D, easing: 'ease-out' });
+    vSmoke(bodyPt(mover, .5, .9).x, bodyPt(mover, .5, .9).y, 6, 700, 0, '200,120,100'); await sleep(380);
+    for (let k = 0; k < times; k++) {
+      if (e.hp <= 0 || G.hp <= 0) { run.finish(); break; }
+      const pc = PC(), a = (k % 2 ? -1 : 1);
+      await sleep(110); vSlash(pc.x, pc.y, Math.PI - 1.15 * a, 300, '#ff3a2a', 18, 0, 220); vSlash(pc.x + 10, pc.y, Math.PI - 1.9 * a, 260, '#ffffff', 10, 40, 200); sfx('croc');
+      if (k === times - 1) { slowMo(320, .3); heavyBlow(pc.x, pc.y, '#ff3a2a'); }
+      spcHit(e, it); await sleep(150);
+    }
+    await sleep(600);
+  },
+  async croix(e, it, mover) {
+    const A = foeAtkAnim('scythe', mover);
+    for (let k = 0; k < 2; k++) {
+      if (e.hp <= 0 || G.hp <= 0) break;
+      mover.animate(A.fr, { duration: A.dur, easing: 'linear' }); await sleep(A.hit);
+      const pc = PC(), ang = k ? Math.PI * .25 : -Math.PI * .25;
+      const cross = k ? [ang, -ang] : [ang];
+      cross.forEach((g, j) => { vSlash(pc.x, pc.y, g, 380, '#ff7a2a', 26, j * 60, k ? 700 : 400); vSlash(pc.x, pc.y, g, 380, '#fff3c0', 9, 30 + j * 60, k ? 650 : 380); });
+      vEmbers(pc.x, pc.y, 18, 900); sfx('jet');
+      if (k) { vFlash('#ff7a2a', .3, 300); heavyBlow(pc.x, pc.y, '#ff7a2a'); vText(pc.x, pc.y - 235, '十字！', { size: 90, color: '#ff7a2a' }); vFirePillar(pc.x, pc.y + 110, 300, 900); }
+      spcHit(e, it); await sleep(A.dur - A.hit);
+    }
+    await sleep(300);
+  },
+  async jugeprep(e, it, mover) {
+    const c = bodyPt(mover, .5, .45);
+    mover.animate([tr(0), { ...tr(10, 10, 0, .95), offset: .3 }, { ...tr(10, -10, 0, 1.08), offset: 1 }], { duration: 1100, fill: 'forwards' });
+    vAura(c.x, c.y, '#ffd24a', 1400); vSigil(c.x, c.y - 40, '審', '#ffd24a', 1400); vRing(c.x, c.y, 300, 20, '#ffd24a', 6, 900);
+    for (let i = 0; i < 10; i++) vEmbers(c.x + rf(-200, 200), c.y + 160, 4, 900, i * 80, '#ffd24a');
+    sfx('elanfort'); e.judge = true;
+    hint(TR('L’Impératrice se charge : le <b>Jugement de la Forge</b> tombera au prochain tour. Monte ta Garde à 20 pour le diviser par 2 !', 'The Empress charges up: the <b>Judgment of the Forge</b> will fall next turn. Get 20 Guard to halve it!'));
+    await sleep(1200); mover.getAnimations().forEach(a => a.cancel());
+  },
+  async jugement(e, it, mover) {
+    e.judge = false;
+    const half = G.block >= 20, it2 = half ? { ...it, atk: Math.ceil(it.atk / 2) } : it;
+    const c = bodyPt(mover, .5, .5);
+    vFlash('#000000', .55, 900); vSigil(c.x, c.y - 60, '審', '#ffd24a', 900);
+    await mover.animate([tr(0), { ...tr(40, -60, 8, 1.1), offset: .45 }, { ...tr(-560, -40, -18, 1.15), offset: .8 }, { ...tr(-560, 0, -10, 1.1), offset: 1 }], { duration: 900, easing: 'cubic-bezier(.6,0,.3,1)' }).finished.catch(() => {});
+    const pc = PC(); slowMo(600, .25);
+    vSlash(pc.x + 180, pc.y - 220, Math.PI * .7, 520, '#ffd24a', 30, 0, 420); vSlash(pc.x + 180, pc.y - 220, Math.PI * .7, 520, '#ffffff', 12, 40, 400);
+    heavyBlow(pc.x, pc.y, '#ffd24a'); vCrack(pc.x - 260, pc.x + 300, 690, 1200); vFlash('#ffffff', .55, 260); sfx('boom'); shake(22, 700);
+    vText(pc.x, pc.y - 235, half ? TR('Paré à moitié !', 'Half blocked!') : '審判！', { size: half ? 60 : 110, color: '#ffd24a' });
+    spcHit(e, it2);
+    await sleep(600); await mover.animate([tr(-560, 0, -10, 1.1), tr(0)], { duration: 500, easing: 'ease-in-out' }).finished.catch(() => {});
+  },
+  async firefloor(e, it, mover) {
+    const m = bodyPt(mover, .2, .3);
+    mover.animate([tr(0), { ...tr(20, -10, 6), offset: .3 }, { ...tr(-30, 0, -6), offset: .55 }, tr(0)], { duration: 1100 });
+    vText(m.x, m.y - 150, 'ガオォォ！', { size: 70, color: '#ff6a1a' }); sfx('jet');
+    await sleep(450); const pc = PC();
+    vJet(m.x, m.y, pc.x, pc.y + 110, 700, { w: 70, n: 30 });
+    await sleep(350);
+    for (let i = 0; i < 7; i++) vFirePillar(pc.x - 220 + i * 90, pc.y + 120, 160 + rf(0, 120), 1300, i * 60);
+    vFlash('#ff5a1a', .25, 500); spcHit(e, it); vText(pc.x, pc.y - 235, '火の海！', { size: 84, color: '#ff5a1a' });
+    G.firefloor = 1; fxQ.push({ k: 'pbuff', s: TR('Sol embrasé', 'Blazing Ground') });
+    hint(TR('<b>Sol embrasé</b> ! À ton prochain tour, chaque carte jouée te brûle (1 dégât).', '<b>Blazing Ground</b>! On your next turn, each card you play burns you (1 damage).'));
+    await sleep(800);
+  },
+  async soleil(e, it, mover) {
+    const m = bodyPt(mover, .2, .25);
+    mover.animate([tr(0), { ...tr(20, -20, 8, 1.08), offset: .5 }, { ...tr(-40, 0, -8), offset: .75 }, tr(0)], { duration: 1500 });
+    addV(1000, (c, k) => { const r = 30 + 90 * Math.min(1, k * 1.5); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(m.x, m.y - 120, 2, m.x, m.y - 120, r); g.addColorStop(0, '#fffbe8'); g.addColorStop(.5, '#ffd24a'); g.addColorStop(1, '#ff6a1a00'); c.fillStyle = g; c.beginPath(); c.arc(m.x, m.y - 120, r, 0, 6.28); c.fill(); });
+    vRing(m.x, m.y - 120, 200, 20, '#ffd24a', 6, 800); sfx('elanfort');
+    await sleep(900); const pc = PC(); sfx('jet');
+    vJet(m.x, m.y - 120, pc.x, pc.y - 60, 800, { w: 130, n: 44, cols: ['#ffffff', '#fff3a0', '#ffb02ab0', '#ff3a0a00'] }); vJet(m.x, m.y - 120, pc.x, pc.y + 60, 800, { w: 110, n: 34, delay: 60, cols: ['#ffffff', '#fff3a0', '#ffb02ab0', '#ff3a0a00'] });
+    vFlash('#fff3a0', .45, 400, 150);
+    await sleep(380);
+    const kept = Math.floor(G.block / 2); G.block -= kept;
+    heavyBlow(pc.x, pc.y, '#ffd24a'); vEmbers(pc.x, pc.y, 40, 1200); vText(pc.x, pc.y - 235, '烈日！', { size: 96, color: '#ffd24a' });
+    spcHit(e, it); G.block += kept;
+    if (kept) hint(TR('Le <b>Soleil rugissant</b> traverse la moitié de ta Garde !', 'The <b>Roaring Sun</b> burns through half your Guard!'));
+    await sleep(700);
+  },
+};
+/* cartes qui s'envolent de la main (Déraillement) */
+function flyCards(pc, n, col) {
+  for (let i = 0; i < n; i++) {
+    const vx = rf(-260, -120), vy = rf(-420, -300), rot = rf(-8, 8);
+    addV(1100, (c, k) => {
+      const t = k * 1.1, x = pc.x + 40 + vx * t, y = pc.y + vy * t + 520 * t * t;
+      c.translate(x, y); c.rotate(rot * t); c.globalAlpha = 1 - k * .7;
+      c.fillStyle = '#3a2a1a'; c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.roundRect(-34, -48, 68, 96, 8); c.fill(); c.stroke();
+      c.strokeStyle = '#d8b070'; c.lineWidth = 2; c.strokeRect(-24, -38, 48, 76);
+    }, i * 120);
+  }
+}
+{
+  const chipsS = MECH.chips;
+  MECH.chips = o => {
+    let s = chipsS(o);
+    if (o === G) {
+      const ch = (on, fr, en, cl) => { if (on) s += `<span class="chip ${cl}">${TR(fr, en)}</span>`; };
+      const P = G.phase === 'player';
+      ch(P ? G.smokeNow : G.smoke, 'Fumigène', 'Smoke', 'dz');
+      ch(P ? G.suppressNow : G.suppress, 'Suppression −2 PV/carte', 'Suppressed −2 HP/card', 'bu');
+      ch(P ? G.fireNow : G.firefloor, 'Sol embrasé −1 PV/carte', 'Blazing Ground −1 HP/card', 'bu');
+      ch(G.drawMinus > 0, `Pioche −${G.drawMinus}`, `Draw −${G.drawMinus}`, 'dz');
+      ch(G.elec > 0, 'Électrifié au prochain tour', 'Electrified next turn', 'lk');
+      ch(G.chainZap > 0, 'Foudre en chaîne', 'Chain Lightning', 'lk');
+      return s;
+    }
+    if (o.judge) s += `<span class="chip fu">${TR('Se charge', 'Charging')}</span>`;
+    return s;
+  };
+}
+
 /* ===================== DÉFI DU JOUR + HISTORIQUE (v103) =====================
    Défi du jour : la date choisit le Gardien, la carte, les ennemis et les récompenses
    (même partie pour tous, sans Internet). Un seul acte, 2 règles du jour, un essai par jour.
@@ -5522,6 +5896,7 @@ async function playCardInner(i, targetUid) {
   let rafale = G.played % 3 === 0 || !!G.powers.storm;
   if (!rafale && G.powers.kami > 0 && baseId(card.id) !== 'soufflekami') { G.powers.kami--; rafale = true; }
   const ctx = { rafale, target, before: G.played - 1, last: G.hand.length === 0, d, id: card.id, x: d.x ? xPaid + (d.up || 0) : 0 };
+  spcOnPlay(card, d, ctx);
   hint(rafale ? TR('<b>Rafale !</b> Effets de la carte ×1,5.', '<b>Gust!</b> Card effects ×1.5.') : ''); render();
   if (rafale) { fxQ.push({ k: 'rafale' }); runFx(); }
   await sleep(240);
@@ -5561,6 +5936,7 @@ async function endTurnInner() {
   if (curses) { loseHp(2 * curses); hint(TR('Les Échardes de rouille te blessent.', 'The Rust Splinters hurt you.')); }
   MECH.ignite();
   G.hand.forEach(c => { delete c.blind; });
+  spcEndTurn();
   const dust = G.hand.filter(c => c.id === 'rouilledust').length; for (let i = 0; i < dust; i++) G.discard.push({ uid: uid(), id: 'rouilledust' }); if (dust) hint(TR('La <b>Poussière de rouille</b> se répand dans ta défausse.', 'The <b>Rust Dust</b> spreads into your discard pile.'));
   const keep = G.hand.filter(c => c.id === 'chaine'); G.discard.push(...G.hand.filter(c => c.id !== 'chaine')); G.hand = keep;
   if (G.weak > 0) G.weak--; if (G.vuln > 0) G.vuln--;
@@ -5598,8 +5974,9 @@ async function endTurnInner() {
       hint(TR('Le Loup de Fer hurle : un louveteau rouillé arrive !', 'The Iron Wolf howls: a rusty wolf cub arrives!'));
     }
     if (it.reload) await MECH.reload(e, mover);
-    if (it.atk && !(it.charge && e.stumble)) await foeWindup(e, mover, it);
-    if (it.atk && it.boom) await MECH.grenade(e, it, mover);
+    if (it.atk && !it.spc && !(it.charge && e.stumble)) await foeWindup(e, mover, it);
+    if (it.spc) await bossSpecial(e, it, mover);
+    else if (it.atk && it.boom) await MECH.grenade(e, it, mover);
     else if (it.atk && it.cone) await MECH.cone(e, it, mover);
     else if (it.atk && it.charge) await MECH.ram(e, it, mover);
     else if (it.atk && it.gun) await MECH.gatling(e, it, mover);
@@ -5706,6 +6083,7 @@ function intentHTML(e) {
   const it = e.intent; if (!it || e.hp <= 0) return '';
   if (has('masquebrume') && !it.stunned) return '<span class="fogI">?</span>';
   const p = [];
+  if (it.spc) p.push(spcIntentHTML(e, it));
   if (it.stunned) p.push(`<span class="stunI">${TR('Étourdi', 'Stunned')}</span>`);
   if (it.atk) p.push(ICON.atk + `<span>${enemyAtkValue(e, it)}${it.times > 1 ? '×' + it.times : ''}</span>`);
   if (it.block) p.push(ICON.def + (it.atk ? '' : `<span>${it.block}</span>`));
@@ -6005,7 +6383,7 @@ function render() {
     const nextRaf = G.phase === 'player' && (G.played % 3 === 2 || G.powers.kami > 0);
     const handHTML = G.hand.map((c, i) => {
       const d = CARDS[c.id]; const L = hl[i];
-      const cls = [(d.cost < 0 || costOf(d, c) > G.energy || G.phase !== 'player' || MECH.locked(d)) ? 'unplayable' : '', MECH.locked(d) ? 'locked' : '', i === selected ? 'selected' : '', nextRaf ? 'rafale-next' : '', c.blind ? 'blind' : ''].join(' ');
+      const cls = [(d.cost < 0 || costOf(d, c) > G.energy || G.phase !== 'player' || MECH.locked(d)) ? 'unplayable' : '', MECH.locked(d) ? 'locked' : '', i === selected ? 'selected' : '', nextRaf ? 'rafale-next' : '', c.blind ? 'blind' : '', c.elec ? 'elec' : ''].join(' ');
       return cardHTML(c.id, cls, false, `data-uid="${c.uid}" data-hand="${i}" role="button" tabindex="0" aria-label="${c.blind ? TR('Carte cachée', 'Hidden card') : d.name + ', ' + TR('coût', 'cost') + ' ' + d.cost}" style="left:${L.left}px;top:${L.top}px;z-index:${L.z};transform:rotate(${L.rot}deg) scale(${L.scale})"`, c);
     }).join('');
     const pips = [0, 1, 2].map(k => `<i class="${k < G.played % 3 ? 'on' : ''}"></i>`).join('');
@@ -6193,6 +6571,7 @@ function selectHint(i) {
 function intentText(e) {
   const it = e.intent || {}; const p = [];
   if (has('masquebrume') && !it.stunned) return TR('Le <b>Masque du brouillard</b> te cache ses intentions.', 'The <b>Fog Mask</b> hides its intents from you.');
+  if (it.spc) return spcText(e, it);
   if (it.stunned) p.push(TR('<b>Étourdi</b> : il saute sa prochaine action.', '<b>Stunned</b>: it skips its next action.'));
   if (it.enrage) p.push(TR('Entre en <b>furie</b> : +' + it.vig + ' Vigueur et ' + it.block + ' Garde.', 'Goes into a <b>frenzy</b>: +' + it.vig + ' Vigor and ' + it.block + ' Guard.'));
   else {
@@ -6393,7 +6772,7 @@ $('#rotate-skip').addEventListener('click', () => { rotateSkipped = true; fit();
 window.addEventListener('resize', fit);
 setZone('racines');
 newRun(); fit(); render(); requestAnimationFrame(loop);
-window.__sylvaria = { CARDS, upDef, impactPlayer, RELICS, RTIER, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun, setDiff, get DIFF() { return DIFF; }, cycSel, setCycSel, cycUnl, cycWon, cycStart, cycWin, DF, enemyAtkValue, rollCards, bitterAge: () => bitterAge(), bossKey, bossPlace, EVENTS, ENEMIES, intentText };
+window.__sylvaria = { CARDS, upDef, impactPlayer, spcPick, bossAI, SPC, makeEnemy, RELICS, RTIER, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun, setDiff, get DIFF() { return DIFF; }, cycSel, setCycSel, cycUnl, cycWon, cycStart, cycWin, DF, enemyAtkValue, rollCards, bitterAge: () => bitterAge(), bossKey, bossPlace, EVENTS, ENEMIES, intentText };
 
 /* ---------- Musique ---------- */
 const MUSIC = { accueil: 'music/accueil.mp3', combat: 'music/combat.mp3', elite: 'music/elite.mp3', boss0: 'music/boss1.mp3', boss1: 'music/boss2.mp3', boss2: 'music/boss3.mp3', fin: 'music/fin.mp3', mystere: 'music/mystere.mp3', camp: 'music/camp.mp3', marchand: 'music/marchand.mp3', defaite: 'music/defaite.mp3' };
@@ -6617,6 +6996,8 @@ const MTIPS_KEY = 'sylvaria_mtips';
 const mFoe = f => (G.enemies || []).find(e => e.hp > 0 && f(e));
 const mFoeEl = f => () => { const e = mFoe(f); return e ? document.querySelector(`.enemy[data-uid="${e.uid}"] .intent`) || document.querySelector(`.enemy[data-uid="${e.uid}"]`) : null; };
 const MECH_TIPS = [
+  { id: 'speciale', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.spc), target: mFoeEl(e => e.intent && e.intent.spc),
+    text: () => TR('L’<b>étoile dorée</b> annonce une <b>attaque spéciale</b> du boss ! Touche longuement le boss pour lire ce qu’elle fait, et prépare-toi.', 'The <b>golden star</b> announces a boss <b>special attack</b>! Long-press the boss to read what it does, and get ready.') },
   { id: 'vertige', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.dizzy), target: mFoeEl(e => e.intent && e.intent.dizzy),
     text: () => TR('Cet ennemi va te donner le <b>Vertige</b> (spirale violette) : au début de ton prochain tour, le <b>coût</b> de chaque carte en main sera tiré au hasard, de 0 à 3. Certaines deviendront gratuites, d’autres trop chères !', 'This enemy is about to make you <b>Dizzy</b> (purple spiral): at the start of your next turn, the <b>cost</b> of each card in your hand will be random, from 0 to 3. Some will be free, others too expensive!') },
   { id: 'vol', when: () => tutoFight() && !!mFoe(e => e.def.fly && !e.grounded), target: mFoeEl(e => e.def.fly && !e.grounded),
