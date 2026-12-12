@@ -935,6 +935,7 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 .card.elec{box-shadow:0 0 0 3px #7ad8ff,0 0 22px #7ad8ff,0 0 40px #2a8aff88;animation:elecBuzz .18s steps(2) infinite}
 .card.elec::after{content:'⚡';position:absolute;right:-6px;top:-10px;font-size:30px;filter:drop-shadow(0 0 6px #7ad8ff);z-index:5}
 @keyframes elecBuzz{50%{filter:brightness(1.25) hue-rotate(-8deg)}}
+.rafale .stormtag{color:#9ad6ff;text-shadow:0 0 8px #9ad6ff;font-size:.9em}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -2730,7 +2731,7 @@ const CARDS = {
   lune:        { hero: 'kaze', rar: 'u', name: 'Lame de lune', cost: 1, type: 'atk', anim: 'moon', small: true, text: c => `Inflige ${c.D(c.last ? 8 : 5)} dégâts. 8 si c'est ta dernière carte en main.`, play: c => hit(c, c.last ? 8 : 5) },
   lunesup:     { hero: 'kaze', rar: 'l', name: 'Lune supérieure', cost: 1, type: 'atk', anim: 'moon', k: '上', kw: ['Épuisée'], exhaust: true, small: true, text: c => `Inflige ${c.D(c.last ? 30 : 15)} dégâts. 30 si c'est ta dernière carte en main. Épuisée.`, play: c => hit(c, c.last ? 30 : 15) },
   unrepair:    { hero: 'kaze', rar: 'l', name: 'Unrepair', cost: 1, type: 'atk', anim: 'claws', k: '血', kw: ['Saignement', 'Épuisée'], exhaust: true, small: true, text: c => `Inflige ${c.D(8)} dégâts. <b>Saignement 3</b> : la cible perd 3 PV à chaque tour, malgré sa Garde, jusqu'à sa mort. Épuisée.`, play: c => { hit(c, 8); if (c.target && c.target.hp > 0) { c.target.bleed = (c.target.bleed || 0) + 3; fxQ.push({ k: 'cut', uid: c.target.uid, n: 3 }); } } },
-  ventsansfin: { hero: 'kaze', rar: 'l', name: 'Vent sans fin', cost: 0, type: 'tec', anim: 'dust', k: '永', kw: ['Épuisée'], exhaust: true, text: () => `À la fin de ce tour, <b>tu rejoues</b> aussitôt : les ennemis passent leur tour. Épuisée.`, play: () => { G.extraTurn = true; fxQ.push({ k: 'pbuff', s: 'Tour en plus !' }); } },
+  ventsansfin: { hero: 'kaze', rar: 'l', name: 'Vent sans fin', cost: 0, type: 'tec', anim: 'dust', k: '永', kw: ['Épuisée'], exhaust: true, text: () => `À la fin de ce tour, <b>tu rejoues</b> aussitôt : les ennemis passent leur tour. Épuisée. Unique.`, play: () => { G.extraTurn = true; fxQ.push({ k: 'pbuff', s: 'Tour en plus !' }); } },
   pasplume:    { hero: 'kaze', rar: 'l', name: 'Pas de plume', cost: 2, type: 'tec', anim: 'dust', k: '羽', kw: ['Épuisée'], exhaust: true, small: true, text: () => `Pendant <b>3 tours</b>, toutes tes cartes coûtent <b>moitié moins</b> de Sève (1 → 0,5). Épuisée.`, play: () => { G.halfCost = 3; fxQ.push({ k: 'pbuff', s: 'Sève ÷2' }); } },
   ventournant: { hero: 'kaze', rar: 'r', name: 'Vent tournant', cost: 1, type: 'tec', anim: 'dust', k: '旋', kw: ['Épuisée'], exhaust: true, text: () => `Défausse toute ta main, puis pioche autant de cartes. Épuisée.`, play: () => { const n = G.hand.length; G.discard.push(...G.hand); G.hand = []; draw(n); } },
   oeilnuit:    { hero: 'any', rar: 'r', name: 'Œil de nuit', cost: 1, type: 'tec', anim: 'moon', k: '梟', kw: ['Épuisée'], exhaust: true, small: true, text: c => { const w = c.sid === 'hiver' ? 2 : 1; return `Pour tout le combat : <b class="${w > 1 ? 'up' : ''}">+${w}</b> dégât${w > 1 ? "s" : ""} par attaque et <b class="${w > 1 ? 'up' : ''}">+${w}</b> Garde par carte de Garde. Soigne <b class="${w > 1 ? 'up' : ''}">${3 * w}</b> PV. Effets doublés en Hiver. Épuisée.`; }, play: () => { const w = season().id === 'hiver' ? 2 : 1; G.vig += w; G.gb = (G.gb || 0) + w; heal(3 * w); fxQ.push({ k: 'pbuff', s: w > 1 ? 'Œil de nuit ×2' : 'Œil de nuit' }); } },
@@ -2968,7 +2969,7 @@ const TIPS = {
   lune: 'Faible d’habitude, mais <b>8 dégâts</b> si c’est la dernière carte de ta main.',
   lunesup: 'Légendaire. Sous la lune rouge, la lame de Kaze devient un croissant d’acier : <b>30 dégâts</b> si c’est ta dernière carte. Vide ta main avant de la jouer.',
   unrepair: 'Légendaire. Une entaille que la Rouille ne peut pas refermer : la cible saigne à chaque tour jusqu’à sa mort, même derrière sa Garde.',
-  ventsansfin: 'Légendaire. Le vent ne retombe jamais : tu enchaînes un deuxième tour complet, avec une nouvelle main et toute ta Sève.',
+  ventsansfin: 'Légendaire. Le vent ne retombe jamais : tu enchaînes un deuxième tour complet, avec une nouvelle main et toute ta Sève. Unique : une seule par deck.',
   pasplume: 'Légendaire. Kaze devient léger comme une plume : pendant 3 tours, chaque carte coûte la moitié de sa Sève.',
   ventournant: 'Rare. Une bourrasque balaie ta main : défausse tout, puis repioche autant de cartes.',
   oeilnuit: 'Rare, pour tous les Gardiens. Les yeux de la chouette voient clair dans la nuit : pour tout le combat, +1 dégât à chaque attaque et +1 Garde à chaque carte de Garde, et 3 PV soignés. <b>En Hiver, tout est doublé.</b>',
@@ -3040,7 +3041,7 @@ const RELICS = {
   clochette:    { name: 'Clochette de sève', k: '鐘', col: '#46c08a', text: 'Premier tour de chaque combat : <b>+1</b> Sève.' },
   omamori:      { name: 'Omamori', k: '守', col: '#c8302f', text: 'Après chaque combat, soigne <b>6</b> PV de plus.' },
   aiguiser:     { name: 'Pierre à aiguiser', k: '砥', col: '#9aa4ae', text: 'Ta première attaque de chaque combat : <b>+8</b> dégâts.' },
-  eventailor:   { name: 'Éventail doré', k: '扇', col: '#ffc35a', text: 'Chaque Rafale : pioche <b>1</b> carte.' },
+  eventailor:   { name: 'Éventail doré', k: '扇', col: '#ffc35a', text: 'Chaque Rafale : pioche <b>1</b> carte (3 fois par tour au maximum).' },
   kanzashi:     { name: 'Kanzashi de jade', k: '簪', col: '#46c0a0', text: 'Début de combat : <b>8</b> Garde.' },
   bourse:       { name: 'Bourse de graines', k: '袋', col: '#d2ad5c', text: 'Après chaque combat : <b>+15</b> graines.' },
   oni:          { name: 'Masque d’oni', k: '鬼', col: '#a8262a', text: 'Tes attaques infligent <b>+1</b> dégât par coup.' },
@@ -3315,7 +3316,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v138';
+const BUILD_TAG = 'v139';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3413,7 +3414,7 @@ function rollCards(n, kind) {
   const pool = poolFor(G.hero); const out = [];
   for (let i = 0; i < n * 8 && out.length < n; i++) {
     let [wc, wu, wr] = RARW[kind] || RARW.normal; if (CYC(11) && kind !== 'rare' && kind !== 'legend') { wc += wr * .4; wr *= .6; } const r = Math.random() * 100; const rar = r < wc ? 'c' : r < wc + wu ? 'u' : r < wc + wu + wr ? 'r' : 'l';
-    const L = pool.filter(id => CARDS[id].rar === rar && !out.includes(id)); if (!L.length) continue;
+    const L = pool.filter(id => CARDS[id].rar === rar && !out.includes(id) && !(id === 'ventsansfin' && G.deck.includes(id))); if (!L.length) continue; /* v139 : une seule copie de Vent sans fin */
     out.push(L[rnd(0, L.length - 1)]);
   }
   return out;
@@ -3612,7 +3613,7 @@ function startFight(keys, name, kind) {
   if (has('charbon')) G.enemies.forEach(e => e.burn = (e.burn || 0) + 2);
   if (has('dragon')) G.heat += 5;
   if (G.mods && G.mods.includes('sonne')) G.enemies.forEach(e => e.stun = (e.stun || 0) + 1);
-  G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.halfCost = 0; G.extraTurn = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
+  G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.halfCost = 0; G.extraTurn = false; G.keepIntents = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * .85); }
   G.phase = 'player';
   if (!G.fights) hint(TR('Glisse une carte vers un ennemi, ou touche-la deux fois pour la jouer.<span class="kw">Appui long sur une carte, un ennemi ou un talisman : explications.</span>', 'Drag a card onto an enemy, or tap it twice to play it.<span class="kw">Long press on a card, an enemy or a talisman: details.</span>'));
@@ -3622,7 +3623,7 @@ function startFight(keys, name, kind) {
 }
 function startTurn() {
   G.turn++; if (G.turn > 1 && G.halfCost > 0) G.halfCost--;
-  if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.elan = G.powers.instinct || 0; selected = null;
+  if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
@@ -3635,7 +3636,8 @@ function startTurn() {
   if (G.powers.coeurf) heat(2 * G.powers.coeurf);
   if (G.powers.tambour) rumble(3 * G.powers.tambour);
   if (G.powers.peau) { G.block += 4 * G.powers.peau; fxQ.push({ k: 'pblock', n: 4 * G.powers.peau }); }
-  alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
+  if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
+  else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
   G.phase = 'player'; render();
   if (G.hp <= 0) { lose(); return; }
   if (G.lastSeason !== season().id) { G.lastSeason = season().id; showBanner(); }
@@ -3752,7 +3754,7 @@ const CARDS_EN = {
   lune: { name: 'Moon Blade', text: c => `Deal ${c.D(c.last ? 8 : 5)} damage. 8 if it is the last card in your hand.` },
   lunesup: { name: 'Upper Moon', text: c => `Deal ${c.D(c.last ? 30 : 15)} damage. 30 if it is the last card in your hand. Exhaust.` },
   unrepair: { name: 'Unrepair', text: c => `Deal ${c.D(8)} damage. <b>Bleed 3</b>: the target loses 3 HP every turn, ignoring Guard, until it dies. Exhaust.` },
-  ventsansfin: { name: 'Endless Wind', text: () => `At the end of this turn, <b>you play again</b> right away: enemies skip their turn. Exhaust.` },
+  ventsansfin: { name: 'Endless Wind', text: () => `At the end of this turn, <b>you play again</b> right away: enemies skip their turn. Exhaust. Unique.` },
   pasplume: { name: 'Featherstep', text: () => `For <b>3 turns</b>, all your cards cost <b>half</b> as much Sap (1 → 0.5). Exhaust.` },
   ventournant: { name: 'Turning Wind', text: () => `Discard your whole hand, then draw that many cards. Exhaust.` },
   oeilnuit: { name: 'Night Eye', text: c => { const w = c.sid === 'hiver' ? 2 : 1; return `For the whole fight: ${hlEN(w > 1, '+' + w)} damage per attack and ${hlEN(w > 1, '+' + w)} Guard per Guard card. Heal ${hlEN(w > 1, 3 * w)} HP. Doubled in Winter. Exhaust.`; } },
@@ -3983,7 +3985,7 @@ const TIPS_EN = {
   lune: 'Weak most of the time, but <b>8 damage</b> if it is the last card in your hand.',
   lunesup: 'Legendary. Under the red moon, Kaze’s blade becomes a steel crescent: <b>30 damage</b> if it is your last card. Empty your hand before playing it.',
   unrepair: 'Legendary. A wound the Rust cannot close: the target bleeds every turn until it dies, even behind its Guard.',
-  ventsansfin: 'Legendary. The wind never dies down: you chain a second full turn, with a new hand and all your Sap.',
+  ventsansfin: 'Legendary. The wind never dies down: you chain a second full turn, with a new hand and all your Sap. Unique: you can only have one in your deck.',
   pasplume: 'Legendary. Kaze becomes light as a feather: for 3 turns, every card costs half its Sap.',
   ventournant: 'Rare. A gust sweeps your hand away: discard everything, then draw that many cards again.',
   oeilnuit: 'Rare, for every Guardian. The owl’s eyes see clearly in the dark: for the whole fight, +1 damage on each attack and +1 Guard on each Guard card, and 3 HP healed. <b>In Winter, everything is doubled.</b>',
@@ -4080,7 +4082,7 @@ i18nObj(RELICS, {
   clochette: { name: 'Sap Bell', text: 'First turn of each fight: <b>+1</b> Sap.' },
   omamori: { name: 'Omamori', text: 'After each fight, heal <b>6</b> more HP.' },
   aiguiser: { name: 'Whetstone', text: 'Your first attack of each fight: <b>+8</b> damage.' },
-  eventailor: { name: 'Golden Fan', text: 'Each Gust: draw <b>1</b> card.' },
+  eventailor: { name: 'Golden Fan', text: 'Each Gust: draw <b>1</b> card (up to 3 times per turn).' },
   kanzashi: { name: 'Jade Kanzashi', text: 'Start of fight: <b>8</b> Guard.' },
   bourse: { name: 'Seed Pouch', text: 'After each fight: <b>+15</b> seeds.' },
   oni: { name: 'Oni Mask', text: 'Your attacks deal <b>+1</b> damage per hit.' },
@@ -6031,7 +6033,7 @@ async function playCardInner(i, targetUid) {
     d.play(ctx);
     if (d.fire) heat(d.fire + (G.powers.volcan || 0));
     if (rafale && G.powers.oeil) { G.block += 5 * G.powers.oeil; G.elan += G.powers.oeil; fxQ.push({ k: 'pblock', n: 5 * G.powers.oeil }); }
-    if (rafale && has('eventailor')) draw(1);
+    if (rafale && has('eventailor') && (G.fanDraws || 0) < 3) { G.fanDraws = (G.fanDraws || 0) + 1; draw(1); } /* v139 : 3 fois par tour max (sinon boucle infinie avec Tempête + cartes à 0) */
     if (rafale && has('crocvent')) G.elan += 2;
     if (rafale && has('eventailbr')) heat(2);
     if (rafale && has('carillon')) alive().forEach(e => cut(e, 1));
@@ -6065,7 +6067,7 @@ async function endTurnInner() {
   const keep = G.hand.filter(c => c.id === 'chaine'); G.discard.push(...G.hand.filter(c => c.id !== 'chaine')); G.hand = keep;
   if (G.weak > 0) G.weak--; if (G.vuln > 0) G.vuln--;
   if (G.over > 0) { G.over--; if (G.over === 0) { G.heat = 0; fxQ.push({ k: 'overend', phx: !!G.powers.phenix }); if (G.powers.phenix) { heal(6); hint(TR('La Surchauffe s’éteint : le phénix te soigne.', 'Overheat fades: the phoenix heals you.')); } else { loseHp(6); hint(TR('La Surchauffe s’éteint et te brûle : 6 dégâts.', 'Overheat fades and burns you: 6 damage.')); } } }
-  if (G.extraTurn && G.hp > 0) { G.extraTurn = false; busy = false; hint(TR('<b>Vent sans fin</b> : tu rejoues aussitôt !', '<b>Endless Wind</b>: you play again right away!')); startTurn(); return; }
+  if (G.extraTurn && G.hp > 0) { G.extraTurn = false; G.keepIntents = true; busy = false; hint(TR('<b>Vent sans fin</b> : tu rejoues aussitôt !', '<b>Endless Wind</b>: you play again right away!')); startTurn(); return; }
   G.phase = 'enemy'; if (!curses && !hintText) hint(TR('Tour des ennemis…', 'Enemy turn…')); render();
   if (G.hp <= 0) { busy = false; return lose(); }
   await sleep(450);
@@ -6232,8 +6234,8 @@ function intentHTML(e) {
   if (it.cone) p.push(ICON.fire + '<span>!</span>');
   return p.join('');
 }
-const POWER_NAMES = { oeil: 'Cyclone', instinct: 'Instinct', predateur: 'Prédateur', epines: 'Épines', coeur: 'Cœur de terre', tambour: 'Tambour', pierre: 'Pierre vive', jardin: 'Jardin', mille: 'Mille fleurs', pluie: 'Pluie de fleurs', lanterne: 'Lanterne', phenix: 'Phénix', volcan: 'Volcan', couve: 'Feu qui couve', cerisier: 'Cerisier', coupures: 'Mille coupures', granit: 'Granit' };
-i18nMap(POWER_NAMES, { oeil: 'Cyclone', instinct: 'Instinct', predateur: 'Predator', epines: 'Thorns', coeur: 'Earth Heart', tambour: 'Drum', pierre: 'Living Stone', jardin: 'Garden', mille: 'Thousand Flowers', pluie: 'Flower Rain', lanterne: 'Lantern', phenix: 'Phoenix', volcan: 'Volcano', couve: 'Smoldering Fire', cerisier: 'Cherry Tree', coupures: 'Thousand Cuts', granit: 'Granite' });
+const POWER_NAMES = { oeil: 'Cyclone', instinct: 'Instinct', predateur: 'Prédateur', epines: 'Épines', coeur: 'Cœur de terre', tambour: 'Tambour', pierre: 'Pierre vive', jardin: 'Jardin', mille: 'Mille fleurs', pluie: 'Pluie de fleurs', lanterne: 'Lanterne', phenix: 'Phénix', volcan: 'Volcan', couve: 'Feu qui couve', cerisier: 'Cerisier', coupures: 'Mille coupures', granit: 'Granit', acier: 'Plumes d’acier', braise: 'Braise éternelle', coeurf: 'Cœur de fournaise', echoq: 'Écho du séisme', eternal: 'Floraison éternelle', fortress: 'Forteresse', grue: 'Grue de printemps', kami: 'Souffle du kami', peau: 'Peau de pierre', printeter: 'Printemps éternel', storm: 'Tempête' };
+i18nMap(POWER_NAMES, { oeil: 'Cyclone', instinct: 'Instinct', predateur: 'Predator', epines: 'Thorns', coeur: 'Earth Heart', tambour: 'Drum', pierre: 'Living Stone', jardin: 'Garden', mille: 'Thousand Flowers', pluie: 'Flower Rain', lanterne: 'Lantern', phenix: 'Phoenix', volcan: 'Volcano', couve: 'Smoldering Fire', cerisier: 'Cherry Tree', coupures: 'Thousand Cuts', granit: 'Granite', acier: 'Steel Feathers', braise: 'Eternal Ember', coeurf: 'Furnace Heart', echoq: 'Quake Echo', eternal: 'Endless Blossom', fortress: 'Fortress', grue: 'Spring Crane', kami: 'Kami’s Breath', peau: 'Stone Hide', printeter: 'Endless Spring', storm: 'Storm' });
 /* sélecteur de langue (écran titre) + textes fixes de la page */
 function langPickHTML() { return `<div class="langpick" role="group" aria-label="Langue / Language">${[['fr', 'Français'], ['en', 'English']].map(([k, n]) => `<button class="${LANG === k ? 'on' : ''}" data-act="lang" data-k="${k}">${n}</button>`).join('')}</div>`; }
 function langStatic() { try { document.documentElement.lang = LANG; const r = document.getElementById('rotate'); if (r) { r.querySelector('p').textContent = TR('Tourne ton téléphone en mode paysage pour jouer.', 'Turn your phone to landscape mode to play.'); const b = document.getElementById('rotate-skip'); if (b) b.textContent = TR('Jouer quand même', 'Play anyway'); } } catch (e) {} }
@@ -6504,13 +6506,13 @@ function render() {
   } else {
     syncUnits(); settleHp();
     const hl = handLayout(G.hand.length, selected);
-    const nextRaf = G.phase === 'player' && (G.played % 3 === 2 || G.powers.kami > 0);
+    const nextRaf = G.phase === 'player' && (G.played % 3 === 2 || G.powers.kami > 0 || !!G.powers.storm);
     const handHTML = G.hand.map((c, i) => {
       const d = CARDS[c.id]; const L = hl[i];
       const cls = [(d.cost < 0 || costOf(d, c) > G.energy || G.phase !== 'player' || MECH.locked(d)) ? 'unplayable' : '', MECH.locked(d) ? 'locked' : '', i === selected ? 'selected' : '', nextRaf ? 'rafale-next' : '', c.blind ? 'blind' : '', c.elec ? 'elec' : ''].join(' ');
       return cardHTML(c.id, cls, false, `data-uid="${c.uid}" data-hand="${i}" role="button" tabindex="0" aria-label="${c.blind ? TR('Carte cachée', 'Hidden card') : d.name + ', ' + TR('coût', 'cost') + ' ' + d.cost}" style="left:${L.left}px;top:${L.top}px;z-index:${L.z};transform:rotate(${L.rot}deg) scale(${L.scale})"`, c);
     }).join('');
-    const pips = [0, 1, 2].map(k => `<i class="${k < G.played % 3 ? 'on' : ''}"></i>`).join('');
+    const pips = [0, 1, 2].map(k => `<i class="${k < G.played % 3 || G.powers.storm ? 'on' : ''}"></i>`).join('') + (G.powers.storm ? ` <b class="stormtag">${TR('Tempête', 'Storm')}</b>` : '');
     const canPlay = G.phase === 'player' && G.hand.some(c => CARDS[c.id].cost >= 0 && costOf(CARDS[c.id], c) <= G.energy && !MECH.locked(CARDS[c.id]));
     html = topbar(`${['I', 'II', 'III'][G.act || 0]} · ${G.fightKind === 'boss' ? 'Boss' : G.fightKind === 'elite' ? TR('Élite', 'Elite') : TR('Étage ', 'Floor ') + (G.floor + 1)} · ${G.fightName}`) + `
       <div class="hint">${hintText}</div>
