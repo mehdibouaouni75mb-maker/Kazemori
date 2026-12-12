@@ -2767,7 +2767,7 @@ const CARDS = {
   changement:  { hero: 'kaze', rar: 'u', name: 'Vent du changement', cost: 0, type: 'tec', anim: 'wheel', exhaust: true, kw: ['Saison', 'Épuisée'], text: () => `Passe à la saison suivante. Pioche 2. Épuisée.`, play: () => { G.shift++; draw(2); } },
   eclair:      { hero: 'kaze', rar: 'c', name: 'Course éclair', cost: 1, type: 'atk', anim: 'dashes', small: true, text: c => `Inflige ${c.D(4 + 3 * c.before)} dégâts. +3 par carte jouée avant elle ce tour.`, play: c => hit(c, 4 + 3 * c.before) },
   centgriffes: { hero: 'kaze', rar: 'u', name: 'Cent griffes', cost: 2, type: 'atk', anim: 'barrage', kw: ['Élan', 'Entaille'], text: c => `Inflige ${c.D(2)} dégâts <b>${2 + G.elan}</b> fois (2 + Élan), <b>1</b> Entaille par coup. Perds ton Élan.`, play: c => { const n = 2 + G.elan; for (let i = 0; i < n; i++) hit(c, 2); cut(c.target, 1); G.elan = 0; } },
-  oeil:        { hero: 'kaze', rar: 'r', name: 'Œil du cyclone', cost: 1, type: 'rit', anim: 'cyclone', kw: ['Rafale', 'Élan'], text: () => `Chaque Rafale : gagne <b>5</b> Garde et <b>1</b> Élan.`, play: () => { G.powers.oeil = (G.powers.oeil || 0) + 1; } },
+  oeil:        { hero: 'kaze', rar: 'r', name: 'Œil du cyclone', cost: 1, type: 'rit', anim: 'cyclone', kw: ['Rafale', 'Élan'], text: () => `Chaque Rafale : gagne <b>5</b> Garde et <b>1</b> Élan (2 fois par tour au plus).`, play: () => { G.powers.oeil = (G.powers.oeil || 0) + 1; } },
   petales:     { hero: 'kaze', rar: 'u', name: 'Tempête de pétales', cost: 2, type: 'atk', anim: 'petals', small: true, text: c => `Inflige ${c.D(3, true)} dégâts à tous, <b class="${c.sid === 'printemps' ? 'up' : ''}">${c.sid === 'printemps' ? 5 : 3}</b> fois. 5 fois au Printemps.`, play: c => { const n = season().id === 'printemps' ? 5 : 3; for (let i = 0; i < n; i++) alive().forEach(e => hit(c, 3, e)); } },
   bond:        { hero: 'kaze', rar: 'u', name: 'Bond du prédateur', cost: 2, type: 'atk', anim: 'leap', kw: ['Marque'], small: true, text: c => `Inflige ${c.D(14)} dégâts. Cible Marquée : récupère <b>2</b> Sève.`, play: c => { const m = c.target && c.target.mark > 0; hit(c, 14); if (m) { G.energy += 2; fxQ.push({ k: 'pbuff', s: '+2 Sève' }); } } },
   lune:        { hero: 'kaze', rar: 'u', name: 'Lame de lune', cost: 1, type: 'atk', anim: 'moon', small: true, text: c => `Inflige ${c.D(c.last ? 8 : 5)} dégâts. 8 si c'est ta dernière carte en main.`, play: c => hit(c, c.last ? 8 : 5) },
@@ -3037,7 +3037,7 @@ const TIPS = {
   changement: 'Fait tourner la roue des saisons tout de suite. Utile pour atteindre l’Hiver ou le Printemps au bon moment.',
   eclair: 'Plus tu as joué de cartes avant elle ce tour, plus elle frappe fort : <b>+3 dégâts par carte</b>. Garde-la pour la fin du tour.',
   centgriffes: 'Une pluie de coups : 2 coups de base, <b>+1 coup par Élan</b>. Combine-la avec Pas du guépard et la Marque.',
-  oeil: 'Rituel permanent : à chaque Rafale (ta 3e carte du tour), tu gagnes 5 Garde et 1 Élan.',
+  oeil: 'Rituel permanent : à chaque Rafale (ta 3e carte du tour), tu gagnes 5 Garde et 1 Élan, 2 fois par tour au plus.',
   petales: 'Frappe <b>tous les ennemis</b> plusieurs fois. Au Printemps, 5 coups au lieu de 3.',
   bond: 'Un énorme saut. Si la cible porte une Marque, tu récupères <b>2 Sève</b> : tu peux rejouer derrière.',
   lune: 'Faible d’habitude, mais <b>8 dégâts</b> si c’est la dernière carte de ta main.',
@@ -3125,7 +3125,7 @@ const RELICS = {
   tambourin:    { name: 'Petit tambour', k: '太', col: '#c08a46', text: 'Tous les 3 tours (3e, 6e…) : <b>+1</b> Sève.' },
   miroir:       { name: 'Miroir de lune', k: '鏡', col: '#a8d8ff', text: 'Début de combat : <b>1</b> Engourdi à tous les ennemis.' },
   plume:        { name: 'Plume de faucon', k: '羽', col: '#46c08a', lv: ['kaze', 3], text: 'Début de combat : <b>2</b> Entailles sur tous les ennemis.' },
-  crocvent:     { name: 'Croc du vent', k: '牙', col: '#7af0b4', lv: ['kaze', 5], text: 'Chaque Rafale : <b>+2</b> Élan.' },
+  crocvent:     { name: 'Croc du vent', k: '牙', col: '#7af0b4', lv: ['kaze', 5], text: 'Chaque Rafale : <b>+2</b> Élan (2 fois par tour au plus).' },
   ecorce:       { name: 'Écorce ancienne', k: '樹', col: '#c08a46', lv: ['wawa', 3], text: 'Début de combat : <b>+4</b> Ancrage.' },
   montagne:     { name: 'Cœur de montagne', k: '山', col: '#e0b070', lv: ['wawa', 5], text: 'Début de combat : <b>+4</b> Grondement et <b>1</b> Sonné à tous les ennemis.' },
   rosee:        { name: 'Rosée du matin', k: '露', col: '#f0a3bd', lv: ['hana', 3], text: 'Début de combat : soigne <b>4</b> PV.' },
@@ -3134,12 +3134,12 @@ const RELICS = {
   mousse:       { name: 'Cœur de mousse', k: '苔', col: '#8ac46a', special: true, text: 'Après chaque combat : <b>+1</b> PV maximum.' },
   dragon:       { name: 'Cœur de dragon', k: '龍', col: '#ffb040', lv: ['hiko', 5], text: 'Début de combat : <b>+5</b> Chaleur.' },
   bandeau:      { name: 'Bandeau rouge', k: '帯', col: '#c8302f', for: 'kaze', text: 'Début de combat : Marque tous les ennemis <b>1</b> tour.' },
-  carillon:     { name: 'Carillon de bambou', k: '竹', col: '#7ac46a', for: 'kaze', text: 'Chaque Rafale : <b>1</b> Entaille sur tous les ennemis.' },
+  carillon:     { name: 'Carillon de bambou', k: '竹', col: '#7ac46a', for: 'kaze', text: 'Chaque Rafale : <b>1</b> Entaille sur tous les ennemis (2 fois par tour au plus).' },
   fossile:      { name: 'Griffe fossile', k: '化', col: '#c8b08a', for: 'wawa', text: 'Tes Séismes posent <b>3</b> Sonné au lieu de 1.' },
   ombrelle:     { name: 'Ombrelle de papier', k: '傘', col: '#f0a3bd', for: 'hana', text: 'Chaque fois que des Bourgeons éclosent : soigne <b>2</b> PV.' },
   potterre:     { name: 'Pot de terre cuite', k: '鉢', col: '#d0763a', for: 'hana', text: 'Chaque fois que tu poses des Bourgeons, tu en poses <b>1</b> de plus.' },
   gong:         { name: 'Gong de bronze', k: '鑼', col: '#c8803a', for: 'hiko', text: 'La Surchauffe dure <b>1</b> tour de plus.' },
-  eventailbr:   { name: 'Éventail de braises', k: '扇', col: '#e0502a', for: 'hiko', text: 'Chaque Rafale : <b>+2</b> Chaleur.' },
+  eventailbr:   { name: 'Éventail de braises', k: '扇', col: '#e0502a', for: 'hiko', text: 'Chaque Rafale : <b>+2</b> Chaleur (2 fois par tour au plus).' },
   lanternepierre:{ name: 'Lanterne de pierre', k: '燈', col: '#8aa070', text: 'Ta sacoche a <b>1</b> place de plus (4).' },
   bolthe:       { name: 'Bol à thé fêlé', k: '碗', col: '#a89060', text: 'Tes thés commencent au <b>niveau 2</b> et montent jusqu’au <b>niveau 4</b>. Ils deviennent amers un combat plus tard.' },
   /* v124 : talismans +1 Sève avec un défaut (proposés seulement après un boss d'acte, choix de Mehdi) */
@@ -3413,7 +3413,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v152';
+const BUILD_TAG = 'v153';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3732,7 +3732,7 @@ function startFight(keys, name, kind) {
 }
 function startTurn() {
   G.turn++; if (G.turn > 1 && G.halfCost > 0) G.halfCost--;
-  if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
+  if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.rafN = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
@@ -3859,7 +3859,7 @@ const CARDS_EN = {
   changement: { name: 'Wind of Change', text: () => `Move to the next season. Draw 2. Exhaust.` },
   eclair: { name: 'Lightning Dash', text: c => `Deal ${c.D(4 + 3 * c.before)} damage. +3 for each card played before it this turn.` },
   centgriffes: { name: 'Hundred Claws', text: c => `Deal ${c.D(2)} damage <b>${2 + G.elan}</b> times (2 + Momentum), <b>1</b> Cut per hit. Lose your Momentum.` },
-  oeil: { name: 'Eye of the Storm', text: () => `Each Gust: gain <b>5</b> Guard and <b>1</b> Momentum.` },
+  oeil: { name: 'Eye of the Storm', text: () => `Each Gust: gain <b>5</b> Guard and <b>1</b> Momentum (twice per turn at most).` },
   petales: { name: 'Petal Storm', text: c => `Deal ${c.D(3, true)} damage to all, ${hlEN(c.sid === 'printemps', c.sid === 'printemps' ? 5 : 3)} times. 5 times in Spring.` },
   bond: { name: 'Predator’s Leap', text: c => `Deal ${c.D(14)} damage. Marked target: regain <b>2</b> Sap.` },
   lune: { name: 'Moon Blade', text: c => `Deal ${c.D(c.last ? 8 : 5)} damage. 8 if it is the last card in your hand.` },
@@ -4120,7 +4120,7 @@ const TIPS_EN = {
   changement: 'Turns the wheel of seasons right away. Useful to reach Winter or Spring at the right moment.',
   eclair: 'The more cards you played before it this turn, the harder it hits: <b>+3 damage per card</b>. Save it for the end of your turn.',
   centgriffes: 'A flurry of blows: 2 base hits, <b>+1 hit per Momentum</b>. Combine it with Cheetah Step and the Mark.',
-  oeil: 'Permanent ritual: on each Gust (your 3rd card of the turn), you gain 5 Guard and 1 Momentum.',
+  oeil: 'Permanent ritual: on each Gust (your 3rd card of the turn), you gain 5 Guard and 1 Momentum, twice per turn at most.',
   petales: 'Hits <b>all enemies</b> several times. In Spring, 5 hits instead of 3.',
   bond: 'A huge leap. If the target carries a Mark, you regain <b>2 Sap</b>: you can keep playing.',
   lune: 'Weak most of the time, but <b>8 damage</b> if it is the last card in your hand.',
@@ -4202,7 +4202,7 @@ i18nObj(RELICS, {
   ombrelle: { name: 'Paper Parasol', text: 'Each time Buds bloom: heal <b>2</b> HP.' },
   potterre: { name: 'Clay Pot', text: 'Each time you place Buds, place <b>1</b> more.' },
   gong: { name: 'Bronze Gong', text: 'Overheat lasts <b>1</b> more turn.' },
-  eventailbr: { name: 'Ember Fan', text: 'Each Gust: <b>+2</b> Heat.' },
+  eventailbr: { name: 'Ember Fan', text: 'Each Gust: <b>+2</b> Heat (twice per turn at most).' },
   lanternepierre: { name: 'Stone Lantern', text: 'Your bag has <b>1</b> more slot (4).' },
   lanternevide: { name: 'Wickless Lantern', text: '<b>+1</b> Sap every turn. You can no longer <b>rest</b> at campfires.' },
   sablier: { name: 'Resin Hourglass', text: '<b>+1</b> Sap every turn. You draw <b>1</b> fewer card every turn.' },
@@ -4215,7 +4215,7 @@ i18nObj(RELICS, {
   boussole: { name: 'Fox Compass', text: 'Once per act, on the map: switch to <b>another path</b> on the next floor, even if no line leads there.' },
   bolthe: { name: 'Cracked Tea Bowl', text: 'Your teas start at <b>level 2</b> and go up to <b>level 4</b>. They turn bitter one fight later.' },
   bandeau: { name: 'Red Headband', text: 'Start of fight: Mark all enemies for <b>1</b> turn.' },
-  carillon: { name: 'Bamboo Chime', text: 'Each Gust: <b>1</b> Cut on all enemies.' },
+  carillon: { name: 'Bamboo Chime', text: 'Each Gust: <b>1</b> Cut on all enemies (twice per turn at most).' },
   fossile: { name: 'Fossil Claw', text: 'Your Quakes apply <b>3</b> Dazed instead of 1.' },
   miel: { name: 'Honey Pot', text: 'Each time an enemy is Stunned: heal <b>3</b> HP.' },
   grelot: { name: 'Wind Bell', text: 'First turn of each fight: <b>+2</b> Momentum.' },
@@ -4233,7 +4233,7 @@ i18nObj(RELICS, {
   tambourin: { name: 'Little Drum', text: 'Every 3 turns (3rd, 6th…): <b>+1</b> Sap.' },
   miroir: { name: 'Moon Mirror', text: 'Start of fight: <b>1</b> Numb on all enemies.' },
   plume: { name: 'Falcon Feather', text: 'Start of fight: <b>2</b> Cuts on all enemies.' },
-  crocvent: { name: 'Wind Fang', text: 'Each Gust: <b>+2</b> Momentum.' },
+  crocvent: { name: 'Wind Fang', text: 'Each Gust: <b>+2</b> Momentum (twice per turn at most).' },
   ecorce: { name: 'Ancient Bark', text: 'Start of fight: <b>+4</b> Anchor.' },
   montagne: { name: 'Mountain Heart', text: 'Start of fight: <b>+4</b> Rumble and <b>1</b> Dazed on all enemies.' },
   rosee: { name: 'Morning Dew', text: 'Start of fight: heal <b>4</b> HP.' },
@@ -6203,11 +6203,12 @@ async function playCardInner(i, targetUid) {
     if (G.kata > 0 && d.type === 'atk' && G.phase === 'player' && alive().length) { G.kata--; const t2 = ctx.target && ctx.target.hp > 0 ? ctx.target : alive()[0]; fxQ.push({ k: 'pbuff', s: TR('Kata ×2', 'Kata ×2') }); d.play(Object.assign({}, ctx, { target: t2 })); }
     if (G.powers.veille && G.anchor > anc0) { const g = (G.anchor - anc0) * G.powers.veille; G.block += g; fxQ.push({ k: 'pblock', n: g }); }
     if (d.fire) heat(d.fire + (G.powers.volcan || 0));
-    if (rafale && G.powers.oeil) { G.block += 5 * G.powers.oeil; G.elan += G.powers.oeil; fxQ.push({ k: 'pblock', n: 5 * G.powers.oeil }); }
+    const raf2 = rafale && (G.rafN || 0) < 2; if (rafale) G.rafN = (G.rafN || 0) + 1; /* v153 : talismans/rituel de Rafale 2 fois par tour max */
+    if (raf2 && G.powers.oeil) { G.block += 5 * G.powers.oeil; G.elan += G.powers.oeil; fxQ.push({ k: 'pblock', n: 5 * G.powers.oeil }); }
     if (rafale && has('eventailor') && (G.fanDraws || 0) < 3) { G.fanDraws = (G.fanDraws || 0) + 1; draw(1); } /* v139 : 3 fois par tour max (sinon boucle infinie avec Tempête + cartes à 0) */
-    if (rafale && has('crocvent')) G.elan += 2;
-    if (rafale && has('eventailbr')) heat(2);
-    if (rafale && has('carillon')) alive().forEach(e => cut(e, 1));
+    if (raf2 && has('crocvent')) G.elan += 2;
+    if (raf2 && has('eventailbr')) heat(2);
+    if (raf2 && has('carillon')) alive().forEach(e => cut(e, 1));
     if (rafale && G.powers.pluie) alive().forEach(e => plant(e, 2 * G.powers.pluie));
     render();
   };
