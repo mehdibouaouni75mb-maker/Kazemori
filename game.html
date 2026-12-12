@@ -3189,7 +3189,7 @@ const ENEMIES = {
   tengu: { name: 'Tengu-Rouage', desc: 'Un tengu aux ailes de lames d’engrenage. Très rapide, il frappe en rafales.', elite: true, hp: [70, 76], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre. Frappe en rafales de 4 coups',
     ai: e => [{ atk: 4, times: 4 }, { vig: 3, block: 10 }, { atk: 8, times: 2 }][e.step % 3] },
   naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
-    ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 24 }][e.step % 3] },
+    ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 20 }][e.step % 3] },
   fourmi: { name: 'Fourmi-Soudeuse', desc: 'Une fourmi-ouvrière de la Forge, armée d’un chalumeau. Elle attaque en duo de coups brûlants.', hp: [20, 24], atkStyle: 'claw',
     ai: e => wpick(e, [[40, 'm', { atk: 5, times: 2 }], [40, 'v', { atk: 8, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
   lanterne: { name: 'Lanterne-Hantée', desc: 'Une vieille lanterne de papier possédée par la Rouille. Sa lumière froide t’engourdit.', hp: [26, 30], atkStyle: 'peck', passive: 'Sa lueur t’Engourdit',
@@ -3412,7 +3412,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v148';
+const BUILD_TAG = 'v149';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -6359,7 +6359,7 @@ function enterNode0(id) {
 function openShop() {
     const price = id => cycPrice({ c: rnd(42, 55), u: rnd(68, 85), r: rnd(130, 160), l: rnd(220, 260) }[CARDS[id].rar]);
     const rl = []; for (let i = 0; i < 2; i++) { const r = randomRelic(); if (r && !rl.includes(r)) rl.push(r); }
-    G.shop = { cards: rollCards(5, 'shop').map(id => ({ id, price: price(id) })), relics: rl.map(id => ({ id, price: cycPrice(rnd(120, 160)) })), items: [0, 1].map(() => ({ id: rollItem(null), price: cycPrice(rnd(32, 48)) })), remove: cycPrice(75), removed: false, line: pick(MERCHANT_LINES) };
+    G.shop = { cards: rollCards(5, 'shop').map(id => ({ id, price: price(id) })), relics: rl.map(id => ({ id, price: cycPrice(rnd(120, 160)) })), items: [0, 1].map(() => ({ id: rollItem(null), price: cycPrice(rnd(32, 48)) })), remove: cycPrice(75 + 25 * (G.removes || 0)), removed: false, line: pick(MERCHANT_LINES) };
     G.phase = 'shop'; render();
 }
 const TITLE_HEROES = ['kaze', 'wawa', 'hana', 'hiko']; let titleHero = 0;
@@ -6654,7 +6654,7 @@ function render() {
     html = topbar(TR('Boutique de Ricanou', 'Ricanou\'s Shop')) + `<div class="merchant">${artHyene()}<div class="bubble">${S.line}</div></div><div class="veil shop"><div class="bigtitle sm">Ricanou<small>${TR('la hyène marchande', 'the merchant hyena')}</small></div>
       <div class="shoprow">${S.cards.map((c, i) => `<button class="sitem ${c.sold ? 'sold' : ''} ${G.gold < c.price ? 'poor' : ''}" data-act="buy-card" data-i="${i}" ${c.sold ? 'disabled' : ''}>${cardHTML(c.id, '', true)}<span class="price">${ICON.seed}${c.price}</span></button>`).join('')}</div>
       <div class="shoprow2">${S.relics.map((r, i) => `<button class="srelic ${r.sold ? 'sold' : ''} ${G.gold < r.price ? 'poor' : ''}" data-act="buy-relic" data-i="${i}" ${r.sold ? 'disabled' : ''}><i style="--rc:${RELICS[r.id].col}">${relicIco(r.id)}</i><span><b>${RELICS[r.id].name}</b>${RELICS[r.id].text}</span><span class="price">${ICON.seed}${r.price}</span></button>`).join('')}
-        <button class="srelic ${S.removed ? 'sold' : ''} ${G.gold < S.remove ? 'poor' : ''}" data-act="buy-remove" ${S.removed ? 'disabled' : ''}><i style="--rc:#9aa4ae">滅</i><span><b>${TR('Retirer une carte', 'Remove a card')}</b>${TR('Une seule fois par visite.', 'Once per visit.')}</span><span class="price">${ICON.seed}${S.remove}</span></button>
+        <button class="srelic ${S.removed ? 'sold' : ''} ${G.gold < S.remove ? 'poor' : ''}" data-act="buy-remove" ${S.removed ? 'disabled' : ''}><i style="--rc:#9aa4ae">滅</i><span><b>${TR('Retirer une carte', 'Remove a card')}</b>${TR('Une fois par visite. +25 graines à chaque retrait.', 'Once per visit. +25 seeds after each removal.')}</span><span class="price">${ICON.seed}${S.remove}</span></button>
 </div><div class="shoprow3"><span class="srlbl">${TR('Thés et onguents', 'Teas and salves')}</span>${(S.items || []).map((it, i) => `<button class="sitemx ${it.sold ? 'sold' : ''} ${G.gold < it.price ? 'poor' : ''}" data-act="buy-item" data-i="${i}" ${it.sold ? 'disabled' : ''} style="--sc:${SEASON_COL[ITEMS[it.id].season]}"><i class="ik">${ITEMS[it.id].k}</i><span><strong>${ITEMS[it.id].name}</strong><span class="it">${ITEMS[it.id].text(1)}</span></span><span class="price">${ICON.seed}${it.price}</span></button>`).join('')}</div><button class="cta ghost" data-act="leave">${TR('Partir', 'Leave')}</button></div>`;
   } else if (ph === 'treasure') {
     const T = G.treasure; const R = T.relic && RELICS[T.relic];
@@ -7038,7 +7038,7 @@ document.addEventListener('click', ev => {
   else if (act === 'coll-close') { G.coll = null; render(); }
   else if (act === 'deck-pick') {
     const back = G.overlay.back; const id = G.deck[i]; G.deck.splice(i, 1); G.overlay = null;
-    if (back === 'shop') { G.gold -= G.shop.remove; G.shop.removed = true; render(); } else { toast(TR(`${CARDS[id].name} retirée du deck.`, `${CARDS[id].name} removed from your deck.`)); goMap(); }
+    if (back === 'shop') { G.gold -= G.shop.remove; G.shop.removed = true; G.removes = (G.removes || 0) + 1; render(); } else { toast(TR(`${CARDS[id].name} retirée du deck.`, `${CARDS[id].name} removed from your deck.`)); goMap(); }
   }
   else if (act === 'restart') { newRun(); G.phase = 'select'; render(); }
 });
@@ -7697,4 +7697,5 @@ setTimeout(() => { if (window.__sylvaria) { window.__sylvaria.intentText = inten
 
 })();
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script></body></html>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body></html>
