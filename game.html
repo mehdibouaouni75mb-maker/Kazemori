@@ -3174,7 +3174,7 @@ const ENEMIES = {
     ai: e => (!e.summoned && e.hp <= e.maxHp / 2) ? { summon: true } : [{ vig: 3, block: 8, dizzy: 1, rustP: 'chaine' }, { atk: 14 }, { atk: 7, times: 2 }][e.step % 3] },
   golem: { name: 'Golem-Spore', desc: 'Une brute de fer rouillé gorgée de spores toxiques. Il cogne lentement mais très fort, et ses spores t’affaiblissent.', elite: true, hp: [62, 68], passive: 'Ses spores donnent le Vertige (coûts aléatoires). Tous les 3 tours : +4 Vigueur et 12 Garde',
     ai: e => [{ atk: 14 }, { atk: 6, dizzy: 1, rustP: 'rouilledust' }, { block: 12, vig: 4 }][e.step % 3] }, /* v146 : 12 → 14, Vigueur 3 → 4 */
-  marcassin: { name: 'Marcassin rouillé', desc: 'Le petit du Sanglier-Locomotive, rattrapé par la Rouille. Il défend sa mère et n’est pas bien fort… mais s’il tombe, elle entre en furie.', passive: 'S’il tombe : le Sanglier entre en Furie (+5 Vigueur, 10 Garde)', onDeath: () => MECH.boarFury(), hp: [16, 18], ai: e => wpick(e, [[50, 'a', { atk: 4 }], [50, 'd', { block: 5, atk: 2 }]]) },
+  marcassin: { name: 'Marcassin rouillé', desc: 'Le petit du Sanglier-Locomotive, rattrapé par la Rouille. Il défend sa mère et n’est pas bien fort… mais s’il tombe, elle entre en furie.', passive: 'S’il tombe : le Sanglier entre en Furie (+3 Vigueur, 10 Garde). Si sa mère tombe, il s’enfuit', onDeath: () => MECH.boarFury(), hp: [16, 18], ai: e => wpick(e, [[50, 'a', { atk: 4 }], [50, 'd', { block: 5, atk: 2 }]]) },
   louveteau: { name: 'Louveteau rouillé', desc: 'Un jeune loup à moitié rouillé, appelé à l’aide par le Loup de Fer.', hp: [12, 14], ai: () => ({ atk: 5 }) },
   crapaud: { name: 'Crapaud-Boulon', desc: 'Un crapaud-chaudière qui crache une bave rouillée. Elle te rend Flétri : tu subis 50 % de dégâts en plus.', hp: [30, 34], atkStyle: 'tongue', passive: 'Sa bave te rend Flétri',
     ai: e => wpick(e, [[30, 'v', { atk: 6, vuln: 2 }, 1], [25, 'd', { block: 10, atk: 5 }], [30, 'a', { atk: 11 }], [15, 'r', { atk: 5, rust: 'boulon' }, 1]]) },
@@ -3183,6 +3183,7 @@ const ENEMIES = {
   taupe: { name: 'Taupe-Foreuse', desc: 'Une taupe dont les griffes ont été remplacées par une foreuse rouillée. Elle creuse pour se protéger, puis surgit.', hp: [22, 26], atkStyle: 'charge', passive: 'Creuse : Garde un tour sur deux',
     ai: e => wpick(e, [[50, 'd', { block: 7, atk: 4 }], [50, 'a', { atk: 9 }]]) },
   sanglier: { name: 'Sanglier-Locomotive', desc: 'Le gardien des Racines, un énorme sanglier-chaudière. Il fait monter la pression, puis charge en ligne droite.', boss: true, hp: [104, 110], atkStyle: 'charge', passive: 'Tous les 3 tours : Charge dévastatrice. Entre en Furie si son marcassin tombe',
+    onDeath: () => MECH.pigletFlee(),
     ai: e => [{ block: 10, vig: 2 }, { atk: 19 }, { atk: 5, times: 3 }][e.step % 3] },
   kappa: { name: 'Kappa-Pompe', desc: 'Un kappa dont la coupelle est devenue une pompe à vapeur. Il t’asperge d’huile qui t’engourdit.', hp: [28, 32], atkStyle: 'tongue', passive: 'Son huile t’Engourdit',
     ai: e => wpick(e, [[35, 'w', { atk: 7, weak: 1 }, 1], [25, 'd', { block: 12 }], [40, 'a', { atk: 12 }]]) },
@@ -3412,7 +3413,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v151';
+const BUILD_TAG = 'v152';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -4248,7 +4249,7 @@ i18nObj(ENEMIES, {
   champi: { name: 'Spore Shroom', desc: 'A mushroom swollen with Rust spores. Careful: it explodes when it falls.', passive: 'Explodes on death: 6 damage' },
   loup: { name: 'Iron Wolf', desc: 'A former guardian of the forest turned into a machine by the Rust. It powers up, then hits very hard.', passive: 'Its howl makes you Dizzy (random costs). Below 50% HP, calls a wolf cub' },
   golem: { name: 'Spore Golem', desc: 'A brute of rusted iron gorged with toxic spores. It hits slowly but very hard, and its spores weaken you.', passive: 'Its spores make you Dizzy (random costs). Every 3 turns: +4 Vigor and 12 Guard' },
-  marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+5 Vigor, 10 Guard)' },
+  marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+3 Vigor, 10 Guard). If its mother falls, it runs away' },
   louveteau: { name: 'Rusty Wolf Cub', desc: 'A young, half-rusted wolf, called for help by the Iron Wolf.' },
   crapaud: { name: 'Bolt Toad', desc: 'A boiler toad that spits rusty slime. It makes you Withered: you take 50% more damage.', passive: 'Its slime makes you Withered' },
   corbeau: { name: 'Cog Crow', desc: 'Crows with gear wings. They attack in groups, with quick little pecks.', passive: 'Flying: 3 hits knock it to the ground' },
@@ -4494,9 +4495,17 @@ const MECH = {
   /* Sanglier : furie quand son petit tombe */
   boarFury() {
     const b = (G.enemies || []).find(x => x.key === 'sanglier' && x.hp > 0); if (!b || b.fury) return;
-    b.fury = true; b.vig += 5; b.block += 10;
+    b.fury = true; b.vig += 3; b.block += 10;
     setTimeout(() => { const el = document.querySelector(`.enemy[data-uid="${b.uid}"] .body`); if (!el) return; const c = center(el); vAura(c.x, c.y - 30, '#ff3a2a', 1300); vText(c.x, c.y - 170, 'ブオォォ！', { size: 90, color: '#ff5a3c' }); shake(14, 600); }, 350);
-    hint(TR('Le marcassin tombe… le Sanglier-Locomotive entre en <b>furie</b> : +5 Vigueur et 10 Garde !', 'The piglet falls… the Locomotive Boar goes into a <b>fury</b>: +5 Vigor and 10 Guard!'));
+    hint(TR('Le marcassin tombe… le Sanglier-Locomotive entre en <b>furie</b> : +3 Vigueur et 10 Garde !', 'The piglet falls… the Locomotive Boar goes into a <b>fury</b>: +3 Vigor and 10 Guard!'));
+  },
+  /* Sanglier : si la mère tombe, le marcassin s'enfuit */
+  pigletFlee() {
+    const p = (G.enemies || []).find(x => x.key === 'marcassin' && x.hp > 0 && !x.dead); if (!p) return;
+    const el = document.querySelector(`.enemy[data-uid="${p.uid}"] .body`);
+    if (el) { const c = center(el); vText(c.x, c.y - 130, 'ピギーッ！', { size: 64, color: '#9ad6ff' }); el.animate([tr(0), { ...tr(-20, -10, -6), offset: .2 }, { ...tr(520, -40, 8), offset: 1 }], { duration: 800, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }); }
+    p.fled = true; p.dead = true; p.hp = 0; p.block = 0;
+    hint(TR('Le Sanglier-Locomotive tombe… son <b>marcassin</b> s’enfuit dans les racines !', 'The Locomotive Boar falls… its <b>piglet</b> runs off into the roots!'));
   },
   /* Mante : Contre */
   counter(target, d) {
@@ -4528,7 +4537,7 @@ const MECH = {
     let s = '';
     if (e.def.fly) s += e.grounded ? `<dt>${kwName('À terre')}</dt><dd>${kwDesc('À terre')}</dd>` : `<dt>${kwName('En vol')} · ${e.def.fly - (e.flyHits || 0)}</dt><dd>${kwDesc('En vol')}</dd>`;
     if (e.key === 'naja') s += `<dt>${kwName('Surtension')} · ${LOCK_NAME(e.pol || 'atk')}</dt><dd>${kwDesc('Surtension')}</dd>`;
-    if (e.fury) s += `<dt>${TR('Furie', 'Fury')}</dt><dd>${TR('Son petit est tombé : +5 Vigueur.', 'Its little one fell: +5 Vigor.')}</dd>`;
+    if (e.fury) s += `<dt>${TR('Furie', 'Fury')}</dt><dd>${TR('Son petit est tombé : +3 Vigueur.', 'Its little one fell: +3 Vigor.')}</dd>`;
     if (e.intent && e.intent.counter) s += `<dt>${kwName('Contre')} · ${e.intent.counter}</dt><dd>${kwDesc('Contre')}</dd>`;
     return s;
   },
@@ -7296,7 +7305,7 @@ const MECH_TIPS = [
   { id: 'surtension', when: () => tutoFight() && !!mFoe(e => e.key === 'naja'), target: mFoeEl(e => e.key === 'naja'),
     text: () => { const e = mFoe(x => x.key === 'naja'); return TR(`Le Naja-Dynamo prépare des <b>Surtensions</b> (éclair jaune) : au tour qui suit, seules tes cartes de <b>${LOCK_NAME(e.pol || 'atk')}</b> seront jouables. Garde-en quelques-unes en main ! Sous 50 % PV, le type s’inverse.`, `The Dynamo Cobra prepares <b>Overloads</b> (yellow lightning): on the following turn, only your <b>${LOCK_NAME(e.pol || 'atk')}</b> cards can be played. Keep a few in hand! Below 50% HP, the type is reversed.`); } },
   { id: 'furie', when: () => tutoFight() && !!mFoe(e => e.key === 'marcassin') && !!mFoe(e => e.key === 'sanglier'), target: mFoeEl(e => e.key === 'marcassin'),
-    text: () => TR('Le <b>marcassin</b> défend sa mère. Si tu le mets K.O., le Sanglier-Locomotive entre en <b>furie</b> (+5 Vigueur, 10 Garde). À toi de choisir : l’ignorer, ou t’en débarrasser au bon moment.', 'The <b>piglet</b> defends its mother. If you knock it out, the Locomotive Boar goes into a <b>fury</b> (+5 Vigor, 10 Guard). Your call: ignore it, or get rid of it at the right time.') },
+    text: () => TR('Le <b>marcassin</b> défend sa mère. Si tu le mets K.O., le Sanglier-Locomotive entre en <b>furie</b> (+3 Vigueur, 10 Garde). À toi de choisir : l’ignorer, ou t’en débarrasser au bon moment.', 'The <b>piglet</b> defends its mother. If you knock it out, the Locomotive Boar goes into a <b>fury</b> (+3 Vigor, 10 Guard). Your call: ignore it, or get rid of it at the right time.') },
   { id: 'gatling', when: () => tutoFight() && !!mFoe(e => e.key === 'gorille'), target: mFoeEl(e => e.key === 'gorille'),
     text: () => TR('Le <b>Gorille-Gatling</b> tire des <b>rafales</b> de balles. Chaque rafale a <b>1 balle de plus</b> que la précédente, jusqu’à ce qu’il <b>recharge</b> : ce tour-là, il n’attaque pas. La Garde bloque chaque balle, et l’Hiver retire 2 dégâts à chacune !', 'The <b>Gatling Gorilla</b> fires <b>bursts</b> of bullets. Each burst has <b>1 more bullet</b> than the last, until it <b>reloads</b>: that turn, it does not attack. Guard blocks every bullet, and Winter removes 2 damage from each one!') },
   { id: 'grenade', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.fuse), target: mFoeEl(e => e.intent && e.intent.fuse),
