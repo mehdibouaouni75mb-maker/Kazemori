@@ -13,6 +13,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<title>Kazemori</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 /* Layout: fixed 1280x720 battle stage scaled to the screen (landscape). Scene, persistent units on a ground line, VFX canvas, fanned hand. Lacquer, gold and ink; the season tints sky and particles. */
 :root{
@@ -2975,6 +2980,10 @@ const CARDS = {
   sanctgrue:   { hero: 'hana', rar: 'l', name: 'Sanctuaire de la grue', cost: 2, type: 'rit', anim: 'garden', k: '社', text: () => `Tes soins sont <b>doublés</b>.`, play: () => { G.powers.sanct = (G.powers.sanct || 0) + 1; fxQ.push({ k: 'pbuff', s: TR('Sanctuaire de la grue', 'Crane Sanctuary') }); } },
   coudeardent: { hero: 'hiko', rar: 'c', name: 'Coude ardent', cost: 1, type: 'atk', anim: 'punch', k: '肘', kw: ['Surchauffe'], small: true, text: c => `Inflige ${c.D(G && G.over > 0 ? 10 : 7)} dégâts (10 en Surchauffe).`, play: c => hit(c, G.over > 0 ? 10 : 7) },
   encensfroid: { hero: 'hiko', rar: 'c', name: 'Encens', cost: 1, type: 'tec', anim: 'cool', k: '香', kw: ['Chaleur'], text: () => `Retire <b>3</b> Chaleur. Pioche 2 cartes.`, play: () => { if (!G.over) G.heat = Math.max(0, G.heat - 3); draw(2); } },
+  /* v145 : une carte de soin commune pour Kaze, Wawa et Hiko (choix de Mehdi) */
+  brisapais:   { hero: 'kaze', rar: 'c', name: 'Brise apaisante', cost: 1, type: 'tec', anim: 'dew', k: '癒', exhaust: true, kw: ['Épuisée'], text: () => `Soigne <b>5</b> PV. Pioche 1 carte. Épuisée.`, play: () => { heal(5); draw(1); } },
+  mielsauv:    { hero: 'wawa', rar: 'c', name: 'Miel sauvage', cost: 1, type: 'def', anim: 'stone', k: '蜜', exhaust: true, kw: ['Épuisée'], text: c => `Gagne ${c.B(5)} Garde. Soigne <b>4</b> PV. Épuisée.`, play: c => { guard(c, 5); heal(4); } },
+  thebraise:   { hero: 'hiko', rar: 'c', name: 'Thé de braise', cost: 0, type: 'tec', anim: 'cool', k: '茶', exhaust: true, kw: ['Chaleur', 'Épuisée'], text: () => `Retire <b>3</b> Chaleur. Soigne <b>4</b> PV. Épuisée.`, play: () => { if (!G.over) G.heat = Math.max(0, G.heat - 3); heal(4); } },
   tourbfeu:    { hero: 'hiko', rar: 'u', name: 'Tourbillon de feu', cost: 1, type: 'atk', anim: 'firestorm', k: '渦', kw: ['Brûlure'], small: true, text: c => `Inflige ${c.D(4, true)} dégâts à tous. Les ennemis qui brûlent déjà : <b>+1</b> Brûlure.`, play: c => { alive().forEach(e => { const had = e.burn > 0; hit(c, 4, e); if (had) burn(e, 1); }); } },
   cuirlave:    { hero: 'hiko', rar: 'u', name: 'Cuirasse de lave', cost: 2, type: 'def', anim: 'emberguard', k: '鎧', kw: ['Brûlure'], small: true, text: c => `Gagne ${c.B(10)} Garde. Les ennemis qui t’attaquent ce tour reçoivent <b>2</b> Brûlure.`, play: c => { guard(c, 10); G.lava = (G.lava || 0) + 2; } },
   poingmeteo:  { hero: 'hiko', rar: 'r', name: 'Poing météore', cost: 1, type: 'atk', anim: 'fireball', k: '隕', kw: ['Chaleur'], small: true, text: c => `Inflige ${c.D(6)} dégâts. Si la cible meurt : récupère <b>2</b> Sève et <b>+3</b> Chaleur.`, play: c => { const t = c.target; hit(c, 6, t); if (t && t.hp <= 0) { G.energy += 2; heat(3); fxQ.push({ k: 'pbuff', s: TR('+2 Sève', '+2 Sap') }); } } },
@@ -3028,6 +3037,9 @@ const TIPS = {
   roulade: 'Kaze roule pour éviter le coup et prend de l’élan pour la suite.',
   brise: 'Gratuite : pioche 2 cartes pour trouver la bonne combinaison.',
   rosee: 'Soigne 6 PV. Elle s’épuise : une seule fois par combat.',
+  brisapais: 'Un souffle tiède qui referme les plaies de Kaze. Elle s’épuise : une seule fois par combat.',
+  mielsauv: 'Wawa avale une poignée de miel derrière son bouclier. Elle s’épuise : une seule fois par combat.',
+  thebraise: 'Une tasse de thé fumé qui calme le feu intérieur : Hiko retarde sa Surchauffe et reprend des forces. Elle s’épuise.',
   instinct: 'Rituel permanent : chaque tour commence avec <b>1 Élan</b> de plus. À jouer tôt dans le combat.',
 };
 const TYPE_TIP = { atk: 'Glisse-la sur un ennemi, ou touche un ennemi puis la carte.', def: 'La Garde bloque les dégâts et disparaît au début de ton tour suivant.', tec: 'Effet utile, se défausse après usage.', rit: 'Reste actif jusqu’à la fin du combat.', cur: 'Ne peut pas être jouée. Elle encombre ta main.' };
@@ -3358,7 +3370,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v144';
+const BUILD_TAG = 'v145';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3988,6 +4000,9 @@ const CARDS_EN = {
   sanctgrue: { name: 'Crane Sanctuary', text: () => `Your heals are <b>doubled</b>.` },
   coudeardent: { name: 'Blazing Elbow', text: c => `Deal ${c.D(G && G.over > 0 ? 10 : 7)} damage (10 in Overheat).` },
   encensfroid: { name: 'Incense', text: () => `Remove <b>3</b> Heat. Draw 2 cards.` },
+  brisapais: { name: 'Soothing Breeze', text: () => `Heal <b>5</b> HP. Draw 1 card. Exhaust.` },
+  mielsauv: { name: 'Wild Honey', text: c => `Gain ${c.B(5)} Guard. Heal <b>4</b> HP. Exhaust.` },
+  thebraise: { name: 'Ember Tea', text: () => `Remove <b>3</b> Heat. Heal <b>4</b> HP. Exhaust.` },
   tourbfeu: { name: 'Fire Whirl', text: c => `Deal ${c.D(4, true)} damage to all. Enemies already burning: <b>+1</b> Burn.` },
   cuirlave: { name: 'Lava Armor', text: c => `Gain ${c.B(10)} Guard. Enemies that attack you this turn get <b>2</b> Burn.` },
   poingmeteo: { name: 'Meteor Fist', text: c => `Deal ${c.D(6)} damage. If the target dies: regain <b>2</b> Sap and <b>+3</b> Heat.` },
@@ -4084,6 +4099,9 @@ const TIPS_EN = {
   roulade: 'Kaze rolls to dodge the blow and builds momentum for what comes next.',
   brise: 'Free: draw 2 cards to find the right combination.',
   rosee: 'Heals 6 HP. It exhausts: only once per fight.',
+  brisapais: 'A warm breath that closes Kaze’s wounds. It exhausts: only once per fight.',
+  mielsauv: 'Wawa gulps down a handful of honey behind his shield. It exhausts: only once per fight.',
+  thebraise: 'A cup of smoked tea that calms the inner fire: Hiko delays his Overheat and regains strength. It exhausts.',
   instinct: 'Permanent ritual: each turn starts with <b>1 Momentum</b> more. Play it early in the fight.',
 };
 i18nMap(TIPS, TIPS_EN);
