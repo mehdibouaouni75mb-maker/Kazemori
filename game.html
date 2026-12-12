@@ -3,6 +3,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<title>Kazemori</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<title>Kazemori</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 /* Layout: fixed 1280x720 battle stage scaled to the screen (landscape). Scene, persistent units on a ground line, VFX canvas, fanned hand. Lacquer, gold and ink; the season tints sky and particles. */
 :root{
@@ -2895,7 +2905,7 @@ const CARDS = {
   gardefeu:    { hero: 'hiko', rar: 'c', name: 'Garde de feu', cost: 1, type: 'def', anim: 'emberguard', k: '護', kw: ['Chaleur'], text: c => `Gagne ${c.B(4 + G.heat)} Garde (4 + ta Chaleur).`, play: c => guard(c, 4 + G.heat) },
   dragon:      { hero: 'hiko', rar: 'u', name: 'Poing du dragon', cost: 2, type: 'atk', anim: 'punch', k: '龍', fire: 3, kw: ['Feu', 'Brûlure'], text: c => `Inflige ${c.D(12)} dégâts et <b>3</b> Brûlure. <b>+3</b> Chaleur.`, play: c => { const t = c.target; hit(c, 12); burn(t, 3); } },
   brasier:     { hero: 'hiko', rar: 'u', name: 'Brasier', cost: 2, type: 'atk', anim: 'firestorm', k: '焔', fire: 3, kw: ['Feu', 'Brûlure'], text: c => `Inflige ${c.D(7, true)} dégâts et <b>2</b> Brûlure à tous. <b>+3</b> Chaleur.`, play: c => alive().forEach(e => { hit(c, 7, e); burn(e, 2); }) },
-  eruption:    { hero: 'hiko', rar: 'u', name: 'Éruption', cost: 1, type: 'atk', anim: 'eruption', k: '爆', kw: ['Chaleur'], small: true, text: c => `Inflige ${c.D(3 * G.heat)} dégâts (3 par Chaleur). Perds toute ta Chaleur.`, play: c => { const n = G.over ? 10 : G.heat; hit(c, 3 * n); if (!G.over) G.heat = 0; }, tip: 'Vide d’un coup ta jauge de Chaleur en une explosion. En Surchauffe, elle compte comme 10 sans vider la jauge.' },
+  eruption:    { hero: 'hiko', rar: 'u', name: 'Éruption', cost: 1, type: 'atk', anim: 'eruption', k: '爆', kw: ['Chaleur'], small: true, text: c => `Inflige ${c.D(3 * (G.over ? 10 : G.heat))} dégâts (3 par Chaleur). Perds toute ta Chaleur. En Surchauffe : compte 10, puis la Surchauffe s’éteint.`, play: c => { const n = G.over ? 10 : G.heat; hit(c, 3 * n); if (G.over) endOver(); else G.heat = 0; }, tip: 'Vide d’un coup ta jauge de Chaleur en une explosion. En Surchauffe, elle compte comme 10, puis la Surchauffe s’éteint aussitôt (avec ses 6 dégâts).' },
   fourneau:    { hero: 'hiko', rar: 'u', name: 'Fourneau intérieur', cost: 1, type: 'tec', anim: 'flameup', k: '炉', kw: ['Chaleur'], text: () => `<b>+4</b> Chaleur. Pioche 1 carte.`, play: () => { heat(4); draw(1); } },
   lanterne:    { hero: 'hiko', rar: 'u', name: 'Lanterne d’esprit', cost: 1, type: 'rit', anim: 'flameup', k: '灯', kw: ['Chaleur'], text: () => `Au début de chaque tour, <b>+1</b> Chaleur.`, play: () => { G.powers.lanterne = (G.powers.lanterne || 0) + 1; } },
   sangfroid:   { hero: 'hiko', rar: 'u', name: 'Sang-froid', cost: 1, type: 'def', anim: 'cool', k: '静', kw: ['Surchauffe'], text: c => `Gagne ${c.B(G.over ? 16 : 8)} Garde. 16 en Surchauffe.`, play: c => guard(c, G.over ? 16 : 8) },
@@ -2905,7 +2915,7 @@ const CARDS = {
   phenix:      { hero: 'hiko', rar: 'r', name: 'Âme du phénix', cost: 2, type: 'rit', anim: 'flameup', k: '鳳', kw: ['Surchauffe'], text: () => `La fin de Surchauffe ne te blesse plus : elle te soigne <b>6</b> PV.`, play: () => { G.powers.phenix = 1; } },
   soleil:      { hero: 'hiko', rar: 'r', name: 'Soleil intérieur', cost: 3, type: 'atk', anim: 'sun', k: '陽', fire: 2, exhaust: true, kw: ['Feu', 'Surchauffe', 'Épuisée'], small: true, text: c => `Inflige ${c.D(24)} dégâts. En Surchauffe : à tous. Épuisée.`, play: c => { if (G.over) alive().forEach(e => hit(c, 24, e)); else hit(c, 24); } },
   volcan:      { hero: 'hiko', rar: 'r', name: 'Cœur volcanique', cost: 1, type: 'rit', anim: 'flameup', k: '山', kw: ['Feu'], text: () => `Tes cartes Feu donnent <b>+1</b> Chaleur de plus.`, play: () => { G.powers.volcan = (G.powers.volcan || 0) + 1; } },
-  fournaise:   { hero: 'hiko', rar: 'r', name: 'Fournaise', cost: 2, type: 'def', anim: 'emberguard', k: '釜', kw: ['Chaleur'], text: c => `Gagne ${c.B(3 * (G.over ? 10 : G.heat))} Garde (3 par Chaleur).`, play: c => guard(c, 3 * (G.over ? 10 : G.heat)) },
+  fournaise:   { hero: 'hiko', rar: 'r', name: 'Fournaise', cost: 2, type: 'def', anim: 'emberguard', k: '釜', kw: ['Chaleur'], text: c => `Gagne ${c.B(3 * (G.over ? 10 : G.heat))} Garde (3 par Chaleur). En Surchauffe : compte 10, puis la Surchauffe s’éteint.`, play: c => { const o = G.over > 0; guard(c, 3 * (o ? 10 : G.heat)); if (o) endOver(); } },
   attiser:     { hero: 'hiko', rar: 'c', name: 'Attiser', cost: 1, type: 'tec', anim: 'fireball', k: '煽', target: true, fire: 1, kw: ['Brûlure', 'Feu'], text: () => `Pose <b>4</b> Brûlure sur la cible. <b>+1</b> Chaleur.`, play: c => burn(c.target, 4), tip: 'Hiko souffle sur les braises : la cible brûle plusieurs tours.' },
   huile:       { hero: 'hiko', rar: 'c', name: 'Huile de lampe', cost: 1, type: 'tec', anim: 'firestorm', k: '油', kw: ['Brûlure'], text: () => `Pose <b>3</b> Brûlure sur tous les ennemis.`, play: () => alive().forEach(e => burn(e, 3)) },
   paumeincand: { hero: 'hiko', rar: 'c', name: 'Paume incandescente', cost: 1, type: 'def', anim: 'emberguard', k: '熱', kw: ['Brûlure'], text: c => `Gagne ${c.B(5)} Garde. Pose <b>2</b> Brûlure sur la cible.`, play: c => { guard(c, 5); burn(c.target, 2); } },
@@ -2926,7 +2936,7 @@ const CARDS = {
   flammesjum:  { hero: 'hiko', rar: 'u', name: 'Flammes jumelles', cost: 1, type: 'atk', anim: 'fireball', k: '双', fire: 1, kw: ['Feu', 'Brûlure'], text: c => `<b>2</b> fois : ${c.D(4)} dégâts et <b>1</b> Brûlure. <b>+1</b> Chaleur.`, play: c => { const t = c.target; for (let i = 0; i < 2; i++) { if (!t || t.hp <= 0) break; hit(c, 4, t); burn(t, 1); } } },
   eteindien:   { hero: 'hiko', rar: 'u', name: 'Été indien', cost: 1, type: 'tec', anim: 'flameup', k: '夏', kw: ['Chaleur', 'Saison'], text: c => `<b class="${c.sid === 'ete' ? 'up' : ''}">+${c.sid === 'ete' ? 5 : 2}</b> Chaleur (+5 en Été). Pioche <b>1</b> carte.`, play: () => { heat(season().id === 'ete' ? 5 : 2); draw(1); } },
   braiseeter:  { hero: 'hiko', rar: 'r', name: 'Braise éternelle', cost: 1, type: 'rit', anim: 'flameup', k: '燠', kw: ['Brûlure'], text: () => `Au début de chaque tour, <b>1</b> Brûlure sur tous les ennemis.`, play: () => { G.powers.braise = (G.powers.braise || 0) + 1; } },
-  jetvapeur:   { hero: 'hiko', rar: 'r', name: 'Jet de vapeur', cost: 1, type: 'def', anim: 'cool', k: '蒸', kw: ['Chaleur'], small: true, text: c => { const n = G.over > 0 ? 10 : G.heat; return `Retire toute ta Chaleur : ${c.B(3 * n)} Garde et <b>${n}</b> dégâts à tous (3 Garde et 1 dégât par Chaleur).`; }, play: c => { const n = G.over > 0 ? 10 : G.heat; if (!G.over) G.heat = 0; guard(c, 3 * n); if (n) alive().forEach(e => damageEnemy(e, n, false, 'hit')); }, tip: 'En Surchauffe, compte comme 10 Chaleur sans arrêter la Surchauffe.' },
+  jetvapeur:   { hero: 'hiko', rar: 'r', name: 'Jet de vapeur', cost: 1, type: 'def', anim: 'cool', k: '蒸', kw: ['Chaleur'], small: true, text: c => { const n = G.over > 0 ? 10 : G.heat; return `Retire toute ta Chaleur : ${c.B(3 * n)} Garde et <b>${n}</b> dégâts à tous (3 Garde et 1 dégât par Chaleur). En Surchauffe : compte 10, puis la Surchauffe s’éteint.`; }, play: c => { const o = G.over > 0, n = o ? 10 : G.heat; if (!o) G.heat = 0; guard(c, 3 * n); if (n) alive().forEach(e => damageEnemy(e, n, false, 'hit')); if (o) endOver(); }, tip: 'En Surchauffe, compte comme 10 Chaleur, puis la Surchauffe s’éteint aussitôt (avec ses 6 dégâts).' },
   phenixren:   { hero: 'hiko', rar: 'l', name: 'Phénix renaissant', cost: 2, type: 'tec', anim: 'sun', k: '鳳', exhaust: true, kw: ['Surchauffe', 'Épuisée'], text: () => `Entre aussitôt en <b>Surchauffe</b>. Soigne <b>10</b> PV. Épuisée.`, play: () => { if (G.over > 0) G.over = OVER_T(); else heat(10); heal(10); } },
   soleilnoir:  { hero: 'hiko', rar: 'l', name: 'Soleil noir', cost: 3, type: 'atk', anim: 'sun', k: '蝕', exhaust: true, kw: ['Brûlure', 'Épuisée'], small: true, text: c => `Inflige ${c.D(10, true)} dégâts à tous, puis chaque ennemi perd <b>3×</b> sa Brûlure d’un coup. Épuisée.`, play: c => { alive().forEach(e => hit(c, 10, e)); alive().forEach(e => { if (e.burn > 0) damageEnemy(e, 3 * e.burn, true, 'burn'); }); } },
 
@@ -3143,12 +3153,12 @@ const ENEMIES = {
     ai: e => wpick(e, [[35, 'w', { atk: 7, weak: 1 }, 1], [25, 'd', { block: 12 }], [40, 'a', { atk: 12 }]]) },
   tengu: { name: 'Tengu-Rouage', desc: 'Un tengu aux ailes de lames d’engrenage. Très rapide, il frappe en rafales.', elite: true, hp: [70, 76], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre. Frappe en rafales de 4 coups',
     ai: e => [{ atk: 4, times: 4 }, { vig: 3, block: 10 }, { atk: 8, times: 2 }][e.step % 3] },
-  naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [150, 158], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
+  naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 24 }][e.step % 3] },
   fourmi: { name: 'Fourmi-Soudeuse', desc: 'Une fourmi-ouvrière de la Forge, armée d’un chalumeau. Elle attaque en duo de coups brûlants.', hp: [20, 24], atkStyle: 'claw',
-    ai: e => wpick(e, [[40, 'm', { atk: 6, times: 2 }], [40, 'v', { atk: 9, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
+    ai: e => wpick(e, [[40, 'm', { atk: 5, times: 2 }], [40, 'v', { atk: 8, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
   lanterne: { name: 'Lanterne-Hantée', desc: 'Une vieille lanterne de papier possédée par la Rouille. Sa lumière froide t’engourdit.', hp: [26, 30], atkStyle: 'peck', passive: 'Sa lueur t’Engourdit',
-    ai: e => wpick(e, [[45, 'w', { atk: 5, weak: 2 }, 1], [55, 'a', { atk: 13 }]]) },
+    ai: e => wpick(e, [[45, 'w', { atk: 5, weak: 2 }, 1], [55, 'a', { atk: 11 }]]) },
   samourai: { name: 'Samouraï-Scarabée', desc: 'Un scarabée-rhinocéros en armure de samouraï rouillée. Il pare, puis tranche d’un coup terrible.', elite: true, hp: [92, 98], atkStyle: 'scythe', passive: 'Pare puis tranche',
     ai: e => [{ block: 15, atk: 8, rustP: 'talon' }, { atk: 22 }, { atk: 7, times: 3 }][e.step % 3] },
   mante: { name: 'Mante-Faucheuse', desc: 'La gardienne de la Forge, aux faux en lames de scie. Elle frappe plusieurs fois et devient furieuse quand elle est blessée.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Tous les 3 tours : posture de Contre (chaque Attaque contre elle te renvoie 4 dégâts). Sous 50 % PV : furie (+4 Vigueur, 15 Garde)',
@@ -3185,7 +3195,7 @@ const ENEMIES = {
     onDeath: e => MECH.lootBack(e),
     ai: e => (e.acts || 0) >= 3 && e.loot > 0 ? { flee: true } : wpick(e, [[45, 's', { atk: 6, steal: 12 }, 1], [25, 'd', { block: 8 }], [30, 'm', { atk: 4, times: 2 }]]) },
   rat: { name: 'Rat-Batterie', atkStyle: 'claw', desc: 'Des rats d’égout harnachés de batteries qui fuient. Ils arrivent en bande… et explosent quand ils tombent.', hp: [15, 18],
-    passive: 'Explose à sa mort : 4 dégâts à toi et 5 aux autres ennemis (réaction en chaîne !)',
+    passive: 'Explose à sa mort : 3 dégâts à toi et 5 aux autres ennemis (réaction en chaîne !)',
     onDeath: e => MECH.ratBoom(e),
     ai: e => wpick(e, [[45, 'a', { atk: 6 }], [30, 'm', { atk: 3, times: 2 }], [25, 'v', { vig: 2, block: 4 }, 1]]) },
   salamandre: { name: 'Salamandre-Chalumeau', atkStyle: 'tongue', desc: 'Une salamandre de la Forge, une bonbonne de gaz sur le dos. Son chalumeau laisse des brûlures qui ne guérissent pas tout de suite.', hp: [26, 30],
@@ -3200,10 +3210,10 @@ const ENEMIES = {
   croco: { name: 'Crocodile-Broyeur', atkStyle: 'scythe', desc: 'Un crocodile aux mâchoires de broyeuse industrielle. Ce qu’il mord ne revient pas.', elite: true, hp: [96, 104],
     passive: 'Sa morsure broie une carte de ta défausse : elle est Épuisée jusqu’à la fin du combat',
     ai: e => wpick(e, [[35, 'b', { atk: 10, bite: 1 }, 1], [30, 'd', { block: 14, atk: 6 }], [35, 'a', { atk: 22 }, 1]]) },
-  elephant: { name: 'Éléphant-Pétrolier', atkStyle: 'charge', desc: 'Le géant de la Bambouseraie porte une citerne de pétrole sur le dos. Sa trompe-tuyau crache du mazout partout.', boss: true, hp: [150, 158], fury: 'elephant2', cry: 'パオォォン！',
+  elephant: { name: 'Éléphant-Pétrolier', atkStyle: 'charge', desc: 'Le géant de la Bambouseraie porte une citerne de pétrole sur le dos. Sa trompe-tuyau crache du mazout partout.', boss: true, hp: [128, 134], fury: 'elephant2', cry: 'パオォォン！',
     passive: 'Arrose ton deck de cartes Mazout. Sous 50 % PV : Furie, le mazout s’enflamme (chaque Mazout en main à la fin de ton tour : 3 dégâts)',
     ai: e => (e.key === 'elephant' && !e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, vig: 3, block: 15 } : [{ atk: 9, slime: 2, spray: true }, { block: 16, vig: 2 }, { atk: 7, times: 2, slime: 1, spray: true }, { atk: 22 }][e.step % 4] },
-  elephant2: { name: 'Éléphant-Pétrolier en Furie', atkStyle: 'charge', desc: 'La citerne a pris feu : l’Éléphant-Pétrolier crache des flammes par la trompe. Tout le mazout répandu s’embrase.', boss: true, hp: [150, 158], cry: 'パオォォン！',
+  elephant2: { name: 'Éléphant-Pétrolier en Furie', atkStyle: 'charge', desc: 'La citerne a pris feu : l’Éléphant-Pétrolier crache des flammes par la trompe. Tout le mazout répandu s’embrase.', boss: true, hp: [128, 134], cry: 'パオォォン！',
     passive: 'Furie : chaque Mazout en main à la fin de ton tour t’inflige 3 dégâts',
     ai: e => [{ atk: 9, slime: 2, spray: true }, { block: 16, vig: 2 }, { atk: 7, times: 2, slime: 1, spray: true }, { atk: 22 }][e.step % 4] },
   lion: { name: 'Lion-Lance-flammes', atkStyle: 'claw', desc: 'Le roi de la Forge, à la crinière hérissée de brûleurs à gaz. Sa jauge de chaleur monte à chaque action… jusqu’au cône de feu.', boss: true, hp: [190, 198], fury: 'lion2', cry: 'ガオォォ！',
@@ -3348,7 +3358,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v141';
+const BUILD_TAG = 'v144';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3559,6 +3569,8 @@ function guard(c, base) {
 }
 function heal(n) { if (G.powers && G.powers.sanct && n > 0 && G.turn) n *= 1 + G.powers.sanct; const raw = n; if (G.powers && G.powers.bonsai && raw > 0 && G.turn && G.enemies) for (let i = 0; i < G.powers.bonsai; i++) { const L = alive(); if (L.length) plant(L[rnd(0, L.length - 1)], 1); } n = Math.min(n, G.maxHp - G.hp); if (G.powers && G.powers.grue && raw > 0 && G.turn) { G.block += raw; fxQ.push({ k: 'pblock', n: raw }); } if (n <= 0) return; G.hp += n; fxQ.push({ k: 'pheal', n }); }
 function damagePlayer(d) { const ab = Math.min(G.block, d); G.block -= ab; const real = d - ab; G.hp = Math.max(0, G.hp - real); fxQ.push({ k: 'phit', n: real, blocked: ab }); }
+/* v144 : fin de la Surchauffe (fin de tour, ou Éruption / Fournaise / Jet de vapeur joués pendant celle-ci) */
+function endOver() { G.over = 0; G.heat = 0; fxQ.push({ k: 'overend', phx: !!G.powers.phenix }); if (G.powers.phenix) { heal(6); hint(TR('La Surchauffe s’éteint : le phénix te soigne.', 'Overheat fades: the phoenix heals you.')); } else { loseHp(6); hint(TR('La Surchauffe s’éteint et te brûle : 6 dégâts.', 'Overheat fades and burns you: 6 damage.')); } }
 function loseHp(n) { G.hp = Math.max(0, G.hp - n); fxQ.push({ k: 'phit', n, blocked: 0 }); }
 /* Wawa */
 function rumble(n) {
@@ -3616,7 +3628,7 @@ function rustDrawn(c) {
   if (c.id === 'talon') { G.vuln += 2; fxQ.push({ k: 'pbuff', s: TR('Flétri', 'Withered') }); hint(TR('<b>Talon d’acier</b> : tu es Flétri jusqu’à la fin du tour ennemi (+50 % de dégâts subis).', '<b>Steel Heel</b>: you are Withered until the end of the enemy turn (+50% damage taken).')); }
   if (c.id === 'boulon') { G.energy = Math.max(0, G.energy - 1); hint(TR('<b>Boulon perdu</b> : tu perds 1 Sève ce tour-ci.', '<b>Lost Bolt</b>: you lose 1 Sap this turn.')); }
 }
-function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .3) * DF().edmg * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
+function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .25) /* v142 : +25 % de dégâts par acte (avant +30 %) */ * DF().edmg * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
 function textCtx(plain, d) {
   const s = plain ? null : season();
   const raf = !plain && G.phase === 'player' && (G.played % 3 === 2 || !!(G.powers && (G.powers.storm || G.powers.kami > 0)));
@@ -3636,7 +3648,9 @@ function startFight(keys, name, kind) {
   $('#units').innerHTML = '';
   const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp;
   G.fightKind = kind || 'combat'; G.fightName = name;
-  G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight(); G.target = G.enemies[0].uid; selected = null;
+  G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight();
+  /* v143 : à l'acte III, le 3e ennemi d'un combat normal arrive en renfort au début du tour 3 */
+  G.reinf = null; if (G.fightKind === 'combat' && (G.act || 0) === 2 && G.enemies.length === 3) { G.reinf = G.enemies.pop(); hint(TR(`<b>Renfort</b> : ${G.reinf.def.name} arrivera au début de ton 3e tour.`, `<b>Reinforcement</b>: ${G.reinf.def.name} will arrive at the start of your 3rd turn.`)); } G.target = G.enemies[0].uid; selected = null;
   G.draw = shuffle(G.deck.map(id => ({ uid: uid(), id }))); if (has('clochefelee')) G.draw.splice(rnd(0, G.draw.length), 0, { uid: uid(), id: 'echarde' }); sfx('melange', 250); if (typeof TUTO !== 'undefined' && TUTO.on && !G.fights) TUTO.setupFight(); G.discard = []; G.hand = []; G.exhaust = [];
   G.powers = {}; G.vig = 0; G.gb = 0; G.weak = 0; G.vuln = 0; G.block = 0; G.elan = 0; G.afterimage = 0; G.turn = 0; G.shift = G.seasonIdx || 0; G.lastSeason = null;
   G.anchor = 0; G.rumble = 0; G.heat = 0; G.over = 0; G.whet = has('aiguiser');
@@ -3676,6 +3690,7 @@ function startTurn() {
   if (G.powers.coeurf) heat(2 * G.powers.coeurf);
   if (G.powers.tambour) rumble(3 * G.powers.tambour);
   if (G.powers.peau) { G.block += 4 * G.powers.peau; fxQ.push({ k: 'pblock', n: 4 * G.powers.peau }); }
+  if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
   G.phase = 'player'; render();
@@ -3902,7 +3917,7 @@ const CARDS_EN = {
   gardefeu: { name: 'Fire Guard', text: c => `Gain ${c.B(4 + G.heat)} Guard (4 + your Heat).` },
   dragon: { name: 'Dragon Fist', text: c => `Deal ${c.D(12)} damage and <b>3</b> Burn. <b>+3</b> Heat.` },
   brasier: { name: 'Blaze', text: c => `Deal ${c.D(7, true)} damage and <b>2</b> Burn to all. <b>+3</b> Heat.` },
-  eruption: { name: 'Eruption', text: c => `Deal ${c.D(3 * G.heat)} damage (3 per Heat). Lose all your Heat.`, tip: 'Empties your Heat gauge in one explosion. While Overheated, it counts as 10 without emptying the gauge.' },
+  eruption: { name: 'Eruption', text: c => `Deal ${c.D(3 * (G.over ? 10 : G.heat))} damage (3 per Heat). Lose all your Heat. In Overheat: counts as 10, then the Overheat ends.`, tip: 'Empties your Heat gauge in one explosion. While Overheated, it counts as 10, then the Overheat ends at once (with its 6 damage).' },
   fourneau: { name: 'Inner Furnace', text: () => `<b>+4</b> Heat. Draw 1 card.` },
   lanterne: { name: 'Spirit Lantern', text: () => `At the start of each turn, <b>+1</b> Heat.` },
   sangfroid: { name: 'Composure', text: c => `Gain ${c.B(G.over ? 16 : 8)} Guard. 16 while Overheated.` },
@@ -3912,7 +3927,7 @@ const CARDS_EN = {
   phenix: { name: 'Phoenix Soul', text: () => `The end of Overheat no longer hurts you: it heals you <b>6</b> HP.` },
   soleil: { name: 'Inner Sun', text: c => `Deal ${c.D(24)} damage. While Overheated: to all. Exhaust.` },
   volcan: { name: 'Volcanic Heart', text: () => `Your Fire cards give <b>+1</b> extra Heat.` },
-  fournaise: { name: 'Furnace', text: c => `Gain ${c.B(3 * (G.over ? 10 : G.heat))} Guard (3 per Heat).` },
+  fournaise: { name: 'Furnace', text: c => `Gain ${c.B(3 * (G.over ? 10 : G.heat))} Guard (3 per Heat). In Overheat: counts as 10, then the Overheat ends.` },
   attiser: { name: 'Stoke', text: () => `Apply <b>4</b> Burn to the target. <b>+1</b> Heat.`, tip: 'Hiko blows on the embers: the target burns for several turns.' },
   huile: { name: 'Lamp Oil', text: () => `Apply <b>3</b> Burn to all enemies.` },
   paumeincand: { name: 'Glowing Palm', text: c => `Gain ${c.B(5)} Guard. Apply <b>2</b> Burn to the target.` },
@@ -3933,7 +3948,7 @@ const CARDS_EN = {
   flammesjum: { name: 'Twin Flames', text: c => `<b>2</b> times: ${c.D(4)} damage and <b>1</b> Burn. <b>+1</b> Heat.` },
   eteindien: { name: 'Indian Summer', text: c => `<b class="${c.sid === 'ete' ? 'up' : ''}">+${c.sid === 'ete' ? 5 : 2}</b> Heat (+5 in Summer). Draw <b>1</b> card.` },
   braiseeter: { name: 'Eternal Ember', text: () => `At the start of each turn, apply <b>1</b> Burn to all enemies.` },
-  jetvapeur: { name: 'Steam Burst', text: c => { const n = G.over > 0 ? 10 : G.heat; return `Remove all your Heat: ${c.B(3 * n)} Guard and <b>${n}</b> damage to all (3 Guard and 1 damage per Heat).`; }, tip: 'In Overheat, counts as 10 Heat without ending the Overheat.' },
+  jetvapeur: { name: 'Steam Burst', text: c => { const n = G.over > 0 ? 10 : G.heat; return `Remove all your Heat: ${c.B(3 * n)} Guard and <b>${n}</b> damage to all (3 Guard and 1 damage per Heat). In Overheat: counts as 10, then the Overheat ends.`; }, tip: 'In Overheat, counts as 10 Heat, then the Overheat ends at once (with its 6 damage).' },
   phenixren: { name: 'Rising Phoenix', text: () => `Enter <b>Overheat</b> at once. Heal <b>10</b> HP. Exhaust.` },
   soleilnoir: { name: 'Black Sun', text: c => `Deal ${c.D(10, true)} damage to all, then each enemy loses <b>3×</b> its Burn at once. Exhaust.` },
   /* ---- SPECIAL / CURSE ---- */
@@ -4194,7 +4209,7 @@ i18nObj(ENEMIES, {
   herisson: { name: 'Nail Hedgehog', desc: 'A hedgehog that grew nails instead of quills. Hitting it hurts… especially when it curls into a ball.', passive: 'Spikes: each Attack played against it deals 2 damage back to you (4 when curled up)' },
   tortue: { name: 'Barrel Tortoise', desc: 'An old tortoise carrying a leaking toxic barrel. As long as it stands, the poison seeps out and eats at you.', passive: 'Toxic leak: while it stands, you lose 2 HP at the start of your turn (Guard does not protect)' },
   singe: { name: 'Scrap Monkey', desc: 'A macaque with a mechanical arm and a bag full of scrap. It steals anything shiny… then runs away.', passive: 'Steals 12 seeds with each claw strike. After 3 actions, it runs away with its loot: beat it first to get everything back' },
-  rat: { name: 'Battery Rat', desc: 'Sewer rats strapped to leaking batteries. They come in packs… and explode when they fall.', passive: 'Explodes on death: 4 damage to you and 5 to the other enemies (chain reaction!)' },
+  rat: { name: 'Battery Rat', desc: 'Sewer rats strapped to leaking batteries. They come in packs… and explode when they fall.', passive: 'Explodes on death: 3 damage to you and 5 to the other enemies (chain reaction!)' },
   salamandre: { name: 'Blowtorch Salamander', desc: 'A Forge salamander with a gas tank on its back. Its blowtorch leaves burns that do not heal right away.', passive: 'Its blowtorch burns you: at the start of your turn, you lose as much HP as your Burn, then it drops by 1' },
   rhino: { name: 'Battering Rhino', desc: 'A rhinoceros plated with iron, smoking like a locomotive. It armors up, paws the ground… then charges.', passive: 'Prepares its charge by armoring up (14 Guard). If you break all its armor before it charges, it stumbles and the charge fails' },
   hibou: { name: 'Searchlight Owl', desc: 'A great horned owl whose goggles became searchlights. Its beam dazzles you: you can no longer see some of your cards.', passive: 'Flying: 3 hits knock it to the ground. Its beam dazzles you: 2 cards in your next hand are hidden' },
@@ -4663,9 +4678,9 @@ Object.assign(MECH, {
   ratBoom(e) {
     const m = enemyMover(e); const p = m ? bodyPt(m, .55, .35) : { x: 900, y: 420 }, pb = $('#player .body');
     setTimeout(() => { vExplode(p.x, p.y, false); sfx('zap'); for (let i = 0; i < 4; i++) vLightning(p.x, p.y, p.x + rf(-160, 160), p.y + rf(-120, 80), '#c8ff6a', i * 40); if (pb) { const pc = center(pb); vLightning(p.x, p.y, pc.x, pc.y, '#c8ff6a', 120, 320); } }, 150);
-    damagePlayer(4);
+    damagePlayer(3);
     alive().filter(x => x !== e).forEach(x => damageEnemy(x, 5, false, 'boom'));
-    hint(TR('La batterie du Rat explose : 4 dégâts à toi et 5 aux autres ennemis !', 'The Rat’s battery explodes: 4 damage to you and 5 to the other enemies!'));
+    hint(TR('La batterie du Rat explose : 3 dégâts à toi et 5 aux autres ennemis !', 'The Rat’s battery explodes: 3 damage to you and 5 to the other enemies!'));
   },
   lootBack(e) { if (!e.loot || e.fled) return; G.gold += e.loot; sfx('graines'); hint(TR(`Tu récupères les ${e.loot} graines volées par le Singe !`, `You get back the ${e.loot} seeds the Monkey stole!`)); e.loot = 0; },
   /* Hérisson : piquants (appelé après chaque carte jouée sur une cible) */
@@ -6146,7 +6161,7 @@ async function endTurnInner() {
   const dust = G.hand.filter(c => c.id === 'rouilledust').length; for (let i = 0; i < dust; i++) G.discard.push({ uid: uid(), id: 'rouilledust' }); if (dust) hint(TR('La <b>Poussière de rouille</b> se répand dans ta défausse.', 'The <b>Rust Dust</b> spreads into your discard pile.'));
   const keep = G.hand.filter(c => c.id === 'chaine'); G.discard.push(...G.hand.filter(c => c.id !== 'chaine')); G.hand = keep;
   if (G.weak > 0) G.weak--; if (G.vuln > 0) G.vuln--;
-  if (G.over > 0) { G.over--; if (G.over === 0) { G.heat = 0; fxQ.push({ k: 'overend', phx: !!G.powers.phenix }); if (G.powers.phenix) { heal(6); hint(TR('La Surchauffe s’éteint : le phénix te soigne.', 'Overheat fades: the phoenix heals you.')); } else { loseHp(6); hint(TR('La Surchauffe s’éteint et te brûle : 6 dégâts.', 'Overheat fades and burns you: 6 damage.')); } } }
+  if (G.over > 0) { if (G.over === 1) endOver(); else G.over--; }
   if (G.extraTurn && G.hp > 0) { G.extraTurn = false; G.keepIntents = true; busy = false; hint(TR('<b>Vent sans fin</b> : tu rejoues aussitôt !', '<b>Endless Wind</b>: you play again right away!')); startTurn(); return; }
   G.phase = 'enemy'; if (!curses && !hintText) hint(TR('Tour des ennemis…', 'Enemy turn…')); render();
   if (G.hp <= 0) { busy = false; return lose(); }
