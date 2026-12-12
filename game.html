@@ -2788,7 +2788,7 @@ const CARDS = {
   bourrasque:  { hero: 'kaze', rar: 'c', name: 'Bourrasque', cost: 1, type: 'atk', anim: 'gust', text: c => `Inflige ${c.D(5, true)} dégâts à tous les ennemis.`, play: c => alive().forEach(e => hit(c, 5, e)) },
   roseau:      { hero: 'kaze', rar: 'c', name: 'Posture du roseau', cost: 1, type: 'def', anim: 'reed', text: c => `Gagne ${c.B(8)} Garde.`, play: c => guard(c, 8) },
   roulade:     { hero: 'kaze', rar: 'c', name: 'Roulade', cost: 1, type: 'def', anim: 'roll', kw: ['Élan'], text: c => `Gagne ${c.B(5)} Garde et <b>1</b> Élan.`, play: c => { guard(c, 5); G.elan += 1; } },
-  brise:       { hero: 'kaze', rar: 'c', name: 'Brise légère', cost: 0, type: 'tec', anim: 'breeze', text: () => `Pioche <b>2</b> cartes.`, play: () => draw(2) },
+  brise:       { hero: 'kaze', rar: 'u', name: 'Brise légère', cost: 0, type: 'tec', anim: 'breeze', text: () => `Pioche <b>2</b> cartes.`, play: () => draw(2) },
   rosee:       { hero: 'kaze', rar: 'u', name: 'Rosée du matin', cost: 1, type: 'tec', anim: 'dew', exhaust: true, kw: ['Épuisée'], text: () => `Soigne <b>6</b> PV. Épuisée.`, play: () => heal(6) },
   instinct:    { hero: 'kaze', rar: 'r', name: 'Instinct sauvage', cost: 1, type: 'rit', anim: 'instinct', kw: ['Élan'], text: () => `Au début de chaque tour, gagne <b>1</b> Élan.`, play: () => { G.powers.instinct = (G.powers.instinct || 0) + 1; } },
   tourbillon:  { hero: 'kaze', rar: 'u', name: 'Tourbillon d’acier', cost: 2, type: 'atk', anim: 'gust', k: '旋', text: c => `Inflige ${c.D(4, true)} dégâts à tous, 2 fois. Gagne <b>1</b> Élan.`, play: c => { for (let i = 0; i < 2; i++) alive().forEach(e => hit(c, 4, e)); G.elan += 1; }, tip: 'Deux vagues de vent qui touchent tout le monde. Chaque Élan compte deux fois par ennemi.' },
@@ -3413,7 +3413,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v153';
+const BUILD_TAG = 'v154';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
