@@ -23,6 +23,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<title>Kazemori</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 /* Layout: fixed 1280x720 battle stage scaled to the screen (landscape). Scene, persistent units on a ground line, VFX canvas, fanned hand. Lacquer, gold and ink; the season tints sky and particles. */
 :root{
@@ -3154,8 +3159,8 @@ const ENEMIES = {
     onDeath: () => { damagePlayer(6); hint(TR('Le Champi-Spore explose : 6 dégâts !', 'The Spore Shroom explodes: 6 damage!')); } },
   loup: { name: 'Loup de Fer', desc: 'Ancien gardien de la forêt changé en machine par la Rouille. Il se renforce, puis frappe très fort.', elite: true, hp: [74, 78], passive: 'Son hurlement donne le Vertige (coûts aléatoires). Sous 50 % PV, appelle un louveteau',
     ai: e => (!e.summoned && e.hp <= e.maxHp / 2) ? { summon: true } : [{ vig: 3, block: 8, dizzy: 1, rustP: 'chaine' }, { atk: 14 }, { atk: 7, times: 2 }][e.step % 3] },
-  golem: { name: 'Golem-Spore', desc: 'Une brute de fer rouillé gorgée de spores toxiques. Il cogne lentement mais très fort, et ses spores t’affaiblissent.', elite: true, hp: [62, 68], passive: 'Ses spores donnent le Vertige (coûts aléatoires). Tous les 3 tours : +3 Vigueur et 12 Garde',
-    ai: e => [{ atk: 12 }, { atk: 6, dizzy: 1, rustP: 'rouilledust' }, { block: 12, vig: 3 }][e.step % 3] },
+  golem: { name: 'Golem-Spore', desc: 'Une brute de fer rouillé gorgée de spores toxiques. Il cogne lentement mais très fort, et ses spores t’affaiblissent.', elite: true, hp: [62, 68], passive: 'Ses spores donnent le Vertige (coûts aléatoires). Tous les 3 tours : +4 Vigueur et 12 Garde',
+    ai: e => [{ atk: 14 }, { atk: 6, dizzy: 1, rustP: 'rouilledust' }, { block: 12, vig: 4 }][e.step % 3] }, /* v146 : 12 → 14, Vigueur 3 → 4 */
   marcassin: { name: 'Marcassin rouillé', desc: 'Le petit du Sanglier-Locomotive, rattrapé par la Rouille. Il défend sa mère et n’est pas bien fort… mais s’il tombe, elle entre en furie.', passive: 'S’il tombe : le Sanglier entre en Furie (+5 Vigueur, 10 Garde)', onDeath: () => MECH.boarFury(), hp: [16, 18], ai: e => wpick(e, [[50, 'a', { atk: 4 }], [50, 'd', { block: 5, atk: 2 }]]) },
   louveteau: { name: 'Louveteau rouillé', desc: 'Un jeune loup à moitié rouillé, appelé à l’aide par le Loup de Fer.', hp: [12, 14], ai: () => ({ atk: 5 }) },
   crapaud: { name: 'Crapaud-Boulon', desc: 'Un crapaud-chaudière qui crache une bave rouillée. Elle te rend Flétri : tu subis 50 % de dégâts en plus.', hp: [30, 34], atkStyle: 'tongue', passive: 'Sa bave te rend Flétri',
@@ -3223,7 +3228,7 @@ const ENEMIES = {
     ai: e => e.prep ? { atk: 24, charge: true } : wpick(e, [[45, 'p', { prep: true, block: 14 }, 1], [30, 'm', { atk: 8, times: 2 }], [25, 'h', { atk: 10, block: 6 }]]) },
   hibou: { name: 'Hibou-Projecteur', atkStyle: 'peck', desc: 'Un grand-duc aux lunettes changées en projecteurs. Son faisceau t’éblouit : tu ne vois plus certaines de tes cartes.', elite: true, hp: [62, 68], fly: 3,
     passive: 'En vol : 3 coups le font tomber à terre. Son faisceau t’éblouit : 2 cartes de ta prochaine main sont cachées',
-    ai: e => wpick(e, [[40, 'b', { atk: 6, blind: 2 }, 1], [35, 'a', { atk: 12 }], [25, 'v', { vig: 2, block: 10 }]]) },
+    ai: e => wpick(e, [[40, 'b', { atk: 6, blind: 2 }, 1], [35, 'a', { atk: 14 }], [25, 'v', { vig: 2, block: 10 }]] /* v146 : 12 → 14 */) },
   croco: { name: 'Crocodile-Broyeur', atkStyle: 'scythe', desc: 'Un crocodile aux mâchoires de broyeuse industrielle. Ce qu’il mord ne revient pas.', elite: true, hp: [96, 104],
     passive: 'Sa morsure broie une carte de ta défausse : elle est Épuisée jusqu’à la fin du combat',
     ai: e => wpick(e, [[35, 'b', { atk: 10, bite: 1 }, 1], [30, 'd', { block: 14, atk: 6 }], [35, 'a', { atk: 22 }, 1]]) },
@@ -3375,7 +3380,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v145';
+const BUILD_TAG = 'v146';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -4209,7 +4214,7 @@ i18nObj(ENEMIES, {
   scara: { name: 'Scrapbeetle', desc: 'A beetle whose shell was replaced with rusted steel. It alternates attacks and protection.' },
   champi: { name: 'Spore Shroom', desc: 'A mushroom swollen with Rust spores. Careful: it explodes when it falls.', passive: 'Explodes on death: 6 damage' },
   loup: { name: 'Iron Wolf', desc: 'A former guardian of the forest turned into a machine by the Rust. It powers up, then hits very hard.', passive: 'Its howl makes you Dizzy (random costs). Below 50% HP, calls a wolf cub' },
-  golem: { name: 'Spore Golem', desc: 'A brute of rusted iron gorged with toxic spores. It hits slowly but very hard, and its spores weaken you.', passive: 'Its spores make you Dizzy (random costs). Every 3 turns: +3 Vigor and 12 Guard' },
+  golem: { name: 'Spore Golem', desc: 'A brute of rusted iron gorged with toxic spores. It hits slowly but very hard, and its spores weaken you.', passive: 'Its spores make you Dizzy (random costs). Every 3 turns: +4 Vigor and 12 Guard' },
   marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+5 Vigor, 10 Guard)' },
   louveteau: { name: 'Rusty Wolf Cub', desc: 'A young, half-rusted wolf, called for help by the Iron Wolf.' },
   crapaud: { name: 'Bolt Toad', desc: 'A boiler toad that spits rusty slime. It makes you Withered: you take 50% more damage.', passive: 'Its slime makes you Withered' },
