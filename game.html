@@ -3,6 +3,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<title>Kazemori</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 /* Layout: fixed 1280x720 battle stage scaled to the screen (landscape). Scene, persistent units on a ground line, VFX canvas, fanned hand. Lacquer, gold and ink; the season tints sky and particles. */
 :root{
@@ -3146,9 +3151,9 @@ const ENEMIES = {
   naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 24 }][e.step % 3] },
   fourmi: { name: 'Fourmi-Soudeuse', desc: 'Une fourmi-ouvrière de la Forge, armée d’un chalumeau. Elle attaque en duo de coups brûlants.', hp: [20, 24], atkStyle: 'claw',
-    ai: e => wpick(e, [[40, 'm', { atk: 6, times: 2 }], [40, 'v', { atk: 9, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
+    ai: e => wpick(e, [[40, 'm', { atk: 5, times: 2 }], [40, 'v', { atk: 8, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
   lanterne: { name: 'Lanterne-Hantée', desc: 'Une vieille lanterne de papier possédée par la Rouille. Sa lumière froide t’engourdit.', hp: [26, 30], atkStyle: 'peck', passive: 'Sa lueur t’Engourdit',
-    ai: e => wpick(e, [[45, 'w', { atk: 5, weak: 2 }, 1], [55, 'a', { atk: 13 }]]) },
+    ai: e => wpick(e, [[45, 'w', { atk: 5, weak: 2 }, 1], [55, 'a', { atk: 11 }]]) },
   samourai: { name: 'Samouraï-Scarabée', desc: 'Un scarabée-rhinocéros en armure de samouraï rouillée. Il pare, puis tranche d’un coup terrible.', elite: true, hp: [92, 98], atkStyle: 'scythe', passive: 'Pare puis tranche',
     ai: e => [{ block: 15, atk: 8, rustP: 'talon' }, { atk: 22 }, { atk: 7, times: 3 }][e.step % 3] },
   mante: { name: 'Mante-Faucheuse', desc: 'La gardienne de la Forge, aux faux en lames de scie. Elle frappe plusieurs fois et devient furieuse quand elle est blessée.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Tous les 3 tours : posture de Contre (chaque Attaque contre elle te renvoie 4 dégâts). Sous 50 % PV : furie (+4 Vigueur, 15 Garde)',
@@ -3185,7 +3190,7 @@ const ENEMIES = {
     onDeath: e => MECH.lootBack(e),
     ai: e => (e.acts || 0) >= 3 && e.loot > 0 ? { flee: true } : wpick(e, [[45, 's', { atk: 6, steal: 12 }, 1], [25, 'd', { block: 8 }], [30, 'm', { atk: 4, times: 2 }]]) },
   rat: { name: 'Rat-Batterie', atkStyle: 'claw', desc: 'Des rats d’égout harnachés de batteries qui fuient. Ils arrivent en bande… et explosent quand ils tombent.', hp: [15, 18],
-    passive: 'Explose à sa mort : 4 dégâts à toi et 5 aux autres ennemis (réaction en chaîne !)',
+    passive: 'Explose à sa mort : 3 dégâts à toi et 5 aux autres ennemis (réaction en chaîne !)',
     onDeath: e => MECH.ratBoom(e),
     ai: e => wpick(e, [[45, 'a', { atk: 6 }], [30, 'm', { atk: 3, times: 2 }], [25, 'v', { vig: 2, block: 4 }, 1]]) },
   salamandre: { name: 'Salamandre-Chalumeau', atkStyle: 'tongue', desc: 'Une salamandre de la Forge, une bonbonne de gaz sur le dos. Son chalumeau laisse des brûlures qui ne guérissent pas tout de suite.', hp: [26, 30],
@@ -3348,7 +3353,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v142';
+const BUILD_TAG = 'v143';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3636,7 +3641,9 @@ function startFight(keys, name, kind) {
   $('#units').innerHTML = '';
   const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp;
   G.fightKind = kind || 'combat'; G.fightName = name;
-  G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight(); G.target = G.enemies[0].uid; selected = null;
+  G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight();
+  /* v143 : à l'acte III, le 3e ennemi d'un combat normal arrive en renfort au début du tour 3 */
+  G.reinf = null; if (G.fightKind === 'combat' && (G.act || 0) === 2 && G.enemies.length === 3) { G.reinf = G.enemies.pop(); hint(TR(`<b>Renfort</b> : ${G.reinf.def.name} arrivera au début de ton 3e tour.`, `<b>Reinforcement</b>: ${G.reinf.def.name} will arrive at the start of your 3rd turn.`)); } G.target = G.enemies[0].uid; selected = null;
   G.draw = shuffle(G.deck.map(id => ({ uid: uid(), id }))); if (has('clochefelee')) G.draw.splice(rnd(0, G.draw.length), 0, { uid: uid(), id: 'echarde' }); sfx('melange', 250); if (typeof TUTO !== 'undefined' && TUTO.on && !G.fights) TUTO.setupFight(); G.discard = []; G.hand = []; G.exhaust = [];
   G.powers = {}; G.vig = 0; G.gb = 0; G.weak = 0; G.vuln = 0; G.block = 0; G.elan = 0; G.afterimage = 0; G.turn = 0; G.shift = G.seasonIdx || 0; G.lastSeason = null;
   G.anchor = 0; G.rumble = 0; G.heat = 0; G.over = 0; G.whet = has('aiguiser');
@@ -3676,6 +3683,7 @@ function startTurn() {
   if (G.powers.coeurf) heat(2 * G.powers.coeurf);
   if (G.powers.tambour) rumble(3 * G.powers.tambour);
   if (G.powers.peau) { G.block += 4 * G.powers.peau; fxQ.push({ k: 'pblock', n: 4 * G.powers.peau }); }
+  if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
   G.phase = 'player'; render();
@@ -4194,7 +4202,7 @@ i18nObj(ENEMIES, {
   herisson: { name: 'Nail Hedgehog', desc: 'A hedgehog that grew nails instead of quills. Hitting it hurts… especially when it curls into a ball.', passive: 'Spikes: each Attack played against it deals 2 damage back to you (4 when curled up)' },
   tortue: { name: 'Barrel Tortoise', desc: 'An old tortoise carrying a leaking toxic barrel. As long as it stands, the poison seeps out and eats at you.', passive: 'Toxic leak: while it stands, you lose 2 HP at the start of your turn (Guard does not protect)' },
   singe: { name: 'Scrap Monkey', desc: 'A macaque with a mechanical arm and a bag full of scrap. It steals anything shiny… then runs away.', passive: 'Steals 12 seeds with each claw strike. After 3 actions, it runs away with its loot: beat it first to get everything back' },
-  rat: { name: 'Battery Rat', desc: 'Sewer rats strapped to leaking batteries. They come in packs… and explode when they fall.', passive: 'Explodes on death: 4 damage to you and 5 to the other enemies (chain reaction!)' },
+  rat: { name: 'Battery Rat', desc: 'Sewer rats strapped to leaking batteries. They come in packs… and explode when they fall.', passive: 'Explodes on death: 3 damage to you and 5 to the other enemies (chain reaction!)' },
   salamandre: { name: 'Blowtorch Salamander', desc: 'A Forge salamander with a gas tank on its back. Its blowtorch leaves burns that do not heal right away.', passive: 'Its blowtorch burns you: at the start of your turn, you lose as much HP as your Burn, then it drops by 1' },
   rhino: { name: 'Battering Rhino', desc: 'A rhinoceros plated with iron, smoking like a locomotive. It armors up, paws the ground… then charges.', passive: 'Prepares its charge by armoring up (14 Guard). If you break all its armor before it charges, it stumbles and the charge fails' },
   hibou: { name: 'Searchlight Owl', desc: 'A great horned owl whose goggles became searchlights. Its beam dazzles you: you can no longer see some of your cards.', passive: 'Flying: 3 hits knock it to the ground. Its beam dazzles you: 2 cards in your next hand are hidden' },
@@ -4663,9 +4671,9 @@ Object.assign(MECH, {
   ratBoom(e) {
     const m = enemyMover(e); const p = m ? bodyPt(m, .55, .35) : { x: 900, y: 420 }, pb = $('#player .body');
     setTimeout(() => { vExplode(p.x, p.y, false); sfx('zap'); for (let i = 0; i < 4; i++) vLightning(p.x, p.y, p.x + rf(-160, 160), p.y + rf(-120, 80), '#c8ff6a', i * 40); if (pb) { const pc = center(pb); vLightning(p.x, p.y, pc.x, pc.y, '#c8ff6a', 120, 320); } }, 150);
-    damagePlayer(4);
+    damagePlayer(3);
     alive().filter(x => x !== e).forEach(x => damageEnemy(x, 5, false, 'boom'));
-    hint(TR('La batterie du Rat explose : 4 dégâts à toi et 5 aux autres ennemis !', 'The Rat’s battery explodes: 4 damage to you and 5 to the other enemies!'));
+    hint(TR('La batterie du Rat explose : 3 dégâts à toi et 5 aux autres ennemis !', 'The Rat’s battery explodes: 3 damage to you and 5 to the other enemies!'));
   },
   lootBack(e) { if (!e.loot || e.fled) return; G.gold += e.loot; sfx('graines'); hint(TR(`Tu récupères les ${e.loot} graines volées par le Singe !`, `You get back the ${e.loot} seeds the Monkey stole!`)); e.loot = 0; },
   /* Hérisson : piquants (appelé après chaque carte jouée sur une cible) */
