@@ -3147,9 +3147,9 @@ const RELICS = {
   sablier:      { name: 'Sablier de résine', k: '砂', col: '#e0a83a', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu pioches <b>1</b> carte de moins à chaque tour.', onGet: () => { G.maxEnergy += 1; } },
   bourseperce:  { name: 'Bourse percée', k: '穴', col: '#5a7ab0', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu ne gagnes plus de <b>graines</b> dans les combats normaux.', onGet: () => { G.maxEnergy += 1; } },
   masquebrume:  { name: 'Masque du brouillard', k: '霧', col: '#c8d0d8', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu ne vois plus les <b>intentions</b> des ennemis.', onGet: () => { G.maxEnergy += 1; } },
-  racinesoif:   { name: 'Racine assoiffée', k: '渇', col: '#a8603a', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu perds <b>2</b> PV au début de chaque combat et tes soins après combat sont réduits de moitié.', onGet: () => { G.maxEnergy += 1; } },
+  racinesoif:   { name: 'Racine assoiffée', k: '渇', col: '#a8603a', sap: true, text: '<b>+1</b> Sève à chaque tour. Tes PV max baissent de <b>10</b>. Tu perds <b>2</b> PV au début de chaque combat.', onGet: () => { G.maxEnergy += 1; G.maxHp = Math.max(1, G.maxHp - 10); G.hp = Math.max(1, Math.min(G.hp, G.maxHp)); } },
   clochefelee:  { name: 'Clochette fêlée', k: '割', col: '#c8703a', sap: true, text: '<b>+1</b> Sève à chaque tour. Chaque combat, une <b>Écharde de rouille</b> se glisse dans ta pioche.', onGet: () => { G.maxEnergy += 1; } },
-  oeiltyphon:   { name: 'Œil du typhon', k: '嵐', col: '#7ab0e0', sap: true, text: '<b>+1</b> Sève à chaque tour. Les <b>saisons</b> changent tous les 2 tours au lieu de 3.', onGet: () => { G.maxEnergy += 1; } },
+  oeiltyphon:   { name: 'Œil du typhon', k: '嵐', col: '#7ab0e0', sap: true, text: '<b>+1</b> Sève à chaque tour. Les <b>saisons</b> changent tous les 2 tours au lieu de 3. Tu perds <b>2</b> PV à chaque changement de saison.', onGet: () => { G.maxEnergy += 1; } },
   collieravare: { name: 'Collier de l’avare', k: '吝', col: '#d2ad5c', sap: true, text: '<b>+1</b> Sève à chaque tour. Après un combat, tu choisis entre <b>2</b> cartes au lieu de 3.', onGet: () => { G.maxEnergy += 1; } },
   /* v124 : talisman de navigation (tous les Gardiens) */
   boussole:     { name: 'Boussole du renard', k: '狐', col: '#b07ae8', text: 'Une fois par acte, sur la carte : passe sur <b>un autre chemin</b> de l’étage suivant, même si aucun trait n’y mène.' },
@@ -3412,7 +3412,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v150';
+const BUILD_TAG = 'v151';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3747,6 +3747,7 @@ function startTurn() {
   if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
+  if (has('oeiltyphon') && G.lastSeason && G.lastSeason !== season().id) loseHp(2); /* Œil du typhon : 2 PV par changement de saison */
   G.phase = 'player'; render();
   if (G.hp <= 0) { lose(); return; }
   if (G.lastSeason !== season().id) { G.lastSeason = season().id; showBanner(); }
@@ -4206,9 +4207,9 @@ i18nObj(RELICS, {
   sablier: { name: 'Resin Hourglass', text: '<b>+1</b> Sap every turn. You draw <b>1</b> fewer card every turn.' },
   bourseperce: { name: 'Torn Pouch', text: '<b>+1</b> Sap every turn. You no longer earn <b>seeds</b> in normal fights.' },
   masquebrume: { name: 'Fog Mask', text: '<b>+1</b> Sap every turn. You can no longer see enemy <b>intents</b>.' },
-  racinesoif: { name: 'Thirsty Root', text: '<b>+1</b> Sap every turn. You lose <b>2</b> HP at the start of each fight and your after-fight healing is halved.' },
+  racinesoif: { name: 'Thirsty Root', text: '<b>+1</b> Sap every turn. Your max HP drops by <b>10</b>. You lose <b>2</b> HP at the start of each fight.' },
   clochefelee: { name: 'Cracked Bell', text: '<b>+1</b> Sap every turn. Each fight, a <b>Rust Splinter</b> slips into your draw pile.' },
-  oeiltyphon: { name: 'Typhoon Eye', text: '<b>+1</b> Sap every turn. <b>Seasons</b> change every 2 turns instead of 3.' },
+  oeiltyphon: { name: 'Typhoon Eye', text: '<b>+1</b> Sap every turn. <b>Seasons</b> change every 2 turns instead of 3. You lose <b>2</b> HP each time the season changes.' },
   collieravare: { name: 'Miser’s Necklace', text: '<b>+1</b> Sap every turn. After a fight, you choose between <b>2</b> cards instead of 3.' },
   boussole: { name: 'Fox Compass', text: 'Once per act, on the map: switch to <b>another path</b> on the next floor, even if no line leads there.' },
   bolthe: { name: 'Cracked Tea Bowl', text: 'Your teas start at <b>level 2</b> and go up to <b>level 4</b>. They turn bitter one fight later.' },
@@ -6315,7 +6316,7 @@ function winFight0() {
   const itemSid = G.turn ? season().id : null;
   if (has('mousse')) { G.maxHp += 1; G.hp += 1; }
   if (G.deck.some(id => baseId(id) === 'pousse')) G.pousse = (G.pousse || 0) + (G.fightKind === 'combat' ? 1 : 2);
-  const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) * (has('racinesoif') ? .5 : 1)), G.maxHp - G.hp); G.hp += healed;
+  const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) ), G.maxHp - G.hp); G.hp += healed;
   if (G.fightKind === 'boss') {
     if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); return; }
     G.act = (G.act || 0) + 1; const h2 = CYC(14) ? 0 : G.maxHp - G.hp; G.hp += h2;
