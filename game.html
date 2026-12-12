@@ -2764,10 +2764,10 @@ const CARDS = {
   quatrevents: { hero: 'kaze', rar: 'c', name: 'Quatre Vents', cost: 1, type: 'tec', anim: 'fourwinds', kw: ['Saison'], small: true,
     text: c => { const s = c.sid; const L = [['printemps', '春 Pioche 3'], ['ete', `夏 ${c.D(9)} dégâts`], ['automne', `秋 ${c.B(10)} Garde`], ['hiver', '冬 2 Engourdi à tous']]; return L.map(([id, t]) => `<span class="${!s || s === id ? 'on' : 'off'}">${t}</span>`).join('<br>'); },
     play: c => { const s = season().id; if (s === 'printemps') draw(3); else if (s === 'ete') hit(c, 9); else if (s === 'automne') guard(c, 10); else alive().forEach(e => e.weak += 2); } },
-  changement:  { hero: 'kaze', rar: 'u', name: 'Vent du changement', cost: 0, type: 'tec', anim: 'wheel', exhaust: true, kw: ['Saison', 'Épuisée'], text: () => `Passe à la saison suivante. Pioche 1. Épuisée.`, play: () => { G.shift++; draw(1); } },
+  changement:  { hero: 'kaze', rar: 'u', name: 'Vent du changement', cost: 0, type: 'tec', anim: 'wheel', exhaust: true, kw: ['Saison', 'Épuisée'], text: () => `Passe à la saison suivante. Pioche 2. Épuisée.`, play: () => { G.shift++; draw(2); } },
   eclair:      { hero: 'kaze', rar: 'c', name: 'Course éclair', cost: 1, type: 'atk', anim: 'dashes', small: true, text: c => `Inflige ${c.D(4 + 3 * c.before)} dégâts. +3 par carte jouée avant elle ce tour.`, play: c => hit(c, 4 + 3 * c.before) },
   centgriffes: { hero: 'kaze', rar: 'u', name: 'Cent griffes', cost: 2, type: 'atk', anim: 'barrage', kw: ['Élan', 'Entaille'], text: c => `Inflige ${c.D(2)} dégâts <b>${2 + G.elan}</b> fois (2 + Élan), <b>1</b> Entaille par coup. Perds ton Élan.`, play: c => { const n = 2 + G.elan; for (let i = 0; i < n; i++) hit(c, 2); cut(c.target, 1); G.elan = 0; } },
-  oeil:        { hero: 'kaze', rar: 'r', name: 'Œil du cyclone', cost: 1, type: 'rit', anim: 'cyclone', kw: ['Rafale', 'Élan'], text: () => `Chaque Rafale : gagne <b>5</b> Garde et <b>1</b> Élan.`, play: () => { G.powers.oeil = (G.powers.oeil || 0) + 1; } },
+  oeil:        { hero: 'kaze', rar: 'r', name: 'Œil du cyclone', cost: 1, type: 'rit', anim: 'cyclone', kw: ['Rafale', 'Élan'], text: () => `Chaque Rafale : gagne <b>5</b> Garde et <b>1</b> Élan (2 fois par tour au plus).`, play: () => { G.powers.oeil = (G.powers.oeil || 0) + 1; } },
   petales:     { hero: 'kaze', rar: 'u', name: 'Tempête de pétales', cost: 2, type: 'atk', anim: 'petals', small: true, text: c => `Inflige ${c.D(3, true)} dégâts à tous, <b class="${c.sid === 'printemps' ? 'up' : ''}">${c.sid === 'printemps' ? 5 : 3}</b> fois. 5 fois au Printemps.`, play: c => { const n = season().id === 'printemps' ? 5 : 3; for (let i = 0; i < n; i++) alive().forEach(e => hit(c, 3, e)); } },
   bond:        { hero: 'kaze', rar: 'u', name: 'Bond du prédateur', cost: 2, type: 'atk', anim: 'leap', kw: ['Marque'], small: true, text: c => `Inflige ${c.D(14)} dégâts. Cible Marquée : récupère <b>2</b> Sève.`, play: c => { const m = c.target && c.target.mark > 0; hit(c, 14); if (m) { G.energy += 2; fxQ.push({ k: 'pbuff', s: '+2 Sève' }); } } },
   lune:        { hero: 'kaze', rar: 'u', name: 'Lame de lune', cost: 1, type: 'atk', anim: 'moon', small: true, text: c => `Inflige ${c.D(c.last ? 8 : 5)} dégâts. 8 si c'est ta dernière carte en main.`, play: c => hit(c, c.last ? 8 : 5) },
@@ -2788,7 +2788,7 @@ const CARDS = {
   bourrasque:  { hero: 'kaze', rar: 'c', name: 'Bourrasque', cost: 1, type: 'atk', anim: 'gust', text: c => `Inflige ${c.D(5, true)} dégâts à tous les ennemis.`, play: c => alive().forEach(e => hit(c, 5, e)) },
   roseau:      { hero: 'kaze', rar: 'c', name: 'Posture du roseau', cost: 1, type: 'def', anim: 'reed', text: c => `Gagne ${c.B(8)} Garde.`, play: c => guard(c, 8) },
   roulade:     { hero: 'kaze', rar: 'c', name: 'Roulade', cost: 1, type: 'def', anim: 'roll', kw: ['Élan'], text: c => `Gagne ${c.B(5)} Garde et <b>1</b> Élan.`, play: c => { guard(c, 5); G.elan += 1; } },
-  brise:       { hero: 'kaze', rar: 'c', name: 'Brise légère', cost: 0, type: 'tec', anim: 'breeze', text: () => `Pioche <b>2</b> cartes.`, play: () => draw(2) },
+  brise:       { hero: 'kaze', rar: 'u', name: 'Brise légère', cost: 0, type: 'tec', anim: 'breeze', text: () => `Pioche <b>2</b> cartes.`, play: () => draw(2) },
   rosee:       { hero: 'kaze', rar: 'u', name: 'Rosée du matin', cost: 1, type: 'tec', anim: 'dew', exhaust: true, kw: ['Épuisée'], text: () => `Soigne <b>6</b> PV. Épuisée.`, play: () => heal(6) },
   instinct:    { hero: 'kaze', rar: 'r', name: 'Instinct sauvage', cost: 1, type: 'rit', anim: 'instinct', kw: ['Élan'], text: () => `Au début de chaque tour, gagne <b>1</b> Élan.`, play: () => { G.powers.instinct = (G.powers.instinct || 0) + 1; } },
   tourbillon:  { hero: 'kaze', rar: 'u', name: 'Tourbillon d’acier', cost: 2, type: 'atk', anim: 'gust', k: '旋', text: c => `Inflige ${c.D(4, true)} dégâts à tous, 2 fois. Gagne <b>1</b> Élan.`, play: c => { for (let i = 0; i < 2; i++) alive().forEach(e => hit(c, 4, e)); G.elan += 1; }, tip: 'Deux vagues de vent qui touchent tout le monde. Chaque Élan compte deux fois par ennemi.' },
@@ -2796,7 +2796,7 @@ const CARDS = {
   curee:       { hero: 'kaze', rar: 'u', name: 'Curée', cost: 1, type: 'atk', anim: 'twin', k: '狩', kw: ['Marque'], small: true, text: c => `Inflige ${c.D(6)} dégâts. Cible Marquée : frappe <b>3</b> fois.`, play: c => { const n = c.target && c.target.mark > 0 ? 3 : 1; for (let i = 0; i < n; i++) hit(c, 6); }, tip: 'Le coup de grâce du chasseur : sur une cible Marquée, trois coups qui profitent chacun de la Marque.' },
   arriere:     { hero: 'kaze', rar: 'c', name: 'Vent arrière', cost: 0, type: 'tec', anim: 'breeze', k: '追', kw: ['Élan'], text: () => `Gagne <b>1</b> Élan. Pioche 1 carte.`, play: () => { G.elan += 1; draw(1); fxQ.push({ k: 'pbuff', s: '+1 Élan' }); } },
   zephyr:      { hero: 'kaze', rar: 'u', name: 'Garde du zéphyr', cost: 1, type: 'def', anim: 'dodge', k: '翔', kw: ['Élan'], text: c => `Gagne ${c.B(4 + 2 * G.elan)} Garde (4 + 2 par Élan).`, play: c => guard(c, 4 + 2 * G.elan), tip: 'Plus tu as d’Élan, plus le vent te protège. Parfait après Pas du guépard.' },
-  milvents:    { hero: 'kaze', rar: 'r', name: 'Danse des mille vents', cost: 3, type: 'atk', anim: 'barrage', k: '舞', small: true, text: c => `Inflige ${c.D(3)} dégâts <b>7</b> fois à des ennemis au hasard.`, play: c => { for (let i = 0; i < 7; i++) { const a = alive(); if (!a.length) break; hit(c, 3, a[rnd(0, a.length - 1)]); } }, tip: 'Sept coups répartis au hasard. Chaque bonus par coup (Élan, Marque) s’applique sept fois.' },
+  milvents:    { hero: 'kaze', rar: 'r', name: 'Danse des mille vents', cost: 3, type: 'atk', anim: 'barrage', k: '舞', small: true, text: c => `Inflige ${c.D(3)} dégâts <b>8</b> fois à des ennemis au hasard.`, play: c => { for (let i = 0; i < 8; i++) { const a = alive(); if (!a.length) break; hit(c, 3, a[rnd(0, a.length - 1)]); } }, tip: 'Huit coups répartis au hasard. Chaque bonus par coup (Élan, Marque) s’applique huit fois.' },
   predateur:   { hero: 'kaze', rar: 'r', name: 'Cœur de prédateur', cost: 2, type: 'rit', anim: 'instinct', k: '心', text: () => `Chaque fois qu’un ennemi tombe : récupère <b>1</b> Sève et pioche 1.`, play: () => { G.powers.predateur = (G.powers.predateur || 0) + 1; }, tip: 'Chaque proie abattue relance ton tour. Fort contre les groupes.' },
   givre:       { hero: 'kaze', rar: 'u', name: 'Crocs de givre', cost: 1, type: 'atk', anim: 'bite', k: '氷', kw: ['Engourdi', 'Saison'], small: true, text: c => `Inflige ${c.D(7)} dégâts et <b class="${c.sid === 'hiver' ? 'up' : ''}">${c.sid === 'hiver' ? 2 : 1}</b> Engourdi (2 en Hiver).`, play: c => { const t = c.target; hit(c, 7); if (t) t.weak += season().id === 'hiver' ? 2 : 1; }, tip: 'Une morsure glacée qui affaiblit la cible. Encore plus efficace en Hiver.' },
   lacerer:     { hero: 'kaze', rar: 'c', name: 'Lacérer', cost: 1, type: 'atk', anim: 'twin', k: '裂', kw: ['Entaille'], text: c => `Inflige ${c.D(2)} dégâts 3 fois. <b>1</b> Entaille par coup.`, play: c => { const t = c.target; for (let i = 0; i < 3; i++) { hit(c, 2, t); cut(t, 1); } }, tip: 'Trois griffures rapides : peu de dégâts, mais elles préparent la finition.' },
@@ -2835,7 +2835,7 @@ const CARDS = {
   frappesol:   { hero: 'wawa', rar: 'c', name: 'Frappe au sol', cost: 1, type: 'atk', anim: 'quake', k: '地', kw: ['Grondement'], text: c => `Inflige ${c.D(3, true)} dégâts à tous. <b>4</b> Grondement.`, play: c => { alive().forEach(e => hit(c, 3, e)); rumble(4); } },
   patience:    { hero: 'wawa', rar: 'c', name: 'Patience de la pierre', cost: 0, type: 'tec', anim: 'rumble', k: '忍', text: c => `Gagne ${c.B(3)} Garde. Pioche 1 carte.`, play: c => { guard(c, 3); draw(1); } },
   galet:       { hero: 'wawa', rar: 'c', name: 'Lancer de galet', cost: 0, type: 'atk', anim: 'rock', k: '石', kw: ['Grondement'], text: c => `Inflige ${c.D(4)} dégâts. <b>1</b> Grondement.`, play: c => { hit(c, 4); rumble(1); } },
-  montagne:    { hero: 'wawa', rar: 'u', name: 'Poids de la montagne', cost: 2, type: 'atk', anim: 'smash', k: '山', small: true, text: c => `Inflige autant de dégâts que ta Garde : ${c.D(G.block)}.`, play: c => hit(c, G.block), tip: 'Wawa s’abat de tout son poids. Accumule de la Garde, puis convertis-la en un coup énorme.' },
+  montagne:    { hero: 'wawa', rar: 'u', name: 'Poids de la montagne', cost: 1, type: 'atk', anim: 'smash', k: '山', small: true, text: c => `Inflige autant de dégâts que ta Garde : ${c.D(G.block)}.`, play: c => hit(c, G.block), tip: 'Wawa s’abat de tout son poids. Accumule de la Garde, puis convertis-la en un coup énorme.' },
   faille:      { hero: 'wawa', rar: 'u', name: 'Faille', cost: 1, type: 'atk', anim: 'quake', k: '裂', kw: ['Flétri', 'Grondement'], text: c => `Inflige ${c.D(7)} dégâts et <b>2</b> Flétri. <b>1</b> Grondement.`, play: c => { const t = c.target; hit(c, 7); if (t) t.vuln += 2; rumble(1); } },
   stalagmite:  { hero: 'wawa', rar: 'u', name: 'Lances de roche', cost: 2, type: 'atk', anim: 'quake', k: '岩', text: c => `Inflige ${c.D(6, true)} dégâts à tous. Gagne ${c.B(6)} Garde.`, play: c => { alive().forEach(e => hit(c, 6, e)); guard(c, 6); } },
   colosse:     { hero: 'wawa', rar: 'u', name: 'Posture du colosse', cost: 2, type: 'def', anim: 'stone', k: '巨', kw: ['Grondement'], text: c => `Gagne ${c.B(14)} Garde et <b>3</b> Grondement.`, play: c => { guard(c, 14); rumble(3); } },
@@ -3037,7 +3037,7 @@ const TIPS = {
   changement: 'Fait tourner la roue des saisons tout de suite. Utile pour atteindre l’Hiver ou le Printemps au bon moment.',
   eclair: 'Plus tu as joué de cartes avant elle ce tour, plus elle frappe fort : <b>+3 dégâts par carte</b>. Garde-la pour la fin du tour.',
   centgriffes: 'Une pluie de coups : 2 coups de base, <b>+1 coup par Élan</b>. Combine-la avec Pas du guépard et la Marque.',
-  oeil: 'Rituel permanent : à chaque Rafale (ta 3e carte du tour), tu gagnes 5 Garde et 1 Élan.',
+  oeil: 'Rituel permanent : à chaque Rafale (ta 3e carte du tour), tu gagnes 5 Garde et 1 Élan, 2 fois par tour au plus.',
   petales: 'Frappe <b>tous les ennemis</b> plusieurs fois. Au Printemps, 5 coups au lieu de 3.',
   bond: 'Un énorme saut. Si la cible porte une Marque, tu récupères <b>2 Sève</b> : tu peux rejouer derrière.',
   lune: 'Faible d’habitude, mais <b>8 dégâts</b> si c’est la dernière carte de ta main.',
@@ -3125,7 +3125,7 @@ const RELICS = {
   tambourin:    { name: 'Petit tambour', k: '太', col: '#c08a46', text: 'Tous les 3 tours (3e, 6e…) : <b>+1</b> Sève.' },
   miroir:       { name: 'Miroir de lune', k: '鏡', col: '#a8d8ff', text: 'Début de combat : <b>1</b> Engourdi à tous les ennemis.' },
   plume:        { name: 'Plume de faucon', k: '羽', col: '#46c08a', lv: ['kaze', 3], text: 'Début de combat : <b>2</b> Entailles sur tous les ennemis.' },
-  crocvent:     { name: 'Croc du vent', k: '牙', col: '#7af0b4', lv: ['kaze', 5], text: 'Chaque Rafale : <b>+2</b> Élan.' },
+  crocvent:     { name: 'Croc du vent', k: '牙', col: '#7af0b4', lv: ['kaze', 5], text: 'Chaque Rafale : <b>+2</b> Élan (2 fois par tour au plus).' },
   ecorce:       { name: 'Écorce ancienne', k: '樹', col: '#c08a46', lv: ['wawa', 3], text: 'Début de combat : <b>+4</b> Ancrage.' },
   montagne:     { name: 'Cœur de montagne', k: '山', col: '#e0b070', lv: ['wawa', 5], text: 'Début de combat : <b>+4</b> Grondement et <b>1</b> Sonné à tous les ennemis.' },
   rosee:        { name: 'Rosée du matin', k: '露', col: '#f0a3bd', lv: ['hana', 3], text: 'Début de combat : soigne <b>4</b> PV.' },
@@ -3134,12 +3134,12 @@ const RELICS = {
   mousse:       { name: 'Cœur de mousse', k: '苔', col: '#8ac46a', special: true, text: 'Après chaque combat : <b>+1</b> PV maximum.' },
   dragon:       { name: 'Cœur de dragon', k: '龍', col: '#ffb040', lv: ['hiko', 5], text: 'Début de combat : <b>+5</b> Chaleur.' },
   bandeau:      { name: 'Bandeau rouge', k: '帯', col: '#c8302f', for: 'kaze', text: 'Début de combat : Marque tous les ennemis <b>1</b> tour.' },
-  carillon:     { name: 'Carillon de bambou', k: '竹', col: '#7ac46a', for: 'kaze', text: 'Chaque Rafale : <b>1</b> Entaille sur tous les ennemis.' },
+  carillon:     { name: 'Carillon de bambou', k: '竹', col: '#7ac46a', for: 'kaze', text: 'Chaque Rafale : <b>1</b> Entaille sur tous les ennemis (2 fois par tour au plus).' },
   fossile:      { name: 'Griffe fossile', k: '化', col: '#c8b08a', for: 'wawa', text: 'Tes Séismes posent <b>3</b> Sonné au lieu de 1.' },
   ombrelle:     { name: 'Ombrelle de papier', k: '傘', col: '#f0a3bd', for: 'hana', text: 'Chaque fois que des Bourgeons éclosent : soigne <b>2</b> PV.' },
   potterre:     { name: 'Pot de terre cuite', k: '鉢', col: '#d0763a', for: 'hana', text: 'Chaque fois que tu poses des Bourgeons, tu en poses <b>1</b> de plus.' },
   gong:         { name: 'Gong de bronze', k: '鑼', col: '#c8803a', for: 'hiko', text: 'La Surchauffe dure <b>1</b> tour de plus.' },
-  eventailbr:   { name: 'Éventail de braises', k: '扇', col: '#e0502a', for: 'hiko', text: 'Chaque Rafale : <b>+2</b> Chaleur.' },
+  eventailbr:   { name: 'Éventail de braises', k: '扇', col: '#e0502a', for: 'hiko', text: 'Chaque Rafale : <b>+2</b> Chaleur (2 fois par tour au plus).' },
   lanternepierre:{ name: 'Lanterne de pierre', k: '燈', col: '#8aa070', text: 'Ta sacoche a <b>1</b> place de plus (4).' },
   bolthe:       { name: 'Bol à thé fêlé', k: '碗', col: '#a89060', text: 'Tes thés commencent au <b>niveau 2</b> et montent jusqu’au <b>niveau 4</b>. Ils deviennent amers un combat plus tard.' },
   /* v124 : talismans +1 Sève avec un défaut (proposés seulement après un boss d'acte, choix de Mehdi) */
@@ -3147,9 +3147,9 @@ const RELICS = {
   sablier:      { name: 'Sablier de résine', k: '砂', col: '#e0a83a', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu pioches <b>1</b> carte de moins à chaque tour.', onGet: () => { G.maxEnergy += 1; } },
   bourseperce:  { name: 'Bourse percée', k: '穴', col: '#5a7ab0', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu ne gagnes plus de <b>graines</b> dans les combats normaux.', onGet: () => { G.maxEnergy += 1; } },
   masquebrume:  { name: 'Masque du brouillard', k: '霧', col: '#c8d0d8', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu ne vois plus les <b>intentions</b> des ennemis.', onGet: () => { G.maxEnergy += 1; } },
-  racinesoif:   { name: 'Racine assoiffée', k: '渇', col: '#a8603a', sap: true, text: '<b>+1</b> Sève à chaque tour. Tu perds <b>2</b> PV au début de chaque combat et tes soins après combat sont réduits de moitié.', onGet: () => { G.maxEnergy += 1; } },
+  racinesoif:   { name: 'Racine assoiffée', k: '渇', col: '#a8603a', sap: true, text: '<b>+1</b> Sève à chaque tour. Tes PV max baissent de <b>10</b>. Tu perds <b>2</b> PV au début de chaque combat.', onGet: () => { G.maxEnergy += 1; G.maxHp = Math.max(1, G.maxHp - 10); G.hp = Math.max(1, Math.min(G.hp, G.maxHp)); } },
   clochefelee:  { name: 'Clochette fêlée', k: '割', col: '#c8703a', sap: true, text: '<b>+1</b> Sève à chaque tour. Chaque combat, une <b>Écharde de rouille</b> se glisse dans ta pioche.', onGet: () => { G.maxEnergy += 1; } },
-  oeiltyphon:   { name: 'Œil du typhon', k: '嵐', col: '#7ab0e0', sap: true, text: '<b>+1</b> Sève à chaque tour. Les <b>saisons</b> changent tous les 2 tours au lieu de 3.', onGet: () => { G.maxEnergy += 1; } },
+  oeiltyphon:   { name: 'Œil du typhon', k: '嵐', col: '#7ab0e0', sap: true, text: '<b>+1</b> Sève à chaque tour. Les <b>saisons</b> changent tous les 2 tours au lieu de 3. Tu perds <b>2</b> PV à chaque changement de saison.', onGet: () => { G.maxEnergy += 1; } },
   collieravare: { name: 'Collier de l’avare', k: '吝', col: '#d2ad5c', sap: true, text: '<b>+1</b> Sève à chaque tour. Après un combat, tu choisis entre <b>2</b> cartes au lieu de 3.', onGet: () => { G.maxEnergy += 1; } },
   /* v124 : talisman de navigation (tous les Gardiens) */
   boussole:     { name: 'Boussole du renard', k: '狐', col: '#b07ae8', text: 'Une fois par acte, sur la carte : passe sur <b>un autre chemin</b> de l’étage suivant, même si aucun trait n’y mène.' },
@@ -3174,7 +3174,7 @@ const ENEMIES = {
     ai: e => (!e.summoned && e.hp <= e.maxHp / 2) ? { summon: true } : [{ vig: 3, block: 8, dizzy: 1, rustP: 'chaine' }, { atk: 14 }, { atk: 7, times: 2 }][e.step % 3] },
   golem: { name: 'Golem-Spore', desc: 'Une brute de fer rouillé gorgée de spores toxiques. Il cogne lentement mais très fort, et ses spores t’affaiblissent.', elite: true, hp: [62, 68], passive: 'Ses spores donnent le Vertige (coûts aléatoires). Tous les 3 tours : +4 Vigueur et 12 Garde',
     ai: e => [{ atk: 14 }, { atk: 6, dizzy: 1, rustP: 'rouilledust' }, { block: 12, vig: 4 }][e.step % 3] }, /* v146 : 12 → 14, Vigueur 3 → 4 */
-  marcassin: { name: 'Marcassin rouillé', desc: 'Le petit du Sanglier-Locomotive, rattrapé par la Rouille. Il défend sa mère et n’est pas bien fort… mais s’il tombe, elle entre en furie.', passive: 'S’il tombe : le Sanglier entre en Furie (+5 Vigueur, 10 Garde)', onDeath: () => MECH.boarFury(), hp: [16, 18], ai: e => wpick(e, [[50, 'a', { atk: 4 }], [50, 'd', { block: 5, atk: 2 }]]) },
+  marcassin: { name: 'Marcassin rouillé', desc: 'Le petit du Sanglier-Locomotive, rattrapé par la Rouille. Il défend sa mère et n’est pas bien fort… mais s’il tombe, elle entre en furie.', passive: 'S’il tombe : le Sanglier entre en Furie (+3 Vigueur, 10 Garde). Si sa mère tombe, il s’enfuit', onDeath: () => MECH.boarFury(), hp: [16, 18], ai: e => wpick(e, [[50, 'a', { atk: 4 }], [50, 'd', { block: 5, atk: 2 }]]) },
   louveteau: { name: 'Louveteau rouillé', desc: 'Un jeune loup à moitié rouillé, appelé à l’aide par le Loup de Fer.', hp: [12, 14], ai: () => ({ atk: 5 }) },
   crapaud: { name: 'Crapaud-Boulon', desc: 'Un crapaud-chaudière qui crache une bave rouillée. Elle te rend Flétri : tu subis 50 % de dégâts en plus.', hp: [30, 34], atkStyle: 'tongue', passive: 'Sa bave te rend Flétri',
     ai: e => wpick(e, [[30, 'v', { atk: 6, vuln: 2 }, 1], [25, 'd', { block: 10, atk: 5 }], [30, 'a', { atk: 11 }], [15, 'r', { atk: 5, rust: 'boulon' }, 1]]) },
@@ -3183,13 +3183,14 @@ const ENEMIES = {
   taupe: { name: 'Taupe-Foreuse', desc: 'Une taupe dont les griffes ont été remplacées par une foreuse rouillée. Elle creuse pour se protéger, puis surgit.', hp: [22, 26], atkStyle: 'charge', passive: 'Creuse : Garde un tour sur deux',
     ai: e => wpick(e, [[50, 'd', { block: 7, atk: 4 }], [50, 'a', { atk: 9 }]]) },
   sanglier: { name: 'Sanglier-Locomotive', desc: 'Le gardien des Racines, un énorme sanglier-chaudière. Il fait monter la pression, puis charge en ligne droite.', boss: true, hp: [104, 110], atkStyle: 'charge', passive: 'Tous les 3 tours : Charge dévastatrice. Entre en Furie si son marcassin tombe',
+    onDeath: () => MECH.pigletFlee(),
     ai: e => [{ block: 10, vig: 2 }, { atk: 19 }, { atk: 5, times: 3 }][e.step % 3] },
   kappa: { name: 'Kappa-Pompe', desc: 'Un kappa dont la coupelle est devenue une pompe à vapeur. Il t’asperge d’huile qui t’engourdit.', hp: [28, 32], atkStyle: 'tongue', passive: 'Son huile t’Engourdit',
     ai: e => wpick(e, [[35, 'w', { atk: 7, weak: 1 }, 1], [25, 'd', { block: 12 }], [40, 'a', { atk: 12 }]]) },
   tengu: { name: 'Tengu-Rouage', desc: 'Un tengu aux ailes de lames d’engrenage. Très rapide, il frappe en rafales.', elite: true, hp: [70, 76], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre. Frappe en rafales de 4 coups',
     ai: e => [{ atk: 4, times: 4 }, { vig: 3, block: 10 }, { atk: 8, times: 2 }][e.step % 3] },
   naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
-    ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 24 }][e.step % 3] },
+    ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 20 }][e.step % 3] },
   fourmi: { name: 'Fourmi-Soudeuse', desc: 'Une fourmi-ouvrière de la Forge, armée d’un chalumeau. Elle attaque en duo de coups brûlants.', hp: [20, 24], atkStyle: 'claw',
     ai: e => wpick(e, [[40, 'm', { atk: 5, times: 2 }], [40, 'v', { atk: 8, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
   lanterne: { name: 'Lanterne-Hantée', desc: 'Une vieille lanterne de papier possédée par la Rouille. Sa lumière froide t’engourdit.', hp: [26, 30], atkStyle: 'peck', passive: 'Sa lueur t’Engourdit',
@@ -3412,7 +3413,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v148';
+const BUILD_TAG = 'v154';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3731,7 +3732,7 @@ function startFight(keys, name, kind) {
 }
 function startTurn() {
   G.turn++; if (G.turn > 1 && G.halfCost > 0) G.halfCost--;
-  if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
+  if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.rafN = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
@@ -3747,6 +3748,7 @@ function startTurn() {
   if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
+  if (has('oeiltyphon') && G.lastSeason && G.lastSeason !== season().id) loseHp(2); /* Œil du typhon : 2 PV par changement de saison */
   G.phase = 'player'; render();
   if (G.hp <= 0) { lose(); return; }
   if (G.lastSeason !== season().id) { G.lastSeason = season().id; showBanner(); }
@@ -3854,10 +3856,10 @@ const CARDS_EN = {
   pas: { name: 'Cheetah Step', text: () => `Gain <b>2</b> Momentum.` },
   marque: { name: 'Hunter’s Mark', text: () => `Mark the target for 3 turns.` },
   quatrevents: { name: 'Four Winds', text: c => { const s = c.sid; const L = [['printemps', '春 Draw 3'], ['ete', `夏 ${c.D(9)} damage`], ['automne', `秋 ${c.B(10)} Guard`], ['hiver', '冬 2 Numb to all']]; return L.map(([id, t]) => `<span class="${!s || s === id ? 'on' : 'off'}">${t}</span>`).join('<br>'); } },
-  changement: { name: 'Wind of Change', text: () => `Move to the next season. Draw 1. Exhaust.` },
+  changement: { name: 'Wind of Change', text: () => `Move to the next season. Draw 2. Exhaust.` },
   eclair: { name: 'Lightning Dash', text: c => `Deal ${c.D(4 + 3 * c.before)} damage. +3 for each card played before it this turn.` },
   centgriffes: { name: 'Hundred Claws', text: c => `Deal ${c.D(2)} damage <b>${2 + G.elan}</b> times (2 + Momentum), <b>1</b> Cut per hit. Lose your Momentum.` },
-  oeil: { name: 'Eye of the Storm', text: () => `Each Gust: gain <b>5</b> Guard and <b>1</b> Momentum.` },
+  oeil: { name: 'Eye of the Storm', text: () => `Each Gust: gain <b>5</b> Guard and <b>1</b> Momentum (twice per turn at most).` },
   petales: { name: 'Petal Storm', text: c => `Deal ${c.D(3, true)} damage to all, ${hlEN(c.sid === 'printemps', c.sid === 'printemps' ? 5 : 3)} times. 5 times in Spring.` },
   bond: { name: 'Predator’s Leap', text: c => `Deal ${c.D(14)} damage. Marked target: regain <b>2</b> Sap.` },
   lune: { name: 'Moon Blade', text: c => `Deal ${c.D(c.last ? 8 : 5)} damage. 8 if it is the last card in your hand.` },
@@ -3886,7 +3888,7 @@ const CARDS_EN = {
   curee: { name: 'The Kill', text: c => `Deal ${c.D(6)} damage. Marked target: hit <b>3</b> times.`, tip: 'The hunter’s finishing blow: on a Marked target, three hits that each benefit from the Mark.' },
   arriere: { name: 'Tailwind', text: () => `Gain <b>1</b> Momentum. Draw 1 card.` },
   zephyr: { name: 'Zephyr Guard', text: c => `Gain ${c.B(4 + 2 * G.elan)} Guard (4 + 2 per Momentum).`, tip: 'The more Momentum you have, the more the wind protects you. Perfect after Cheetah Step.' },
-  milvents: { name: 'Dance of a Thousand Winds', text: c => `Deal ${c.D(3)} damage <b>7</b> times to random enemies.`, tip: 'Seven hits spread at random. Every per-hit bonus (Momentum, Mark) applies seven times.' },
+  milvents: { name: 'Dance of a Thousand Winds', text: c => `Deal ${c.D(3)} damage <b>8</b> times to random enemies.`, tip: 'Eight hits spread at random. Every per-hit bonus (Momentum, Mark) applies eight times.' },
   predateur: { name: 'Predator’s Heart', text: () => `Whenever an enemy falls: regain <b>1</b> Sap and draw 1.`, tip: 'Every prey you take down refuels your turn. Strong against groups.' },
   givre: { name: 'Frost Fangs', text: c => `Deal ${c.D(7)} damage and ${hlEN(c.sid === 'hiver', c.sid === 'hiver' ? 2 : 1)} Numb (2 in Winter).`, tip: 'An icy bite that weakens the target. Even better in Winter.' },
   lacerer: { name: 'Lacerate', text: c => `Deal ${c.D(2)} damage 3 times. <b>1</b> Cut per hit.`, tip: 'Three quick scratches: little damage, but they set up your finisher.' },
@@ -4118,7 +4120,7 @@ const TIPS_EN = {
   changement: 'Turns the wheel of seasons right away. Useful to reach Winter or Spring at the right moment.',
   eclair: 'The more cards you played before it this turn, the harder it hits: <b>+3 damage per card</b>. Save it for the end of your turn.',
   centgriffes: 'A flurry of blows: 2 base hits, <b>+1 hit per Momentum</b>. Combine it with Cheetah Step and the Mark.',
-  oeil: 'Permanent ritual: on each Gust (your 3rd card of the turn), you gain 5 Guard and 1 Momentum.',
+  oeil: 'Permanent ritual: on each Gust (your 3rd card of the turn), you gain 5 Guard and 1 Momentum, twice per turn at most.',
   petales: 'Hits <b>all enemies</b> several times. In Spring, 5 hits instead of 3.',
   bond: 'A huge leap. If the target carries a Mark, you regain <b>2 Sap</b>: you can keep playing.',
   lune: 'Weak most of the time, but <b>8 damage</b> if it is the last card in your hand.',
@@ -4200,20 +4202,20 @@ i18nObj(RELICS, {
   ombrelle: { name: 'Paper Parasol', text: 'Each time Buds bloom: heal <b>2</b> HP.' },
   potterre: { name: 'Clay Pot', text: 'Each time you place Buds, place <b>1</b> more.' },
   gong: { name: 'Bronze Gong', text: 'Overheat lasts <b>1</b> more turn.' },
-  eventailbr: { name: 'Ember Fan', text: 'Each Gust: <b>+2</b> Heat.' },
+  eventailbr: { name: 'Ember Fan', text: 'Each Gust: <b>+2</b> Heat (twice per turn at most).' },
   lanternepierre: { name: 'Stone Lantern', text: 'Your bag has <b>1</b> more slot (4).' },
   lanternevide: { name: 'Wickless Lantern', text: '<b>+1</b> Sap every turn. You can no longer <b>rest</b> at campfires.' },
   sablier: { name: 'Resin Hourglass', text: '<b>+1</b> Sap every turn. You draw <b>1</b> fewer card every turn.' },
   bourseperce: { name: 'Torn Pouch', text: '<b>+1</b> Sap every turn. You no longer earn <b>seeds</b> in normal fights.' },
   masquebrume: { name: 'Fog Mask', text: '<b>+1</b> Sap every turn. You can no longer see enemy <b>intents</b>.' },
-  racinesoif: { name: 'Thirsty Root', text: '<b>+1</b> Sap every turn. You lose <b>2</b> HP at the start of each fight and your after-fight healing is halved.' },
+  racinesoif: { name: 'Thirsty Root', text: '<b>+1</b> Sap every turn. Your max HP drops by <b>10</b>. You lose <b>2</b> HP at the start of each fight.' },
   clochefelee: { name: 'Cracked Bell', text: '<b>+1</b> Sap every turn. Each fight, a <b>Rust Splinter</b> slips into your draw pile.' },
-  oeiltyphon: { name: 'Typhoon Eye', text: '<b>+1</b> Sap every turn. <b>Seasons</b> change every 2 turns instead of 3.' },
+  oeiltyphon: { name: 'Typhoon Eye', text: '<b>+1</b> Sap every turn. <b>Seasons</b> change every 2 turns instead of 3. You lose <b>2</b> HP each time the season changes.' },
   collieravare: { name: 'Miser’s Necklace', text: '<b>+1</b> Sap every turn. After a fight, you choose between <b>2</b> cards instead of 3.' },
   boussole: { name: 'Fox Compass', text: 'Once per act, on the map: switch to <b>another path</b> on the next floor, even if no line leads there.' },
   bolthe: { name: 'Cracked Tea Bowl', text: 'Your teas start at <b>level 2</b> and go up to <b>level 4</b>. They turn bitter one fight later.' },
   bandeau: { name: 'Red Headband', text: 'Start of fight: Mark all enemies for <b>1</b> turn.' },
-  carillon: { name: 'Bamboo Chime', text: 'Each Gust: <b>1</b> Cut on all enemies.' },
+  carillon: { name: 'Bamboo Chime', text: 'Each Gust: <b>1</b> Cut on all enemies (twice per turn at most).' },
   fossile: { name: 'Fossil Claw', text: 'Your Quakes apply <b>3</b> Dazed instead of 1.' },
   miel: { name: 'Honey Pot', text: 'Each time an enemy is Stunned: heal <b>3</b> HP.' },
   grelot: { name: 'Wind Bell', text: 'First turn of each fight: <b>+2</b> Momentum.' },
@@ -4231,7 +4233,7 @@ i18nObj(RELICS, {
   tambourin: { name: 'Little Drum', text: 'Every 3 turns (3rd, 6th…): <b>+1</b> Sap.' },
   miroir: { name: 'Moon Mirror', text: 'Start of fight: <b>1</b> Numb on all enemies.' },
   plume: { name: 'Falcon Feather', text: 'Start of fight: <b>2</b> Cuts on all enemies.' },
-  crocvent: { name: 'Wind Fang', text: 'Each Gust: <b>+2</b> Momentum.' },
+  crocvent: { name: 'Wind Fang', text: 'Each Gust: <b>+2</b> Momentum (twice per turn at most).' },
   ecorce: { name: 'Ancient Bark', text: 'Start of fight: <b>+4</b> Anchor.' },
   montagne: { name: 'Mountain Heart', text: 'Start of fight: <b>+4</b> Rumble and <b>1</b> Dazed on all enemies.' },
   rosee: { name: 'Morning Dew', text: 'Start of fight: heal <b>4</b> HP.' },
@@ -4247,7 +4249,7 @@ i18nObj(ENEMIES, {
   champi: { name: 'Spore Shroom', desc: 'A mushroom swollen with Rust spores. Careful: it explodes when it falls.', passive: 'Explodes on death: 6 damage' },
   loup: { name: 'Iron Wolf', desc: 'A former guardian of the forest turned into a machine by the Rust. It powers up, then hits very hard.', passive: 'Its howl makes you Dizzy (random costs). Below 50% HP, calls a wolf cub' },
   golem: { name: 'Spore Golem', desc: 'A brute of rusted iron gorged with toxic spores. It hits slowly but very hard, and its spores weaken you.', passive: 'Its spores make you Dizzy (random costs). Every 3 turns: +4 Vigor and 12 Guard' },
-  marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+5 Vigor, 10 Guard)' },
+  marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+3 Vigor, 10 Guard). If its mother falls, it runs away' },
   louveteau: { name: 'Rusty Wolf Cub', desc: 'A young, half-rusted wolf, called for help by the Iron Wolf.' },
   crapaud: { name: 'Bolt Toad', desc: 'A boiler toad that spits rusty slime. It makes you Withered: you take 50% more damage.', passive: 'Its slime makes you Withered' },
   corbeau: { name: 'Cog Crow', desc: 'Crows with gear wings. They attack in groups, with quick little pecks.', passive: 'Flying: 3 hits knock it to the ground' },
@@ -4493,9 +4495,17 @@ const MECH = {
   /* Sanglier : furie quand son petit tombe */
   boarFury() {
     const b = (G.enemies || []).find(x => x.key === 'sanglier' && x.hp > 0); if (!b || b.fury) return;
-    b.fury = true; b.vig += 5; b.block += 10;
+    b.fury = true; b.vig += 3; b.block += 10;
     setTimeout(() => { const el = document.querySelector(`.enemy[data-uid="${b.uid}"] .body`); if (!el) return; const c = center(el); vAura(c.x, c.y - 30, '#ff3a2a', 1300); vText(c.x, c.y - 170, 'ブオォォ！', { size: 90, color: '#ff5a3c' }); shake(14, 600); }, 350);
-    hint(TR('Le marcassin tombe… le Sanglier-Locomotive entre en <b>furie</b> : +5 Vigueur et 10 Garde !', 'The piglet falls… the Locomotive Boar goes into a <b>fury</b>: +5 Vigor and 10 Guard!'));
+    hint(TR('Le marcassin tombe… le Sanglier-Locomotive entre en <b>furie</b> : +3 Vigueur et 10 Garde !', 'The piglet falls… the Locomotive Boar goes into a <b>fury</b>: +3 Vigor and 10 Guard!'));
+  },
+  /* Sanglier : si la mère tombe, le marcassin s'enfuit */
+  pigletFlee() {
+    const p = (G.enemies || []).find(x => x.key === 'marcassin' && x.hp > 0 && !x.dead); if (!p) return;
+    const el = document.querySelector(`.enemy[data-uid="${p.uid}"] .body`);
+    if (el) { const c = center(el); vText(c.x, c.y - 130, 'ピギーッ！', { size: 64, color: '#9ad6ff' }); el.animate([tr(0), { ...tr(-20, -10, -6), offset: .2 }, { ...tr(520, -40, 8), offset: 1 }], { duration: 800, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }); }
+    p.fled = true; p.dead = true; p.hp = 0; p.block = 0;
+    hint(TR('Le Sanglier-Locomotive tombe… son <b>marcassin</b> s’enfuit dans les racines !', 'The Locomotive Boar falls… its <b>piglet</b> runs off into the roots!'));
   },
   /* Mante : Contre */
   counter(target, d) {
@@ -4527,7 +4537,7 @@ const MECH = {
     let s = '';
     if (e.def.fly) s += e.grounded ? `<dt>${kwName('À terre')}</dt><dd>${kwDesc('À terre')}</dd>` : `<dt>${kwName('En vol')} · ${e.def.fly - (e.flyHits || 0)}</dt><dd>${kwDesc('En vol')}</dd>`;
     if (e.key === 'naja') s += `<dt>${kwName('Surtension')} · ${LOCK_NAME(e.pol || 'atk')}</dt><dd>${kwDesc('Surtension')}</dd>`;
-    if (e.fury) s += `<dt>${TR('Furie', 'Fury')}</dt><dd>${TR('Son petit est tombé : +5 Vigueur.', 'Its little one fell: +5 Vigor.')}</dd>`;
+    if (e.fury) s += `<dt>${TR('Furie', 'Fury')}</dt><dd>${TR('Son petit est tombé : +3 Vigueur.', 'Its little one fell: +3 Vigor.')}</dd>`;
     if (e.intent && e.intent.counter) s += `<dt>${kwName('Contre')} · ${e.intent.counter}</dt><dd>${kwDesc('Contre')}</dd>`;
     return s;
   },
@@ -6193,11 +6203,12 @@ async function playCardInner(i, targetUid) {
     if (G.kata > 0 && d.type === 'atk' && G.phase === 'player' && alive().length) { G.kata--; const t2 = ctx.target && ctx.target.hp > 0 ? ctx.target : alive()[0]; fxQ.push({ k: 'pbuff', s: TR('Kata ×2', 'Kata ×2') }); d.play(Object.assign({}, ctx, { target: t2 })); }
     if (G.powers.veille && G.anchor > anc0) { const g = (G.anchor - anc0) * G.powers.veille; G.block += g; fxQ.push({ k: 'pblock', n: g }); }
     if (d.fire) heat(d.fire + (G.powers.volcan || 0));
-    if (rafale && G.powers.oeil) { G.block += 5 * G.powers.oeil; G.elan += G.powers.oeil; fxQ.push({ k: 'pblock', n: 5 * G.powers.oeil }); }
+    const raf2 = rafale && (G.rafN || 0) < 2; if (rafale) G.rafN = (G.rafN || 0) + 1; /* v153 : talismans/rituel de Rafale 2 fois par tour max */
+    if (raf2 && G.powers.oeil) { G.block += 5 * G.powers.oeil; G.elan += G.powers.oeil; fxQ.push({ k: 'pblock', n: 5 * G.powers.oeil }); }
     if (rafale && has('eventailor') && (G.fanDraws || 0) < 3) { G.fanDraws = (G.fanDraws || 0) + 1; draw(1); } /* v139 : 3 fois par tour max (sinon boucle infinie avec Tempête + cartes à 0) */
-    if (rafale && has('crocvent')) G.elan += 2;
-    if (rafale && has('eventailbr')) heat(2);
-    if (rafale && has('carillon')) alive().forEach(e => cut(e, 1));
+    if (raf2 && has('crocvent')) G.elan += 2;
+    if (raf2 && has('eventailbr')) heat(2);
+    if (raf2 && has('carillon')) alive().forEach(e => cut(e, 1));
     if (rafale && G.powers.pluie) alive().forEach(e => plant(e, 2 * G.powers.pluie));
     render();
   };
@@ -6315,7 +6326,7 @@ function winFight0() {
   const itemSid = G.turn ? season().id : null;
   if (has('mousse')) { G.maxHp += 1; G.hp += 1; }
   if (G.deck.some(id => baseId(id) === 'pousse')) G.pousse = (G.pousse || 0) + (G.fightKind === 'combat' ? 1 : 2);
-  const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) * (has('racinesoif') ? .5 : 1)), G.maxHp - G.hp); G.hp += healed;
+  const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) ), G.maxHp - G.hp); G.hp += healed;
   if (G.fightKind === 'boss') {
     if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); return; }
     G.act = (G.act || 0) + 1; const h2 = CYC(14) ? 0 : G.maxHp - G.hp; G.hp += h2;
@@ -6359,7 +6370,7 @@ function enterNode0(id) {
 function openShop() {
     const price = id => cycPrice({ c: rnd(42, 55), u: rnd(68, 85), r: rnd(130, 160), l: rnd(220, 260) }[CARDS[id].rar]);
     const rl = []; for (let i = 0; i < 2; i++) { const r = randomRelic(); if (r && !rl.includes(r)) rl.push(r); }
-    G.shop = { cards: rollCards(5, 'shop').map(id => ({ id, price: price(id) })), relics: rl.map(id => ({ id, price: cycPrice(rnd(120, 160)) })), items: [0, 1].map(() => ({ id: rollItem(null), price: cycPrice(rnd(32, 48)) })), remove: cycPrice(75), removed: false, line: pick(MERCHANT_LINES) };
+    G.shop = { cards: rollCards(5, 'shop').map(id => ({ id, price: price(id) })), relics: rl.map(id => ({ id, price: cycPrice(rnd(120, 160)) })), items: [0, 1].map(() => ({ id: rollItem(null), price: cycPrice(rnd(32, 48)) })), remove: cycPrice(75 + 25 * (G.removes || 0)), removed: false, line: pick(MERCHANT_LINES) };
     G.phase = 'shop'; render();
 }
 const TITLE_HEROES = ['kaze', 'wawa', 'hana', 'hiko']; let titleHero = 0;
@@ -6654,7 +6665,7 @@ function render() {
     html = topbar(TR('Boutique de Ricanou', 'Ricanou\'s Shop')) + `<div class="merchant">${artHyene()}<div class="bubble">${S.line}</div></div><div class="veil shop"><div class="bigtitle sm">Ricanou<small>${TR('la hyène marchande', 'the merchant hyena')}</small></div>
       <div class="shoprow">${S.cards.map((c, i) => `<button class="sitem ${c.sold ? 'sold' : ''} ${G.gold < c.price ? 'poor' : ''}" data-act="buy-card" data-i="${i}" ${c.sold ? 'disabled' : ''}>${cardHTML(c.id, '', true)}<span class="price">${ICON.seed}${c.price}</span></button>`).join('')}</div>
       <div class="shoprow2">${S.relics.map((r, i) => `<button class="srelic ${r.sold ? 'sold' : ''} ${G.gold < r.price ? 'poor' : ''}" data-act="buy-relic" data-i="${i}" ${r.sold ? 'disabled' : ''}><i style="--rc:${RELICS[r.id].col}">${relicIco(r.id)}</i><span><b>${RELICS[r.id].name}</b>${RELICS[r.id].text}</span><span class="price">${ICON.seed}${r.price}</span></button>`).join('')}
-        <button class="srelic ${S.removed ? 'sold' : ''} ${G.gold < S.remove ? 'poor' : ''}" data-act="buy-remove" ${S.removed ? 'disabled' : ''}><i style="--rc:#9aa4ae">滅</i><span><b>${TR('Retirer une carte', 'Remove a card')}</b>${TR('Une seule fois par visite.', 'Once per visit.')}</span><span class="price">${ICON.seed}${S.remove}</span></button>
+        <button class="srelic ${S.removed ? 'sold' : ''} ${G.gold < S.remove ? 'poor' : ''}" data-act="buy-remove" ${S.removed ? 'disabled' : ''}><i style="--rc:#9aa4ae">滅</i><span><b>${TR('Retirer une carte', 'Remove a card')}</b>${TR('Une fois par visite. +25 graines à chaque retrait.', 'Once per visit. +25 seeds after each removal.')}</span><span class="price">${ICON.seed}${S.remove}</span></button>
 </div><div class="shoprow3"><span class="srlbl">${TR('Thés et onguents', 'Teas and salves')}</span>${(S.items || []).map((it, i) => `<button class="sitemx ${it.sold ? 'sold' : ''} ${G.gold < it.price ? 'poor' : ''}" data-act="buy-item" data-i="${i}" ${it.sold ? 'disabled' : ''} style="--sc:${SEASON_COL[ITEMS[it.id].season]}"><i class="ik">${ITEMS[it.id].k}</i><span><strong>${ITEMS[it.id].name}</strong><span class="it">${ITEMS[it.id].text(1)}</span></span><span class="price">${ICON.seed}${it.price}</span></button>`).join('')}</div><button class="cta ghost" data-act="leave">${TR('Partir', 'Leave')}</button></div>`;
   } else if (ph === 'treasure') {
     const T = G.treasure; const R = T.relic && RELICS[T.relic];
@@ -7038,7 +7049,7 @@ document.addEventListener('click', ev => {
   else if (act === 'coll-close') { G.coll = null; render(); }
   else if (act === 'deck-pick') {
     const back = G.overlay.back; const id = G.deck[i]; G.deck.splice(i, 1); G.overlay = null;
-    if (back === 'shop') { G.gold -= G.shop.remove; G.shop.removed = true; render(); } else { toast(TR(`${CARDS[id].name} retirée du deck.`, `${CARDS[id].name} removed from your deck.`)); goMap(); }
+    if (back === 'shop') { G.gold -= G.shop.remove; G.shop.removed = true; G.removes = (G.removes || 0) + 1; render(); } else { toast(TR(`${CARDS[id].name} retirée du deck.`, `${CARDS[id].name} removed from your deck.`)); goMap(); }
   }
   else if (act === 'restart') { newRun(); G.phase = 'select'; render(); }
 });
@@ -7295,7 +7306,7 @@ const MECH_TIPS = [
   { id: 'surtension', when: () => tutoFight() && !!mFoe(e => e.key === 'naja'), target: mFoeEl(e => e.key === 'naja'),
     text: () => { const e = mFoe(x => x.key === 'naja'); return TR(`Le Naja-Dynamo prépare des <b>Surtensions</b> (éclair jaune) : au tour qui suit, seules tes cartes de <b>${LOCK_NAME(e.pol || 'atk')}</b> seront jouables. Garde-en quelques-unes en main ! Sous 50 % PV, le type s’inverse.`, `The Dynamo Cobra prepares <b>Overloads</b> (yellow lightning): on the following turn, only your <b>${LOCK_NAME(e.pol || 'atk')}</b> cards can be played. Keep a few in hand! Below 50% HP, the type is reversed.`); } },
   { id: 'furie', when: () => tutoFight() && !!mFoe(e => e.key === 'marcassin') && !!mFoe(e => e.key === 'sanglier'), target: mFoeEl(e => e.key === 'marcassin'),
-    text: () => TR('Le <b>marcassin</b> défend sa mère. Si tu le mets K.O., le Sanglier-Locomotive entre en <b>furie</b> (+5 Vigueur, 10 Garde). À toi de choisir : l’ignorer, ou t’en débarrasser au bon moment.', 'The <b>piglet</b> defends its mother. If you knock it out, the Locomotive Boar goes into a <b>fury</b> (+5 Vigor, 10 Guard). Your call: ignore it, or get rid of it at the right time.') },
+    text: () => TR('Le <b>marcassin</b> défend sa mère. Si tu le mets K.O., le Sanglier-Locomotive entre en <b>furie</b> (+3 Vigueur, 10 Garde). À toi de choisir : l’ignorer, ou t’en débarrasser au bon moment.', 'The <b>piglet</b> defends its mother. If you knock it out, the Locomotive Boar goes into a <b>fury</b> (+3 Vigor, 10 Guard). Your call: ignore it, or get rid of it at the right time.') },
   { id: 'gatling', when: () => tutoFight() && !!mFoe(e => e.key === 'gorille'), target: mFoeEl(e => e.key === 'gorille'),
     text: () => TR('Le <b>Gorille-Gatling</b> tire des <b>rafales</b> de balles. Chaque rafale a <b>1 balle de plus</b> que la précédente, jusqu’à ce qu’il <b>recharge</b> : ce tour-là, il n’attaque pas. La Garde bloque chaque balle, et l’Hiver retire 2 dégâts à chacune !', 'The <b>Gatling Gorilla</b> fires <b>bursts</b> of bullets. Each burst has <b>1 more bullet</b> than the last, until it <b>reloads</b>: that turn, it does not attack. Guard blocks every bullet, and Winter removes 2 damage from each one!') },
   { id: 'grenade', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.fuse), target: mFoeEl(e => e.intent && e.intent.fuse),
@@ -7697,4 +7708,5 @@ setTimeout(() => { if (window.__sylvaria) { window.__sylvaria.intentText = inten
 
 })();
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script></body></html>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body></html>
