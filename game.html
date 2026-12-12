@@ -3413,7 +3413,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v154';
+const BUILD_TAG = 'v156';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3725,7 +3725,7 @@ function startFight(keys, name, kind) {
   G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.halfCost = 0; G.extraTurn = false; G.keepIntents = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * .85); }
   G.phase = 'player';
-  if (!G.fights) hint(TR('Glisse une carte vers un ennemi, ou touche-la deux fois pour la jouer.<span class="kw">Appui long sur une carte, un ennemi ou un talisman : explications.</span>', 'Drag a card onto an enemy, or tap it twice to play it.<span class="kw">Long press on a card, an enemy or a talisman: details.</span>'));
+  if (!G.fights && localStorage.getItem('sylvaria_tuto_off') !== '1') hint(TR('Glisse une carte vers un ennemi, ou touche-la deux fois pour la jouer.<span class="kw">Appui long sur une carte, un ennemi ou un talisman : explications.</span>', 'Drag a card onto an enemy, or tap it twice to play it.<span class="kw">Long press on a card, an enemy or a talisman: details.</span>'));
   startTurn();
   if (has('bandeau')) alive().forEach(e => markE(e, 1));
   if (has('kanzashi')) { G.block += 8; fxQ.push({ k: 'pblock', n: 8 }); render(); }
@@ -4360,7 +4360,7 @@ function rollItem(sid) {
   return pick(L.length ? L : ids);
 }
 function addItem(id) { if (bag().length >= bagMax()) return false; bag().push({ id, age: 0 }); if (!itemSeen()) G.itemPop = { mode: 'first', id }; return true; }
-function itemSeen() { try { return localStorage.getItem('sylvaria_bagtip') === '1'; } catch (e) { return true; } }
+function itemSeen() { try { return localStorage.getItem('sylvaria_bagtip') === '1' || localStorage.getItem('sylvaria_tuto_off') === '1'; } catch (e) { return true; } }
 function markItemSeen() { try { localStorage.setItem('sylvaria_bagtip', '1'); } catch (e) {} }
 // appelé à chaque victoire : les thés infusent
 function steepBag() { bag().forEach(it => { if (ITEMS[it.id].kind === 'tea') it.age = (it.age || 0) + 1; }); }
@@ -4401,7 +4401,7 @@ function itemPopHTML() {
   const P = G.itemPop; if (!P) return '';
   if (P.mode === 'first') {
     const it = { id: P.id, age: 0 };
-    return `<div class="relicpop" role="dialog" aria-modal="true">${itemCardHTML(it, `<p class="bagtip">${BAG_TIP()}</p><div class="irow"><button class="cta" data-act="item-close">${TR('Compris', 'Got it')}</button></div>`)}</div>`;
+    return `<div class="relicpop" role="dialog" aria-modal="true">${itemCardHTML(it, `<p class="bagtip">${BAG_TIP()}</p><div class="irow"><button class="cta ghost" data-act="item-skiptuto">${TR('Passer le tuto', 'Skip tutorial')}</button><button class="cta" data-act="item-close">${TR('Compris', 'Got it')}</button></div>`)}</div>`;
   }
   if (P.mode === 'swap') {
     const it = { id: P.id, age: 0 };
@@ -4416,6 +4416,7 @@ function itemPopHTML() {
 // gestion des clics (appelée par le gestionnaire principal de tail.js)
 function itemAct(act, i) {
   if (act === 'item') { G.itemPop = { mode: 'view', i }; render(); return true; }
+  if (act === 'item-skiptuto') { markItemSeen(); G.itemPop = null; if (TUTO.on) TUTO.skip(); else { try { localStorage.setItem('sylvaria_tuto_off', '1'); } catch (e) {} toast(TR('Astuces désactivées. « Revoir le tutoriel » dans le menu pause les réactive.', 'Tips turned off. “Replay the tutorial” in the pause menu turns them back on.')); } render(); return true; }
   if (act === 'item-close') { if (G.itemPop && G.itemPop.mode === 'first') markItemSeen(); G.itemPop = null; render(); return true; }
   if (act === 'item-use') { useItem(i); return true; }
   if (act === 'item-drop') { bag().splice(i, 1); G.itemPop = null; render(); return true; }
@@ -7149,7 +7150,7 @@ function menuDraw() {
     <button type="button" class="pmi" data-pm="music">${TR('Musique :', 'Music:')} <b>${musOn ? TR('activée', 'on') : TR('coupée', 'off')}</b></button>
     <button type="button" class="pmi" data-pm="sfx">${TR('Bruitages :', 'Sound effects:')} <b>${SFX.level ? Math.round(SFX.level * 100) + TR(' %', '%') : TR('coupés', 'off')}</b></button>
     ${run ? `<button type="button" class="pmi" data-pm="title">${TR('Retour à l’accueil (run sauvegardée)', 'Back to home (run saved)')}</button><button type="button" class="pmi danger" data-pm="abandon">${TR('Abandonner la run', 'Abandon the run')}</button>` : ''}
-    ${TUTO.on && DEV ? `<button type="button" class="pmi" data-pm="tuto-skip">${TR('Passer le tutoriel', 'Skip the tutorial')}</button>` : ''}<button type="button" class="pmi" data-pm="tuto">${TR('Revoir le tutoriel', 'Replay the tutorial')}</button>
+    ${TUTO.on ? `<button type="button" class="pmi" data-pm="tuto-skip">${TR('Passer le tutoriel', 'Skip the tutorial')}</button>` : ''}<button type="button" class="pmi" data-pm="tuto">${TR('Revoir le tutoriel', 'Replay the tutorial')}</button>
     <button type="button" class="pmi" data-pm="credits">${TR('Crédits', 'Credits')}</button>
     <button type="button" class="pmi" data-pm="quit">${TR('Quitter le jeu', 'Quit the game')}</button></div>`;
 }
@@ -7254,6 +7255,9 @@ if (TESTER) (document.body ? (f => f()) : (f => addEventListener('DOMContentLoad
      done()  sinon : condition qui fait passer à l'étape suivante (le joueur agit)
      btn     texte du bouton (facultatif), last: true = termine le tutoriel */
 const TUTO_KEY = 'sylvaria_tuto';
+const TUTO_OFF_KEY = 'sylvaria_tuto_off'; // v156 : 1 = le joueur a passé le tuto, plus aucune astuce
+function tutoOff() { try { return localStorage.getItem(TUTO_OFF_KEY) === '1'; } catch (e) { return false; } }
+function tutoOffSet(v) { try { v ? localStorage.setItem(TUTO_OFF_KEY, '1') : localStorage.removeItem(TUTO_OFF_KEY); } catch (e) {} }
 const tutoFight = () => (G.phase === 'player') && !busy && G.enemies && G.enemies.some(e => e.hp > 0);
 const tutoFoe = () => (G.enemies || []).find(e => e.hp > 0);
 const tutoAtk = () => { const e = tutoFoe(); return e && e.intent && e.intent.atk ? enemyAtkValue(e, e.intent) : 0; };
@@ -7369,7 +7373,7 @@ const TUTO = (() => {
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-tuto]'); if (!b) return; sfx('clic');
       if (b.dataset.tuto === 'next') advance();
-      else if (b.dataset.tuto === 'skip') finish(true);
+      else if (b.dataset.tuto === 'skip') skipAll();
       else if (b.dataset.tuto === 'tip') { cur = null; hide(); }
     });
   }
@@ -7384,7 +7388,7 @@ const TUTO = (() => {
     if (hi !== el) { if (hi) hi.classList.remove('tuto-hi'); hi = el; if (el) el.classList.add('tuto-hi'); }
     const step = isTip ? '' : `<small class="tuto-n">${Math.min(idx + 1, TUTO_STEPS.length)} / ${TUTO_STEPS.length}</small>`;
     const btn = isTip ? `<button class="cta" data-tuto="tip">${TR('Compris', 'Got it')}</button>` : st.next ? `<button class="cta" data-tuto="next">${st.btn || TR('Suivant', 'Next')}</button>` : `<span class="tuto-wait">${TR('À toi de jouer', 'Your move')}</span>`;
-    const skip = DEV && !isTip ? `<button class="cta ghost" data-tuto="skip">${TR('Passer le tuto', 'Skip tutorial')}</button>` : '';
+    const skip = `<button class="cta ghost" data-tuto="skip">${TR('Passer le tuto', 'Skip tutorial')}</button>`;
     const html = `${step}<div class="tuto-t">${st.text()}</div><div class="tuto-row">${skip}${btn}</div>`;
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
     box.classList.toggle('tip', !!isTip);
@@ -7406,6 +7410,15 @@ const TUTO = (() => {
   function finish(skipped) {
     on = false; need = false; hide(); world().classList.remove('tuto-on'); try { localStorage.setItem(TUTO_KEY, '1'); } catch (e) {}
     if (skipped) toast(TR('Tutoriel passé.', 'Tutorial skipped.'));
+  }
+  /* v156 : « Passer le tuto » sur chaque bulle : ferme la bulle, termine le tutoriel et coupe toutes les astuces suivantes
+     (bulles de mécanique, sacoche). « Revoir le tutoriel » (menu pause) les réactive. */
+  function skipAll() {
+    const wasOn = on; cur = null;
+    if (on) { on = false; need = false; world().classList.remove('tuto-on'); }
+    hide(); tutoOffSet(true); try { localStorage.setItem(TUTO_KEY, '1'); } catch (e) {}
+    toast(wasOn ? TR('Tutoriel et astuces passés. « Revoir le tutoriel » dans le menu pause les réactive.', 'Tutorial and tips skipped. “Replay the tutorial” in the pause menu turns them back on.')
+                : TR('Astuces désactivées. « Revoir le tutoriel » dans le menu pause les réactive.', 'Tips turned off. “Replay the tutorial” in the pause menu turns them back on.'));
   }
   function tick() {
     if (!on || !G) return;
@@ -7435,15 +7448,15 @@ const TUTO = (() => {
   return {
     get on() { return on; }, get need() { return need && !on; }, get step() { return TUTO_STEPS[idx] && TUTO_STEPS[idx].id; },
     begin() { on = true; idx = 0; seen = {}; cur = null; },
-    tick, skip() { if (on) finish(true); },
+    tick, skip() { if (on) skipAll(); },
     mtick() {
-      if (on || !G || !menuBox.hidden) return;
+      if (on || !G || !menuBox.hidden || tutoOff()) return;
       if (cur && cur.tip) { if (!['player', 'enemy'].includes(G.phase)) { cur = null; hide(); } return; }
       if (document.querySelector('#fx .banner') || Date.now() - (MECH.t0 || 0) < 2200) { clearTimeout(TUTO._mt); TUTO._mt = setTimeout(TUTO.mtick, 700); return; }
       let ms = {}; try { ms = JSON.parse(localStorage.getItem(MTIPS_KEY) || '{}'); } catch (e) {}
       for (const t of MECH_TIPS) if (!ms[t.id] && t.when()) { ms[t.id] = 1; try { localStorage.setItem(MTIPS_KEY, JSON.stringify(ms)); } catch (e) {} cur = { tip: t }; show(t, true); return; }
     },
-    reset() { need = true; try { localStorage.removeItem(TUTO_KEY); localStorage.removeItem(MTIPS_KEY); } catch (e) {} },
+    reset() { need = true; tutoOffSet(false); try { localStorage.removeItem(TUTO_KEY); localStorage.removeItem(MTIPS_KEY); } catch (e) {} },
     // appelé par startFight : ennemi d'entraînement plus résistant + main de départ lisible
     setupFight() {
       const e = G.enemies[0]; if (e) { e.maxHp = e.hp = 50; }
