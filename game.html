@@ -2764,7 +2764,7 @@ const CARDS = {
   quatrevents: { hero: 'kaze', rar: 'c', name: 'Quatre Vents', cost: 1, type: 'tec', anim: 'fourwinds', kw: ['Saison'], small: true,
     text: c => { const s = c.sid; const L = [['printemps', '春 Pioche 3'], ['ete', `夏 ${c.D(9)} dégâts`], ['automne', `秋 ${c.B(10)} Garde`], ['hiver', '冬 2 Engourdi à tous']]; return L.map(([id, t]) => `<span class="${!s || s === id ? 'on' : 'off'}">${t}</span>`).join('<br>'); },
     play: c => { const s = season().id; if (s === 'printemps') draw(3); else if (s === 'ete') hit(c, 9); else if (s === 'automne') guard(c, 10); else alive().forEach(e => e.weak += 2); } },
-  changement:  { hero: 'kaze', rar: 'u', name: 'Vent du changement', cost: 0, type: 'tec', anim: 'wheel', exhaust: true, kw: ['Saison', 'Épuisée'], text: () => `Passe à la saison suivante. Pioche 1. Épuisée.`, play: () => { G.shift++; draw(1); } },
+  changement:  { hero: 'kaze', rar: 'u', name: 'Vent du changement', cost: 0, type: 'tec', anim: 'wheel', exhaust: true, kw: ['Saison', 'Épuisée'], text: () => `Passe à la saison suivante. Pioche 2. Épuisée.`, play: () => { G.shift++; draw(2); } },
   eclair:      { hero: 'kaze', rar: 'c', name: 'Course éclair', cost: 1, type: 'atk', anim: 'dashes', small: true, text: c => `Inflige ${c.D(4 + 3 * c.before)} dégâts. +3 par carte jouée avant elle ce tour.`, play: c => hit(c, 4 + 3 * c.before) },
   centgriffes: { hero: 'kaze', rar: 'u', name: 'Cent griffes', cost: 2, type: 'atk', anim: 'barrage', kw: ['Élan', 'Entaille'], text: c => `Inflige ${c.D(2)} dégâts <b>${2 + G.elan}</b> fois (2 + Élan), <b>1</b> Entaille par coup. Perds ton Élan.`, play: c => { const n = 2 + G.elan; for (let i = 0; i < n; i++) hit(c, 2); cut(c.target, 1); G.elan = 0; } },
   oeil:        { hero: 'kaze', rar: 'r', name: 'Œil du cyclone', cost: 1, type: 'rit', anim: 'cyclone', kw: ['Rafale', 'Élan'], text: () => `Chaque Rafale : gagne <b>5</b> Garde et <b>1</b> Élan.`, play: () => { G.powers.oeil = (G.powers.oeil || 0) + 1; } },
@@ -2796,7 +2796,7 @@ const CARDS = {
   curee:       { hero: 'kaze', rar: 'u', name: 'Curée', cost: 1, type: 'atk', anim: 'twin', k: '狩', kw: ['Marque'], small: true, text: c => `Inflige ${c.D(6)} dégâts. Cible Marquée : frappe <b>3</b> fois.`, play: c => { const n = c.target && c.target.mark > 0 ? 3 : 1; for (let i = 0; i < n; i++) hit(c, 6); }, tip: 'Le coup de grâce du chasseur : sur une cible Marquée, trois coups qui profitent chacun de la Marque.' },
   arriere:     { hero: 'kaze', rar: 'c', name: 'Vent arrière', cost: 0, type: 'tec', anim: 'breeze', k: '追', kw: ['Élan'], text: () => `Gagne <b>1</b> Élan. Pioche 1 carte.`, play: () => { G.elan += 1; draw(1); fxQ.push({ k: 'pbuff', s: '+1 Élan' }); } },
   zephyr:      { hero: 'kaze', rar: 'u', name: 'Garde du zéphyr', cost: 1, type: 'def', anim: 'dodge', k: '翔', kw: ['Élan'], text: c => `Gagne ${c.B(4 + 2 * G.elan)} Garde (4 + 2 par Élan).`, play: c => guard(c, 4 + 2 * G.elan), tip: 'Plus tu as d’Élan, plus le vent te protège. Parfait après Pas du guépard.' },
-  milvents:    { hero: 'kaze', rar: 'r', name: 'Danse des mille vents', cost: 3, type: 'atk', anim: 'barrage', k: '舞', small: true, text: c => `Inflige ${c.D(3)} dégâts <b>7</b> fois à des ennemis au hasard.`, play: c => { for (let i = 0; i < 7; i++) { const a = alive(); if (!a.length) break; hit(c, 3, a[rnd(0, a.length - 1)]); } }, tip: 'Sept coups répartis au hasard. Chaque bonus par coup (Élan, Marque) s’applique sept fois.' },
+  milvents:    { hero: 'kaze', rar: 'r', name: 'Danse des mille vents', cost: 3, type: 'atk', anim: 'barrage', k: '舞', small: true, text: c => `Inflige ${c.D(3)} dégâts <b>8</b> fois à des ennemis au hasard.`, play: c => { for (let i = 0; i < 8; i++) { const a = alive(); if (!a.length) break; hit(c, 3, a[rnd(0, a.length - 1)]); } }, tip: 'Huit coups répartis au hasard. Chaque bonus par coup (Élan, Marque) s’applique huit fois.' },
   predateur:   { hero: 'kaze', rar: 'r', name: 'Cœur de prédateur', cost: 2, type: 'rit', anim: 'instinct', k: '心', text: () => `Chaque fois qu’un ennemi tombe : récupère <b>1</b> Sève et pioche 1.`, play: () => { G.powers.predateur = (G.powers.predateur || 0) + 1; }, tip: 'Chaque proie abattue relance ton tour. Fort contre les groupes.' },
   givre:       { hero: 'kaze', rar: 'u', name: 'Crocs de givre', cost: 1, type: 'atk', anim: 'bite', k: '氷', kw: ['Engourdi', 'Saison'], small: true, text: c => `Inflige ${c.D(7)} dégâts et <b class="${c.sid === 'hiver' ? 'up' : ''}">${c.sid === 'hiver' ? 2 : 1}</b> Engourdi (2 en Hiver).`, play: c => { const t = c.target; hit(c, 7); if (t) t.weak += season().id === 'hiver' ? 2 : 1; }, tip: 'Une morsure glacée qui affaiblit la cible. Encore plus efficace en Hiver.' },
   lacerer:     { hero: 'kaze', rar: 'c', name: 'Lacérer', cost: 1, type: 'atk', anim: 'twin', k: '裂', kw: ['Entaille'], text: c => `Inflige ${c.D(2)} dégâts 3 fois. <b>1</b> Entaille par coup.`, play: c => { const t = c.target; for (let i = 0; i < 3; i++) { hit(c, 2, t); cut(t, 1); } }, tip: 'Trois griffures rapides : peu de dégâts, mais elles préparent la finition.' },
@@ -2835,7 +2835,7 @@ const CARDS = {
   frappesol:   { hero: 'wawa', rar: 'c', name: 'Frappe au sol', cost: 1, type: 'atk', anim: 'quake', k: '地', kw: ['Grondement'], text: c => `Inflige ${c.D(3, true)} dégâts à tous. <b>4</b> Grondement.`, play: c => { alive().forEach(e => hit(c, 3, e)); rumble(4); } },
   patience:    { hero: 'wawa', rar: 'c', name: 'Patience de la pierre', cost: 0, type: 'tec', anim: 'rumble', k: '忍', text: c => `Gagne ${c.B(3)} Garde. Pioche 1 carte.`, play: c => { guard(c, 3); draw(1); } },
   galet:       { hero: 'wawa', rar: 'c', name: 'Lancer de galet', cost: 0, type: 'atk', anim: 'rock', k: '石', kw: ['Grondement'], text: c => `Inflige ${c.D(4)} dégâts. <b>1</b> Grondement.`, play: c => { hit(c, 4); rumble(1); } },
-  montagne:    { hero: 'wawa', rar: 'u', name: 'Poids de la montagne', cost: 2, type: 'atk', anim: 'smash', k: '山', small: true, text: c => `Inflige autant de dégâts que ta Garde : ${c.D(G.block)}.`, play: c => hit(c, G.block), tip: 'Wawa s’abat de tout son poids. Accumule de la Garde, puis convertis-la en un coup énorme.' },
+  montagne:    { hero: 'wawa', rar: 'u', name: 'Poids de la montagne', cost: 1, type: 'atk', anim: 'smash', k: '山', small: true, text: c => `Inflige autant de dégâts que ta Garde : ${c.D(G.block)}.`, play: c => hit(c, G.block), tip: 'Wawa s’abat de tout son poids. Accumule de la Garde, puis convertis-la en un coup énorme.' },
   faille:      { hero: 'wawa', rar: 'u', name: 'Faille', cost: 1, type: 'atk', anim: 'quake', k: '裂', kw: ['Flétri', 'Grondement'], text: c => `Inflige ${c.D(7)} dégâts et <b>2</b> Flétri. <b>1</b> Grondement.`, play: c => { const t = c.target; hit(c, 7); if (t) t.vuln += 2; rumble(1); } },
   stalagmite:  { hero: 'wawa', rar: 'u', name: 'Lances de roche', cost: 2, type: 'atk', anim: 'quake', k: '岩', text: c => `Inflige ${c.D(6, true)} dégâts à tous. Gagne ${c.B(6)} Garde.`, play: c => { alive().forEach(e => hit(c, 6, e)); guard(c, 6); } },
   colosse:     { hero: 'wawa', rar: 'u', name: 'Posture du colosse', cost: 2, type: 'def', anim: 'stone', k: '巨', kw: ['Grondement'], text: c => `Gagne ${c.B(14)} Garde et <b>3</b> Grondement.`, play: c => { guard(c, 14); rumble(3); } },
@@ -3412,7 +3412,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v149';
+const BUILD_TAG = 'v150';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3854,7 +3854,7 @@ const CARDS_EN = {
   pas: { name: 'Cheetah Step', text: () => `Gain <b>2</b> Momentum.` },
   marque: { name: 'Hunter’s Mark', text: () => `Mark the target for 3 turns.` },
   quatrevents: { name: 'Four Winds', text: c => { const s = c.sid; const L = [['printemps', '春 Draw 3'], ['ete', `夏 ${c.D(9)} damage`], ['automne', `秋 ${c.B(10)} Guard`], ['hiver', '冬 2 Numb to all']]; return L.map(([id, t]) => `<span class="${!s || s === id ? 'on' : 'off'}">${t}</span>`).join('<br>'); } },
-  changement: { name: 'Wind of Change', text: () => `Move to the next season. Draw 1. Exhaust.` },
+  changement: { name: 'Wind of Change', text: () => `Move to the next season. Draw 2. Exhaust.` },
   eclair: { name: 'Lightning Dash', text: c => `Deal ${c.D(4 + 3 * c.before)} damage. +3 for each card played before it this turn.` },
   centgriffes: { name: 'Hundred Claws', text: c => `Deal ${c.D(2)} damage <b>${2 + G.elan}</b> times (2 + Momentum), <b>1</b> Cut per hit. Lose your Momentum.` },
   oeil: { name: 'Eye of the Storm', text: () => `Each Gust: gain <b>5</b> Guard and <b>1</b> Momentum.` },
@@ -3886,7 +3886,7 @@ const CARDS_EN = {
   curee: { name: 'The Kill', text: c => `Deal ${c.D(6)} damage. Marked target: hit <b>3</b> times.`, tip: 'The hunter’s finishing blow: on a Marked target, three hits that each benefit from the Mark.' },
   arriere: { name: 'Tailwind', text: () => `Gain <b>1</b> Momentum. Draw 1 card.` },
   zephyr: { name: 'Zephyr Guard', text: c => `Gain ${c.B(4 + 2 * G.elan)} Guard (4 + 2 per Momentum).`, tip: 'The more Momentum you have, the more the wind protects you. Perfect after Cheetah Step.' },
-  milvents: { name: 'Dance of a Thousand Winds', text: c => `Deal ${c.D(3)} damage <b>7</b> times to random enemies.`, tip: 'Seven hits spread at random. Every per-hit bonus (Momentum, Mark) applies seven times.' },
+  milvents: { name: 'Dance of a Thousand Winds', text: c => `Deal ${c.D(3)} damage <b>8</b> times to random enemies.`, tip: 'Eight hits spread at random. Every per-hit bonus (Momentum, Mark) applies eight times.' },
   predateur: { name: 'Predator’s Heart', text: () => `Whenever an enemy falls: regain <b>1</b> Sap and draw 1.`, tip: 'Every prey you take down refuels your turn. Strong against groups.' },
   givre: { name: 'Frost Fangs', text: c => `Deal ${c.D(7)} damage and ${hlEN(c.sid === 'hiver', c.sid === 'hiver' ? 2 : 1)} Numb (2 in Winter).`, tip: 'An icy bite that weakens the target. Even better in Winter.' },
   lacerer: { name: 'Lacerate', text: c => `Deal ${c.D(2)} damage 3 times. <b>1</b> Cut per hit.`, tip: 'Three quick scratches: little damage, but they set up your finisher.' },
