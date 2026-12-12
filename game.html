@@ -3143,7 +3143,7 @@ const ENEMIES = {
     ai: e => wpick(e, [[35, 'w', { atk: 7, weak: 1 }, 1], [25, 'd', { block: 12 }], [40, 'a', { atk: 12 }]]) },
   tengu: { name: 'Tengu-Rouage', desc: 'Un tengu aux ailes de lames d’engrenage. Très rapide, il frappe en rafales.', elite: true, hp: [70, 76], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre. Frappe en rafales de 4 coups',
     ai: e => [{ atk: 4, times: 4 }, { vig: 3, block: 10 }, { atk: 8, times: 2 }][e.step % 3] },
-  naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [150, 158], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
+  naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 24 }][e.step % 3] },
   fourmi: { name: 'Fourmi-Soudeuse', desc: 'Une fourmi-ouvrière de la Forge, armée d’un chalumeau. Elle attaque en duo de coups brûlants.', hp: [20, 24], atkStyle: 'claw',
     ai: e => wpick(e, [[40, 'm', { atk: 6, times: 2 }], [40, 'v', { atk: 9, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
@@ -3200,10 +3200,10 @@ const ENEMIES = {
   croco: { name: 'Crocodile-Broyeur', atkStyle: 'scythe', desc: 'Un crocodile aux mâchoires de broyeuse industrielle. Ce qu’il mord ne revient pas.', elite: true, hp: [96, 104],
     passive: 'Sa morsure broie une carte de ta défausse : elle est Épuisée jusqu’à la fin du combat',
     ai: e => wpick(e, [[35, 'b', { atk: 10, bite: 1 }, 1], [30, 'd', { block: 14, atk: 6 }], [35, 'a', { atk: 22 }, 1]]) },
-  elephant: { name: 'Éléphant-Pétrolier', atkStyle: 'charge', desc: 'Le géant de la Bambouseraie porte une citerne de pétrole sur le dos. Sa trompe-tuyau crache du mazout partout.', boss: true, hp: [150, 158], fury: 'elephant2', cry: 'パオォォン！',
+  elephant: { name: 'Éléphant-Pétrolier', atkStyle: 'charge', desc: 'Le géant de la Bambouseraie porte une citerne de pétrole sur le dos. Sa trompe-tuyau crache du mazout partout.', boss: true, hp: [128, 134], fury: 'elephant2', cry: 'パオォォン！',
     passive: 'Arrose ton deck de cartes Mazout. Sous 50 % PV : Furie, le mazout s’enflamme (chaque Mazout en main à la fin de ton tour : 3 dégâts)',
     ai: e => (e.key === 'elephant' && !e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, vig: 3, block: 15 } : [{ atk: 9, slime: 2, spray: true }, { block: 16, vig: 2 }, { atk: 7, times: 2, slime: 1, spray: true }, { atk: 22 }][e.step % 4] },
-  elephant2: { name: 'Éléphant-Pétrolier en Furie', atkStyle: 'charge', desc: 'La citerne a pris feu : l’Éléphant-Pétrolier crache des flammes par la trompe. Tout le mazout répandu s’embrase.', boss: true, hp: [150, 158], cry: 'パオォォン！',
+  elephant2: { name: 'Éléphant-Pétrolier en Furie', atkStyle: 'charge', desc: 'La citerne a pris feu : l’Éléphant-Pétrolier crache des flammes par la trompe. Tout le mazout répandu s’embrase.', boss: true, hp: [128, 134], cry: 'パオォォン！',
     passive: 'Furie : chaque Mazout en main à la fin de ton tour t’inflige 3 dégâts',
     ai: e => [{ atk: 9, slime: 2, spray: true }, { block: 16, vig: 2 }, { atk: 7, times: 2, slime: 1, spray: true }, { atk: 22 }][e.step % 4] },
   lion: { name: 'Lion-Lance-flammes', atkStyle: 'claw', desc: 'Le roi de la Forge, à la crinière hérissée de brûleurs à gaz. Sa jauge de chaleur monte à chaque action… jusqu’au cône de feu.', boss: true, hp: [190, 198], fury: 'lion2', cry: 'ガオォォ！',
@@ -3348,7 +3348,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v141';
+const BUILD_TAG = 'v142';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3616,7 +3616,7 @@ function rustDrawn(c) {
   if (c.id === 'talon') { G.vuln += 2; fxQ.push({ k: 'pbuff', s: TR('Flétri', 'Withered') }); hint(TR('<b>Talon d’acier</b> : tu es Flétri jusqu’à la fin du tour ennemi (+50 % de dégâts subis).', '<b>Steel Heel</b>: you are Withered until the end of the enemy turn (+50% damage taken).')); }
   if (c.id === 'boulon') { G.energy = Math.max(0, G.energy - 1); hint(TR('<b>Boulon perdu</b> : tu perds 1 Sève ce tour-ci.', '<b>Lost Bolt</b>: you lose 1 Sap this turn.')); }
 }
-function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .3) * DF().edmg * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
+function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .25) /* v142 : +25 % de dégâts par acte (avant +30 %) */ * DF().edmg * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
 function textCtx(plain, d) {
   const s = plain ? null : season();
   const raf = !plain && G.phase === 'player' && (G.played % 3 === 2 || !!(G.powers && (G.powers.storm || G.powers.kami > 0)));
