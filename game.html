@@ -3226,9 +3226,9 @@ const ENEMIES = {
   rhino: { name: 'Rhinocéros-Bélier', atkStyle: 'charge', desc: 'Un rhinocéros caparaçonné de plaques de fer, qui fume comme une locomotive. Il se blinde, gratte le sol… puis charge.', elite: true, hp: [80, 86],
     passive: 'Prépare sa charge en se blindant (14 Garde). Si tu brises tout son blindage avant qu’il charge, il trébuche et la charge échoue',
     ai: e => e.prep ? { atk: 24, charge: true } : wpick(e, [[45, 'p', { prep: true, block: 14 }, 1], [30, 'm', { atk: 8, times: 2 }], [25, 'h', { atk: 10, block: 6 }]]) },
-  hibou: { name: 'Hibou-Projecteur', atkStyle: 'peck', desc: 'Un grand-duc aux lunettes changées en projecteurs. Son faisceau t’éblouit : tu ne vois plus certaines de tes cartes.', elite: true, hp: [62, 68], fly: 3,
+  hibou: { name: 'Hibou-Projecteur', atkStyle: 'peck', desc: 'Un grand-duc aux lunettes changées en projecteurs. Son faisceau t’éblouit : tu ne vois plus certaines de tes cartes.', elite: true, hp: [72, 78], fly: 3,
     passive: 'En vol : 3 coups le font tomber à terre. Son faisceau t’éblouit : 2 cartes de ta prochaine main sont cachées',
-    ai: e => wpick(e, [[40, 'b', { atk: 6, blind: 2 }, 1], [35, 'a', { atk: 14 }], [25, 'v', { vig: 2, block: 10 }]] /* v146 : 12 → 14 */) },
+    ai: e => wpick(e, [[40, 'b', { atk: 10, blind: 2 }, 1], [35, 'a', { atk: 18 }], [25, 'v', { vig: 2, block: 10 }]] /* v147 : aveuglante 6 → 10, grosse 12 → 18, PV 62-68 → 72-78 */) },
   croco: { name: 'Crocodile-Broyeur', atkStyle: 'scythe', desc: 'Un crocodile aux mâchoires de broyeuse industrielle. Ce qu’il mord ne revient pas.', elite: true, hp: [96, 104],
     passive: 'Sa morsure broie une carte de ta défausse : elle est Épuisée jusqu’à la fin du combat',
     ai: e => wpick(e, [[35, 'b', { atk: 10, bite: 1 }, 1], [30, 'd', { block: 14, atk: 6 }], [35, 'a', { atk: 22 }, 1]]) },
@@ -3380,7 +3380,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v146';
+const BUILD_TAG = 'v147';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
