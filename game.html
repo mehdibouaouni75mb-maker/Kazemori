@@ -937,6 +937,10 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 @keyframes elecBuzz{50%{filter:brightness(1.25) hue-rotate(-8deg)}}
 .rafale .stormtag{color:#9ad6ff;text-shadow:0 0 8px #9ad6ff;font-size:.9em}
 
+/* v140 : historique avant / après soin */
+.hs-heal{margin:.5em 0 .2em;font-size:.8em;opacity:.8}
+.hs-heal2 small{display:block;font-size:.7em;opacity:.75}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3344,7 +3348,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v140';
+const BUILD_TAG = 'v141';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -5300,7 +5304,7 @@ FOE_FX.mante2 = FOE_FX.mante; FOE_FX.mante3 = FOE_FX.mante;
    (même partie pour tous, sans Internet). Un seul acte, 2 règles du jour, un essai par jour.
    Historique : les 50 dernières parties (localStorage sylvaria_hist), fiche détaillée,
    stats par Gardien et calendrier des défis (localStorage sylvaria_daily). */
-const DAILY_RUN_KEY = 'sylvaria_drun', DAILY_KEY = 'sylvaria_daily', HIST_KEY = 'sylvaria_hist', HIST_MAX = 50;
+const DAILY_RUN_KEY = 'sylvaria_drun', DAILY_KEY = 'sylvaria_daily', HIST_KEY = 'sylvaria_hist', HIST_MAX = 200;
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmtDay = (k, opt) => dayDate(k).toLocaleDateString(LANG === 'en' ? 'en-GB' : 'fr-FR', opt || { day: 'numeric', month: 'long' });
@@ -5387,7 +5391,7 @@ function recordRun() {
   if (!G || !G.map || G.histDone) return; G.histDone = true;
   const win = G.phase === 'win', score = runScore();
   const plays = (G.st && G.st.plays) || {}; const top = Object.keys(plays).sort((a, b) => plays[b] - plays[a])[0] || null;
-  const e = { t: Date.now(), hero: G.hero, diff: G.diff || 'normal', cycle: G.daily ? 0 : (G.cycle || 0), daily: G.daily || null, mods: G.mods || null, res: win ? 'win' : G.abandoned ? 'abandon' : 'lose',
+  const e = { t: Date.now(), v: BUILD_TAG, hero: G.hero, diff: G.diff || 'normal', cycle: G.daily ? 0 : (G.cycle || 0), daily: G.daily || null, mods: G.mods || null, res: win ? 'win' : G.abandoned ? 'abandon' : 'lose',
     act: G.act || 0, floor: G.floor || 0, fights: G.fights || 0, killer: !win && !G.abandoned ? G.lastFoe || null : null, dur: G.startT ? Date.now() - G.startT : null,
     score, hp: G.hp, maxHp: G.maxHp, deck: G.deck.slice(), relics: G.relics.slice(), bag: (G.bag || []).map(b => b.id), best: (G.st && G.st.best) || 0, bestCard: (G.st && G.st.bestCard) || null, top, topN: top ? plays[top] : 0 };
   const H = lsGet(HIST_KEY, []); H.unshift(e); lsSet(HIST_KEY, H.slice(0, HIST_MAX));
@@ -5437,6 +5441,15 @@ const fmtDur = ms => { if (!ms) return '—'; const m = Math.round(ms / 60000); 
 const resLabel = e => e.res === 'win' ? TR('Victoire', 'Victory') : e.res === 'abandon' ? TR('Abandon', 'Abandoned') : TR('Défaite', 'Defeat');
 const whereLabel = e => e.res === 'win' ? (e.daily ? TR('Défi réussi', 'Challenge completed') : TR('Run terminée', 'Run completed')) : `${TR('Acte', 'Act')} ${e.act + 1} · ${TR('étage', 'floor')} ${e.floor + 1}${e.killer && ENEMIES[e.killer] ? ` · ${ENEMIES[e.killer].name}` : ''}`;
 const cardName = id => { const d = CARDS[id] || upDef(id); return d ? d.name : id; };
+/* v140 (TO DO h2) : taux de victoire en Normal avant / après la fin du soin après combat (v125, 10/12/2026 16 h) */
+const HEAL_CUT = Date.UTC(2026, 11, 10, 15, 0);
+const healEra = e => (e.v ? (parseInt(e.v.slice(1), 10) >= 125 ? 'after' : 'before') : (e.t >= HEAL_CUT ? 'after' : 'before'));
+function healSplit(L) {
+  const N = L.filter(e => (e.diff || 'normal') === 'normal' && !e.daily && e.res !== 'abandon');
+  const f = era => { const X = N.filter(e => healEra(e) === era), W = X.filter(e => e.res === 'win').length; return { n: X.length, w: W, pct: X.length ? Math.round(W / X.length * 100) : null, fights: X.length ? Math.round(X.reduce((t, e) => t + (e.fights || 0), 0) / X.length * 10) / 10 : null }; };
+  return { before: f('before'), after: f('after') };
+}
+const healCell = (o, lab) => `<div><b>${o.pct == null ? '—' : o.pct + ' %'}</b>${lab}<small>${o.n ? `${o.w}/${o.n} · ${TR('combats moyens', 'avg fights')} ${o.fights}` : TR('aucune partie', 'no runs')}</small></div>`;
 function histHTML() {
   const H = lsGet(HIST_KEY, []);
   const tabs = [['runs', TR('Parties', 'Runs')], ['heroes', TR('Gardiens', 'Guardians')], ['daily', TR('Défis', 'Challenges')]];
@@ -5460,7 +5473,8 @@ function histHTML() {
       const top = L.reduce((m, e) => Math.max(m, e.score || 0), 0);
       return `<div class="hs-hcard" style="--hc:${HEROES[h].color}"><b>${HEROES[h].name}</b><small>${HEROES[h].title}</small>
         <div class="hs-hstats"><div><b>${L.length}</b>${TR('parties', 'runs')}</div><div><b>${W}</b>${TR('victoires', 'wins')}</div><div><b>${L.length ? Math.round(W / L.length * 100) : 0} %</b>${TR('réussite', 'win rate')}</div><div><b>${best}</b>${TR('meilleure série', 'best streak')}</div><div><b>${top}</b>${TR('meilleur score', 'best score')}</div></div>
-        <p>${TR('Ennemi le plus redoutable', 'Deadliest enemy')} : <b>${kk && ENEMIES[kk] ? ENEMIES[kk].name : '—'}</b></p></div>`; }).join('')}</div>`;
+        <p>${TR('Ennemi le plus redoutable', 'Deadliest enemy')} : <b>${kk && ENEMIES[kk] ? ENEMIES[kk].name : '—'}</b></p>
+        ${(() => { const sp = healSplit(L); return `<p class="hs-heal">${TR('Normal, soin après combat', 'Normal, heal after fights')}</p><div class="hs-hstats hs-heal2">${healCell(sp.before, TR('avec soin (avant le 10/12)', 'with heal (before 10 Dec)'))}${healCell(sp.after, TR('sans soin (depuis le 10/12)', 'no heal (since 10 Dec)'))}</div>`; })()}</div>`; }).join('')}</div>`;
   } else {
     const L = dailyLog(); const now = new Date(); const y = now.getFullYear(), m = now.getMonth(); const first = new Date(y, m, 1); const n = new Date(y, m + 1, 0).getDate(); const off = (first.getDay() + 6) % 7;
     const days = (LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(d => `<i class="hd">${d}</i>`).join('');
@@ -6964,7 +6978,7 @@ $('#rotate-skip').addEventListener('click', () => { rotateSkipped = true; fit();
 window.addEventListener('resize', fit);
 setZone('racines');
 newRun(); fit(); render(); requestAnimationFrame(loop);
-window.__sylvaria = { CARDS, upDef, impactPlayer, spcPick, bossAI, SPC, makeEnemy, RELICS, RTIER, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun, setDiff, get DIFF() { return DIFF; }, cycSel, setCycSel, cycUnl, cycWon, cycStart, cycWin, DF, enemyAtkValue, rollCards, bitterAge: () => bitterAge(), bossKey, bossPlace, EVENTS, ENEMIES, intentText };
+window.__sylvaria = { ENC, CARDS, upDef, impactPlayer, spcPick, bossAI, SPC, makeEnemy, RELICS, RTIER, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun, setDiff, get DIFF() { return DIFF; }, cycSel, setCycSel, cycUnl, cycWon, cycStart, cycWin, DF, enemyAtkValue, rollCards, bitterAge: () => bitterAge(), bossKey, bossPlace, EVENTS, ENEMIES, intentText };
 
 /* ---------- Musique ---------- */
 const MUSIC = { accueil: 'music/accueil.mp3', combat: 'music/combat.mp3', elite: 'music/elite.mp3', boss0: 'music/boss1.mp3', boss1: 'music/boss2.mp3', boss2: 'music/boss3.mp3', fin: 'music/fin.mp3', mystere: 'music/mystere.mp3', camp: 'music/camp.mp3', marchand: 'music/marchand.mp3', defaite: 'music/defaite.mp3' };
