@@ -3443,7 +3443,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v163';
+const BUILD_TAG = 'v164';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -5887,8 +5887,8 @@ function introShow(done) {
    v155b : plus de lecteur visible. Les vidéos sont préchargées en arrière-plan dès le lancement (éléments <video>
    cachés hors écran) et chaque image est recopiée dans un canvas du jeu : pas de bouton lecture, pas d'écran noir,
    pas de chargement au moment de jouer la carte. Entrée en fondu depuis le combat (1re image), sortie en éclair. */
-const LEGVID = (typeof LEGVID_DATA !== 'undefined') ? LEGVID_DATA : { colere: 'video/leg_colere.mp4', dragonfeu: 'video/leg_dragonfeu.mp4', lunesup: 'video/leg_lunesup.mp4', unrepair: 'video/leg_unrepair.mp4', ventsansfin: 'video/leg_ventsansfin.mp4', pasplume: 'video/leg_pasplume.mp4' };
-const LEGVID_SFX = { colere: [[0, 'elanfort'], [700, 'boom'], [1900, 'boom']], dragonfeu: [[0, 'elanfort'], [900, 'jet'], [1500, 'boom']], lunesup: [[0, 'elanfort'], [1100, 'rafale'], [1500, 'croc']], unrepair: [[0, 'elanfort'], [600, 'rafale'], [750, 'croc']], ventsansfin: [[0, 'rafale'], [500, 'rafale'], [1300, 'rafale']], pasplume: [[0, 'rafale'], [700, 'rafale'], [2600, 'clic']] };
+const LEGVID = (typeof LEGVID_DATA !== 'undefined') ? LEGVID_DATA : { colere: 'video/leg_colere.mp4', dragonfeu: 'video/leg_dragonfeu.mp4', lunesup: 'video/leg_lunesup.mp4', unrepair: 'video/leg_unrepair.mp4', ventsansfin: 'video/leg_ventsansfin.mp4', pasplume: 'video/leg_pasplume.mp4', tempete: 'video/leg_tempete.mp4', forteresse: 'video/leg_forteresse.mp4', coeurours: 'video/leg_coeurours.mp4' };
+const LEGVID_SFX = { colere: [[0, 'elanfort'], [700, 'boom'], [1900, 'boom']], dragonfeu: [[0, 'elanfort'], [900, 'jet'], [1500, 'boom']], lunesup: [[0, 'elanfort'], [1100, 'rafale'], [1500, 'croc']], unrepair: [[0, 'elanfort'], [600, 'rafale'], [750, 'croc']], ventsansfin: [[0, 'rafale'], [500, 'rafale'], [1300, 'rafale']], pasplume: [[0, 'rafale'], [700, 'rafale'], [2600, 'clic']], tempete: [[0, 'rafale'], [800, 'zap'], [1500, 'boom']], forteresse: [[0, 'elanfort'], [300, 'boom'], [2000, 'garde']], coeurours: [[0, 'elanfort'], [900, 'boom'], [1400, 'garde']] };
 const LV_EL = {};
 function lvLoad(key) {
   if (LV_EL[key] || !LEGVID[key]) return LV_EL[key];
