@@ -967,6 +967,7 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 .intro .intxt small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);opacity:.8}
 .intro .inskip{position:absolute;top:18px;right:22px;padding:8px 18px;border-radius:999px;border:1.5px solid #d2ad5c;background:#000a;color:#f6ecd3;font:700 15px var(--body);cursor:pointer}
 body.inon .menubtn,body.inon .fbbtn{display:none!important}
+.koline{margin:-4px 0 10px;font-style:italic;font-size:18px;color:var(--paper)}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -3415,7 +3416,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v161';
+const BUILD_TAG = 'v162';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -5729,12 +5730,34 @@ const BOSS_TALK = {
   lion: { pre: ['« GAOOO ! Le trône de la Forge est à moi ! Brûle avec le reste ! »', '“GRAAAH! The throne of the Forge is mine! Burn with the rest!”'],
     pure: ['« Ma crinière… redevient d’or. J’étais un roi, autrefois. Pas le jouet d’un oiseau de fer. »', '“My mane… turns gold again. I was a king, once. Not the plaything of an iron bird.”'] },
 };
-const HERO_REPLY = {
-  kaze: ['« Je suis plus rapide que ta Rouille. »', '“I’m faster than your Rust.”'],
-  wawa: ['« Je ne bougerai pas d’ici. »', '“I’m not moving from this spot.”'],
-  hana: ['« Je vais te rendre tes fleurs. »', '“I’ll give you back your flowers.”'],
-  hiko: ['« Mon feu brûle plus fort que le tien. »', '“My fire burns hotter than yours.”'],
+/* v162 : répliques des Gardiens (tirées au hasard) : choix du Gardien, avant un boss, victoire contre un boss, KO */
+const HERO_LINES = {
+  kaze: {
+    pick: [['« Le vent ne m’attend pas. Allons-y ! »', '“The wind won’t wait for me. Let’s go!”'], ['« Allez, on met les voiles ! »', '“Come on, let’s breeze through this!”']],
+    boss: [['« Je suis plus rapide que ta Rouille. »', '“I’m faster than your Rust.”'], ['« Tiens bon, Wawa. J’arrive. »', '“Hold on, Wawa. I’m coming.”'], ['« Prépare-toi à te prendre un vent. »', '“Brace yourself, I’m about to blow you away.”']],
+    win: [['« Un de moins. Le vent tourne. »', '“One down. The wind is turning.”'], ['« Repose-toi, Ancien. Je m’occupe du reste. »', '“Rest now, Elder. I’ll handle the rest.”'], ['« Bon vent, Ancien. »', '“Fair winds, Elder.”'], ['« Et hop, du vent ! »', '“Gone with the wind!”']],
+    ko: [['« Pas… encore… Grand Arbre, ramène-moi. »', '“Not… yet… Great Tree, bring me back.”'], ['« J’ai… manqué de souffle… »', '“I’m… out of breath…”']] },
+  wawa: {
+    pick: [['« Bon. Il faut bien que quelqu’un passe devant. »', '“Fine. Someone has to go first.”'], ['« On garde les pieds sur terre, et on y va. »', '“Feet on the ground. Let’s go.”']],
+    boss: [['« Je ne bougerai pas d’ici. »', '“I’m not moving from this spot.”'], ['« Tu frappes fort. Moi, je tiens plus longtemps. »', '“You hit hard. I last longer.”'], ['« Tu vas mordre la poussière. »', '“You’re going to bite the dust.”']],
+    win: [['« La terre est plus calme. »', '“The earth is calmer now.”'], ['« Je t’ai connu plus aimable, vieux frère. Content de te retrouver. »', '“You used to be kinder, old friend. Good to have you back.”'], ['« Terre à terre, mais efficace. »', '“Down to earth, but it works.”']],
+    ko: [['« Je… me relèverai. Comme toujours. »', '“I’ll… get up again. Like always.”'], ['« Six pieds sous terre ? Pas encore. »', '“Six feet under? Not yet.”']] },
+  hana: {
+    pick: [['« Chaque graine compte. Allons les planter. »', '“Every seed counts. Let’s go plant them.”']],
+    boss: [['« Je vais te rendre tes fleurs. »', '“I’ll give you back your flowers.”'], ['« Sous la rouille, je sens encore ton cœur battre. »', '“Beneath the rust, I can still feel your heart beating.”'], ['« Désolée, je ne vais pas te faire de fleur. »', '“Time to nip this in the bud.”']],
+    win: [['« Regarde : tu refleuris déjà. »', '“Look: you’re already blooming again.”'], ['« Une fleur de plus pour Kazemori. »', '“One more flower for Kazemori.”'], ['« Tu vois ? Tout redevient rose. »', '“See? Everything’s coming up roses.”']],
+    ko: [['« Ce n’est qu’un hiver… Le printemps revient toujours. »', '“It’s only a winter… Spring always comes back.”'], ['« Je me fane… mais je repousserai. »', '“I’m wilting… but I’ll grow back.”']] },
+  hiko: {
+    pick: [['« Enfin ! Mes poings brûlaient d’impatience ! »', '“Finally! My fists were burning with impatience!”'], ['« Je pète le feu ! »', '“I’m on fire!”']],
+    boss: [['« Mon feu brûle plus fort que le tien. »', '“My fire burns hotter than yours.”'], ['« Qui t’a fait ça ? Dis-moi où il se cache ! »', '“Who did this to you? Tell me where he’s hiding!”'], ['« Tu vas voir de quel bois je me chauffe ! »', '“You’re about to see what fuels my fire!”']],
+    win: [['« Ha ! Même pas chaud ! »', '“Ha! Didn’t even break a sweat!”'], ['« Encore des plumes noires… Il était là. »', '“Black feathers again… He was here.”']],
+    ko: [['« Ma flamme… ne s’éteindra pas… »', '“My flame… won’t go out…”'], ['« Je ne suis pas éteint… je couve. »', '“I’m not out… just smouldering.”']] },
 };
+function heroLine(kind, h) { const L = HERO_LINES[h || (G && G.hero)]; const P = L && L[kind]; if (!P || !P.length) return ''; const x = P[Math.floor(Math.random() * P.length)]; return TR(x[0], x[1]); }
+function heroStep(kind) { const t = heroLine(kind); if (!t) return null; const H = HEROES[G.hero]; return { name: H.name, text: t, pic: artHero(), col: H.color, hero: true }; }
+function heroPickTalk() { const s = heroStep('pick'); if (s) storyShow([s]); }
+/* KO : réplique gardée pour toute la durée de l'écran de défaite */
+function koLine() { if (!G || G.abandoned) return ''; if (!G.koLine) G.koLine = heroLine('ko'); return G.koLine ? `<p class="koline">${G.koLine}</p>` : ''; }
 /* Lignes de passage entre les actes (après la purification) */
 const ACT_LINES = [null,
   ['La brume se lève sur la Bambouseraie. Les bambous grincent comme des tuyaux.', 'The mist rises over the Bamboo Grove. The bamboo creaks like pipes.'],
@@ -5753,10 +5776,10 @@ function storyShow(steps, done) {
 }
 function bossTalk(k) {
   const T = BOSS_TALK[k]; if (!T || !ENEMIES[k]) return;
-  const H = HEROES[G.hero], L = k === 'sanglier' && G.boarFreed && T.freed ? T.freed : T.pre, R = HERO_REPLY[G.hero];
+  const L = k === 'sanglier' && G.boarFreed && T.freed ? T.freed : T.pre, R = heroStep('boss');
   let pic = ''; try { pic = ART[k] ? ART[k]() : ''; } catch (e) {}
   const steps = [{ name: ENEMIES[k].name, text: TR(L[0], L[1]), pic, col: '#ff5a3c' }];
-  if (R) steps.push({ name: H.name, text: TR(R[0], R[1]), pic: artHero(), col: H.color, hero: true });
+  if (R) steps.push(R);
   storyShow(steps);
 }
 /* à la victoire contre un boss : on note qui a été purifié */
@@ -5768,6 +5791,7 @@ function purifyTalk() {
   const k = G.lastPure, T = k && BOSS_TALK[k]; if (!T || !ENEMIES[k]) return;
   let pic = ''; try { pic = ART[k] ? ART[k]() : ''; } catch (e) {}
   const steps = [{ name: '浄 ' + ENEMIES[k].name, text: `<em>${TR(T.pure[0], T.pure[1])}</em>`, pic, col: '#9fe0c0', cls: 'pure' }];
+  const W = heroStep('win'); if (W) steps.push(W);
   const A = G.phase === 'reward' ? ACT_LINES[G.act || 0] : null;
   if (A) steps.push({ name: ACT_NAMES[G.act || 0], text: TR(A[0], A[1]), pic: artHero(), col: HEROES[G.hero].color, hero: true });
   if (G.phase === 'win') endingSteps().forEach(x => steps.push(x));
@@ -6813,7 +6837,7 @@ function render() {
   } else if (ph === 'win' || ph === 'lose') {
     const win = ph === 'win'; const H = HEROES[G.hero];
     html = topbar(win ? TR('Victoire', 'Victory') : TR('Défaite', 'Defeat')) + `<div class="veil"><div class="hero-full${!win && IMG[G.hero + '_ko'] ? ' ko' : ''}">${!win && IMG[G.hero + '_ko'] ? `<img class="kz-img" src="${IMG[G.hero + '_ko']}" alt="${H.name}" draggable="false">` : artHero()}</div>
-      <div class="side"><div class="bigtitle"><span class="k">${win ? '浄' : '敗'}</span>${win ? TR('Purifié', 'Purified') : G.abandoned ? TR('Abandon', 'Abandoned') : TR('Défaite', 'Defeat')}</div>
+      <div class="side"><div class="bigtitle"><span class="k">${win ? '浄' : '敗'}</span>${win ? TR('Purifié', 'Purified') : G.abandoned ? TR('Abandon', 'Abandoned') : TR('Défaite', 'Defeat')}</div>${win ? '' : koLine()}
         <p class="lead">${win && G.daily ? TR(`Défi relevé : l’Ancien des Racines est libéré. ${H.name} termine avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, `Challenge met: the Elder of the Roots is freed. ${H.name} ends with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : win ? endingText() + TR(` ${H.name} termine la run avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, ` ${H.name} ends the run with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : TR(`${H.name} ${G.abandoned ? 'abandonne' : 'tombe'} à l’acte ${(G.act || 0) + 1} sur 3 (étage ${G.floor + 1} sur ${FLOORS + 1}), après ${G.fights} combat${G.fights > 1 ? 's' : ''} gagné${G.fights > 1 ? 's' : ''}. La Rouille gagne du terrain, mais le Grand Arbre te ramène au printemps : chaque run t’en apprend un peu plus.`, `${H.name} ${G.abandoned ? 'gives up' : 'falls'} in act ${(G.act || 0) + 1} of 3 (floor ${G.floor + 1} of ${FLOORS + 1}), after ${G.fights} fight${G.fights > 1 ? 's' : ''} won. The Rust gains ground, but the Great Tree brings you back to spring: every run teaches you a little more.`)}</p>
         ${win && G.newUnlock ? `<div class="unlockbox" style="--hc:${HEROES[G.newUnlock].color}"><div class="ua">${artHero(G.newUnlock)}</div><div><small>${TR('Gardien libéré !', 'Guardian freed!')}</small><b>${HEROES[G.newUnlock].name}</b><span>${HEROES[G.newUnlock].animal} · ${HEROES[G.newUnlock].title}</span>${freedLine(G.newUnlock)}</div></div>` : ''}${win && G.newNightmare ? `<div class="unlockbox night"><div class="ua nk">霧</div><div><small>${TR('Nouveau mode débloqué', 'New mode unlocked')}</small><b>${DIFFS.cauchemar.name}</b><span>${TR('Carte cachée dans la brume, ennemis plus forts, Mante en 3 phases', 'Map hidden in the mist, stronger enemies, 3-phase Mantis')}</span></div></div>` : ''}${win ? cycWinHTML() : ''}${G.xpRes ? (() => { const R = G.xpRes, X = xpBar(G.hero); return `<div class="xpbox" style="--hc:${H.color}"><div class="hpl"><b>+${R.gain} XP</b><span>${H.name} · ${TR('niveau', 'level')} ${X.l}${R.after > R.before ? ` <em class="lvup">${TR('Niveau supérieur !', 'Level up!')}</em>` : ''}</span></div><div class="xpbar"><i style="width:${X.p}%"></i></div>${R.news.map(u => `<div class="xpnew">${unlockText(u)}</div>`).join('')}</div>`; })() : ''}${G.daily ? dailyEndHTML() : `<button class="cta" data-act="restart">${TR('Nouvelle run', 'New run')}</button>`}</div></div>`;
   } else {
@@ -7132,7 +7156,7 @@ document.addEventListener('click', ev => {
   if (act === 'start') { const go = () => { G.phase = 'select'; render(); }; if (introSeen()) go(); else introShow(go); }
   else if (act === 'continue') { continueRun(); }
   else if (act === 'title') { G.phase = 'title'; render(); }
-  else if (act === 'hero') { if (!isUnl(t.dataset.id)) return; cycInfoOpen = false; newRun(t.dataset.id); cycStart(); G.map = genMap(); goMap(); }
+  else if (act === 'hero') { if (!isUnl(t.dataset.id)) return; cycInfoOpen = false; newRun(t.dataset.id); cycStart(); G.map = genMap(); goMap(); heroPickTalk(); }
   else if (act === 'cyc-up' || act === 'cyc-dn') { const h = t.dataset.h; setCycSel(h, cycSel(h) + (act === 'cyc-up' ? 1 : -1)); render(); }
   else if (act === 'cyc-info') { cycInfoOpen = true; render(); }
   else if (act === 'cyc-close') { cycInfoOpen = false; render(); }
