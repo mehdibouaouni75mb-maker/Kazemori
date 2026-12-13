@@ -3,31 +3,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<title>Kazemori</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<title>Kazemori</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<title>Kazemori</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<title>Kazemori</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<title>Kazemori</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <style>
 /* Layout: fixed 1280x720 battle stage scaled to the screen (landscape). Scene, persistent units on a ground line, VFX canvas, fanned hand. Lacquer, gold and ink; the season tints sky and particles. */
 :root{
@@ -965,6 +940,20 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 /* v140 : historique avant / après soin */
 .hs-heal{margin:.5em 0 .2em;font-size:.8em;opacity:.8}
 .hs-heal2 small{display:block;font-size:.7em;opacity:.75}
+/* v157 : scénario */
+.story{position:absolute;inset:0;z-index:900;background:linear-gradient(#0000 40%,#000a);cursor:pointer;animation:stfade .25s ease both}
+@keyframes stfade{from{opacity:0}to{opacity:1}}
+.story .stbox{position:absolute;left:150px;right:150px;bottom:34px;display:flex;align-items:flex-end;gap:18px;padding:16px 22px 14px 14px;background:#120c08f2;border:2px solid var(--hc);border-radius:16px;box-shadow:0 0 0 3px #000,0 10px 30px #000c;animation:unlpop .45s cubic-bezier(.2,1.4,.4,1) both}
+.story .stbox.hero{flex-direction:row-reverse;text-align:right}
+.story .stpic{flex:0 0 150px;height:130px;display:grid;place-items:end center;overflow:hidden}
+.story .stpic img,.story .stpic svg{max-width:100%;max-height:100%;object-fit:contain}
+.story .sttxt b{display:block;font-family:var(--brush);font-size:30px;color:var(--hc);line-height:1.1}
+.story .sttxt p{margin:6px 0 6px;font-size:19px;line-height:1.4;color:var(--paper)}
+.story .sttxt small{font-size:12px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.story .stbox.pure .stpic{filter:saturate(.35) brightness(1.15)}
+.htile .hart{position:relative}.htile .hart p.hlore{position:absolute;left:-4px;right:-4px;bottom:0;margin:0;padding:22px 8px 4px;background:linear-gradient(#0000,#000e 45%);font-style:italic;font-size:12px;line-height:1.3;color:var(--paper-2);text-align:left}
+.unlockbox em.freed{display:block;margin-top:4px;font-size:14px;color:var(--paper)}
+.story .stpic .stk{font-family:var(--title);font-size:64px;line-height:130px;color:var(--hc);text-shadow:0 0 18px #000}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -1668,7 +1657,7 @@ function artHyene() {
   </g>
   <path d="M40 340 C70 334 110 336 130 342" stroke="#000" stroke-opacity=".25" stroke-width="8" fill="none"/>`);
 }
-const MERCHANT_LINES = ['« Hé hé hé… Tout est à vendre, petit Gardien. »', '« Des graines ? Montre-moi des graines ! Hé hé ! »', '« Ça, je l’ai trouvé sur une machine. Elle n’en avait plus besoin. Hé hé. »', '« Prix d’ami ! Enfin… presque. Ha ha ha ! »', '« La Rouille, c’est mauvais pour la santé, mais excellent pour les affaires. »'];
+const MERCHANT_LINES = ['« Hé hé hé… Tout est à vendre, petit Gardien. »', '« Des graines ? Montre-moi des graines ! Hé hé ! »', '« Ça, je l’ai trouvé sur une machine. Elle n’en avait plus besoin. Hé hé. »', '« Prix d’ami ! Enfin… presque. Ha ha ha ! »', '« La Rouille, c’est mauvais pour la santé, mais excellent pour les affaires. »', '« Ce talisman-là ? Un grand oiseau noir me l’a échangé. Il paie en métal, jamais en graines. Hé hé. »', '« Moi, je ne choisis pas de camp. La forêt, la Rouille… tout le monde a besoin d’un marchand. »'];
 const HERO_ART = { kaze: () => artKaze(), wawa: artWawa, hana: artHana, hiko: artHiko };
 const artHero = h => HERO_ART[h || (G && G.hero) || 'kaze']();
 
@@ -3178,18 +3167,18 @@ const ENEMIES = {
   louveteau: { name: 'Louveteau rouillé', desc: 'Un jeune loup à moitié rouillé, appelé à l’aide par le Loup de Fer.', hp: [12, 14], ai: () => ({ atk: 5 }) },
   crapaud: { name: 'Crapaud-Boulon', desc: 'Un crapaud-chaudière qui crache une bave rouillée. Elle te rend Flétri : tu subis 50 % de dégâts en plus.', hp: [30, 34], atkStyle: 'tongue', passive: 'Sa bave te rend Flétri',
     ai: e => wpick(e, [[30, 'v', { atk: 6, vuln: 2 }, 1], [25, 'd', { block: 10, atk: 5 }], [30, 'a', { atk: 11 }], [15, 'r', { atk: 5, rust: 'boulon' }, 1]]) },
-  corbeau: { name: 'Corbeau-Rouage', desc: 'Des corbeaux aux ailes d’engrenages. Ils attaquent en groupe, par petits coups rapides.', hp: [11, 14], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre',
+  corbeau: { name: 'Corbeau-Rouage', desc: 'Des corbeaux aux ailes d’engrenages. Ils attaquent en groupe, par petits coups rapides. Personne ne sait à qui ils rapportent ce qu’ils voient.', hp: [11, 14], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre',
     ai: e => wpick(e, [[55, 'm', { atk: 3, times: 2 }], [45, 'a', { atk: 6 }]]) },
   taupe: { name: 'Taupe-Foreuse', desc: 'Une taupe dont les griffes ont été remplacées par une foreuse rouillée. Elle creuse pour se protéger, puis surgit.', hp: [22, 26], atkStyle: 'charge', passive: 'Creuse : Garde un tour sur deux',
     ai: e => wpick(e, [[50, 'd', { block: 7, atk: 4 }], [50, 'a', { atk: 9 }]]) },
-  sanglier: { name: 'Sanglier-Locomotive', desc: 'Le gardien des Racines, un énorme sanglier-chaudière. Il fait monter la pression, puis charge en ligne droite.', boss: true, hp: [104, 110], atkStyle: 'charge', passive: 'Tous les 3 tours : Charge dévastatrice. Entre en Furie si son marcassin tombe',
+  sanglier: { name: 'Sanglier-Locomotive', desc: 'L’Ancien des Racines, un énorme sanglier-chaudière. Il fait monter la pression, puis charge en ligne droite.', boss: true, hp: [104, 110], atkStyle: 'charge', passive: 'Tous les 3 tours : Charge dévastatrice. Entre en Furie si son marcassin tombe',
     onDeath: () => MECH.pigletFlee(),
     ai: e => [{ block: 10, vig: 2 }, { atk: 19 }, { atk: 5, times: 3 }][e.step % 3] },
   kappa: { name: 'Kappa-Pompe', desc: 'Un kappa dont la coupelle est devenue une pompe à vapeur. Il t’asperge d’huile qui t’engourdit.', hp: [28, 32], atkStyle: 'tongue', passive: 'Son huile t’Engourdit',
     ai: e => wpick(e, [[35, 'w', { atk: 7, weak: 1 }, 1], [25, 'd', { block: 12 }], [40, 'a', { atk: 12 }]]) },
   tengu: { name: 'Tengu-Rouage', desc: 'Un tengu aux ailes de lames d’engrenage. Très rapide, il frappe en rafales.', elite: true, hp: [70, 76], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre. Frappe en rafales de 4 coups',
     ai: e => [{ atk: 4, times: 4 }, { vig: 3, block: 10 }, { atk: 8, times: 2 }][e.step % 3] },
-  naja: { name: 'Naja-Dynamo', desc: 'Le gardien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
+  naja: { name: 'Naja-Dynamo', desc: 'L’Ancien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 20 }][e.step % 3] },
   fourmi: { name: 'Fourmi-Soudeuse', desc: 'Une fourmi-ouvrière de la Forge, armée d’un chalumeau. Elle attaque en duo de coups brûlants.', hp: [20, 24], atkStyle: 'claw',
     ai: e => wpick(e, [[40, 'm', { atk: 5, times: 2 }], [40, 'v', { atk: 8, vuln: 1 }, 1], [20, 'r', { atk: 5, rust: 'grippe' }, 1]]) },
@@ -3197,7 +3186,7 @@ const ENEMIES = {
     ai: e => wpick(e, [[45, 'w', { atk: 5, weak: 2 }, 1], [55, 'a', { atk: 11 }]]) },
   samourai: { name: 'Samouraï-Scarabée', desc: 'Un scarabée-rhinocéros en armure de samouraï rouillée. Il pare, puis tranche d’un coup terrible.', elite: true, hp: [92, 98], atkStyle: 'scythe', passive: 'Pare puis tranche',
     ai: e => [{ block: 15, atk: 8, rustP: 'talon' }, { atk: 22 }, { atk: 7, times: 3 }][e.step % 3] },
-  mante: { name: 'Mante-Faucheuse', desc: 'La gardienne de la Forge, aux faux en lames de scie. Elle frappe plusieurs fois et devient furieuse quand elle est blessée.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Tous les 3 tours : posture de Contre (chaque Attaque contre elle te renvoie 4 dégâts). Sous 50 % PV : furie (+4 Vigueur, 15 Garde)',
+  mante: { name: 'Mante-Faucheuse', desc: 'L’Ancienne de la Forge, aux faux en lames de scie. Elle frappe plusieurs fois et devient furieuse quand elle est blessée.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Tous les 3 tours : posture de Contre (chaque Attaque contre elle te renvoie 4 dégâts). Sous 50 % PV : furie (+4 Vigueur, 15 Garde)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, vig: 4, block: 15 } : [{ atk: 6, times: 3 }, { block: 12, weak: 1, counter: 4 }, { atk: 19 }][e.step % 3] },
   /* v115 : 2e phase de la Mante (Normal : 50 % PV, Difficile / Cauchemar : 100 %, Facile : pas de 2e phase) */
   mante2: { name: 'Mante-Faucheuse Ardente', phase: 2, desc: 'La Mante a brisé sa carapace rouillée : son cœur de forge brûle à nu et ses quatre faux sont chauffées au rouge. Plus rapide, plus cruelle.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Deuxième phase. Alterne une volée de 3 coups, un coup qui te rend Flétri, et une posture de Contre (5) qui la renforce (+3 Vigueur).',
@@ -3206,7 +3195,7 @@ const ENEMIES = {
   mante3: { name: 'Impératrice de la Rouille', phase: 3, desc: 'Couronnée de cheminées brisées, la Mante a fusionné avec la Forge. Des esprits de rouille tourbillonnent autour d’elle.', boss: true, hp: [128, 134], atkStyle: 'scythe', passive: 'Troisième phase. Alterne 4 coups de faux, une garde qui t’affaiblit et la renforce, un coup écrasant, puis 2 coups qui te rendent Flétri.',
     ai: e => [{ atk: 6, times: 4 }, { block: 20, weak: 1, vig: 2 }, { atk: 24 }, { atk: 10, times: 2, vuln: 1 }][e.step % 4] },
   /* v122 : 2e boss possible de l'acte I (idée de Mehdi) */
-  gorille: { name: 'Gorille-Gatling', desc: 'Un vieux gorille gardien des Racines, dont le bras a été remplacé par une mitrailleuse rotative rouillée. Plus il tire, plus ses rafales s’allongent… jusqu’à ce qu’il doive recharger.', boss: true, hp: [100, 106], atkStyle: 'gatling', fury: 'gorille2', cry: 'グオォォ！',
+  gorille: { name: 'Gorille-Gatling', desc: 'Un vieux gorille, Ancien des Racines, dont le bras a été remplacé par une mitrailleuse rotative rouillée. Plus il tire, plus ses rafales s’allongent… jusqu’à ce qu’il doive recharger.', boss: true, hp: [100, 106], atkStyle: 'gatling', fury: 'gorille2', cry: 'グオォォ！',
     passive: 'Rafales de balles : +1 balle à chaque rafale, jusqu’à ce qu’il recharge (tour sans attaque). Sous 50 % PV : Furie (+3 Vigueur, 12 Garde) et il saute son prochain rechargement',
     ai: e => gorAI(e) },
   gorille2: { name: 'Gorille-Gatling en Furie', desc: 'Fou de rage, le Gorille-Gatling fait chauffer ses canons au rouge. Sa chaudière crache des flammes et ses rafales ne s’arrêtent plus.', boss: true, hp: [100, 106], atkStyle: 'gatling', cry: 'グオォォ！',
@@ -3305,7 +3294,7 @@ const NODE = {
   elite: { k: '鬼', name: 'Élite', col: '#ff7a3c' },
   rest: { k: '焚', name: 'Feu de camp', col: '#e0a040' },
   event: { k: '謎', name: 'Mystère', col: '#8a6ac8' },
-  shop: { k: '市', name: 'Marchande', col: '#3a9a70' },
+  shop: { k: '市', name: 'Marchand', col: '#3a9a70' },
   treasure: { k: '宝', name: 'Trésor', col: '#d2ad5c' },
   boss: { k: '王', name: 'Boss', col: '#ff3a2a' },
 };
@@ -3413,7 +3402,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v156';
+const BUILD_TAG = 'v160';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3444,12 +3433,12 @@ const EVENTS = [
       { label: TR('Fouiller les engrenages', 'Search the gears'), desc: TR('Gagne 60 graines, perds 8 PV.', 'Gain 60 seeds, lose 8 HP.'), go: () => { G.gold += 60; G.hp = Math.max(1, G.hp - 8); return TR('Tu t’entailles la patte, mais les graines sont à toi.', 'You cut your paw, but the seeds are yours.'); } },
       { label: TR('Arracher le cœur', 'Tear out the heart'), desc: TR('Choisis une carte rare, mais ajoute une Écharde de rouille.', 'Choose a rare card, but add a Rust Splinter.'), go: () => { G.deck.push('echarde'); offerCards(3, 'rare', TR('Le cœur de l’automate', 'The Automaton’s Heart')); return null; } },
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Mieux vaut ne pas réveiller ça.', 'Better not to wake that thing.') }] },
-  { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories.'); },
+  { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs : cinq silhouettes autour d’un grand arbre. Cinq, pas quatre.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories: five silhouettes around a great tree. Five, not four.'); },
     choices: () => [
       { label: TR('Danser avec elles', 'Dance with them'), desc: TR('Choisis une carte parmi trois.', 'Choose one card out of three.'), go: () => { offerCards(3, 'event', TR('La danse des lucioles', 'The Firefly Dance')); return null; } },
       { label: TR('Méditer en silence', 'Meditate in silence'), desc: TR('Retire une carte de ton deck.', 'Remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
       { label: TR('Repartir', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Les lucioles s’éteignent une à une.', 'The fireflies go out one by one.') }] },
-  { id: 'forgeron', k: '鍛', get title() { return TR('Le forgeron repenti', 'The Repentant Smith'); }, get text() { return TR('Un vieux blaireau au tablier brûlé martèle une enclume. « J’ai forgé pour la Rouille autrefois. Laisse-moi me racheter. »', 'An old badger in a scorched apron hammers at an anvil. “I once forged for the Rust. Let me make amends.”'); },
+  { id: 'forgeron', k: '鍛', get title() { return TR('Le forgeron repenti', 'The Repentant Smith'); }, get text() { return TR('Un vieux blaireau au tablier brûlé martèle une enclume. « J’ai forgé pour la Rouille autrefois, pour un maître qui ne se posait jamais à terre. Laisse-moi me racheter. »', 'An old badger in a scorched apron hammers at an anvil. “I once forged for the Rust, for a master who never set foot on the ground. Let me make amends.”'); },
     choices: () => [
       { label: TR('Accepter son aide', 'Accept his help'), desc: TR('Reçois un talisman, perds 6 PV maximum.', 'Receive a talisman, lose 6 max HP.'), go: () => { G.maxHp -= 6; G.hp = Math.min(G.hp, G.maxHp); const r = randomRelic(); gainRelic(r); return r ? TR(`Il te remet : ${RELICS[r].name}.`, `He hands you: ${RELICS[r].name}.`) : TR('Il hoche la tête.', 'He nods.'); } },
       { label: TR('Lui acheter du matériel', 'Buy some gear'), desc: TR('Paie 40 graines : +1 talisman.', 'Pay 40 seeds: +1 talisman.'), ok: G.gold >= 40, go: () => { G.gold -= 40; const r = randomRelic(); gainRelic(r); return r ? TR(`Tu repars avec : ${RELICS[r].name}.`, `You leave with: ${RELICS[r].name}.`) : TR('Il n’a plus rien.', 'He has nothing left.'); } },
@@ -3535,7 +3524,7 @@ const UNLOCK_ORDER = ['kaze', 'wawa', 'hana', 'hiko'];
 let UNL = 1; try { const u = parseInt(localStorage.getItem('sylvaria_unl'), 10); if (u >= 1 && u <= 4) UNL = u; } catch (e) {}
 function isUnl(id) { return DEV || UNLOCK_ORDER.indexOf(id) < UNL; }
 function unlockNext() { if (UNL >= UNLOCK_ORDER.length) return null; UNL++; try { localStorage.setItem('sylvaria_unl', String(UNL)); } catch (e) {} return UNLOCK_ORDER[UNL - 1]; }
-function unlockHint(id) { const i = UNLOCK_ORDER.indexOf(id); return i === UNL ? TR(`Termine le jeu une fois, dans n’importe quelle difficulté, pour débloquer ${HEROES[id].name}.`, `Finish the game once, on any difficulty, to unlock ${HEROES[id].name}.`) : TR(`Se débloque après ${HEROES[UNLOCK_ORDER[i - 1]].name}.`, `Unlocks after ${HEROES[UNLOCK_ORDER[i - 1]].name}.`); }
+function unlockHint(id) { const i = UNLOCK_ORDER.indexOf(id); return i === UNL ? TR(`La Rouille retient ${HEROES[id].name}. Termine le jeu une fois, dans n’importe quelle difficulté, pour libérer ${HEROES[id].name}.`, `The Rust holds ${HEROES[id].name} captive. Finish the game once, on any difficulty, to free ${HEROES[id].name}.`) : TR(`La Rouille retient ${HEROES[id].name}. Libère d’abord ${HEROES[UNLOCK_ORDER[i - 1]].name}.`, `The Rust holds ${HEROES[id].name} captive. Free ${HEROES[UNLOCK_ORDER[i - 1]].name} first.`); }
 const SAVE_KEY = 'sylvaria_run';
 function saveRun(pending) {
   if (!G || !G.map) return;
@@ -4252,18 +4241,18 @@ i18nObj(ENEMIES, {
   marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+3 Vigor, 10 Guard). If its mother falls, it runs away' },
   louveteau: { name: 'Rusty Wolf Cub', desc: 'A young, half-rusted wolf, called for help by the Iron Wolf.' },
   crapaud: { name: 'Bolt Toad', desc: 'A boiler toad that spits rusty slime. It makes you Withered: you take 50% more damage.', passive: 'Its slime makes you Withered' },
-  corbeau: { name: 'Cog Crow', desc: 'Crows with gear wings. They attack in groups, with quick little pecks.', passive: 'Flying: 3 hits knock it to the ground' },
+  corbeau: { name: 'Cog Crow', desc: 'Crows with gear wings. They attack in groups, with quick little pecks. No one knows who they report to.', passive: 'Flying: 3 hits knock it to the ground' },
   taupe: { name: 'Drill Mole', desc: 'A mole whose claws were replaced with a rusty drill. It digs in to protect itself, then bursts out.', passive: 'Digs: Guard every other turn' },
-  sanglier: { name: 'Locomotive Boar', desc: 'The guardian of the Roots, a huge boiler boar. It builds up pressure, then charges in a straight line.', passive: 'Every 3 turns: devastating Charge. Goes into a Fury if its piglet falls' },
+  sanglier: { name: 'Locomotive Boar', desc: 'The Elder of the Roots, a huge boiler boar. It builds up pressure, then charges in a straight line.', passive: 'Every 3 turns: devastating Charge. Goes into a Fury if its piglet falls' },
   kappa: { name: 'Pump Kappa', desc: 'A kappa whose head dish became a steam pump. It sprays you with oil that numbs you.', passive: 'Its oil makes you Numb' },
   tengu: { name: 'Cog Tengu', desc: 'A tengu with wings of gear blades. Very fast, it strikes in flurries.', passive: 'Flying: 3 hits knock it to the ground. Strikes in flurries of 4 hits' },
-  naja: { name: 'Dynamo Cobra', desc: 'The guardian of the Bamboo Grove, a giant serpent wrapped in electric cables. It numbs you, then strikes.', passive: 'Overload every 3 turns: on your next turn, only one card type can be played. Below 50% HP: overcharge (+4 Vigor, the type is reversed)' },
+  naja: { name: 'Dynamo Cobra', desc: 'The Elder of the Bamboo Grove, a giant serpent wrapped in electric cables. It numbs you, then strikes.', passive: 'Overload every 3 turns: on your next turn, only one card type can be played. Below 50% HP: overcharge (+4 Vigor, the type is reversed)' },
   fourmi: { name: 'Welder Ant', desc: 'A worker ant from the Forge, armed with a blowtorch. It attacks with pairs of burning blows.' },
   lanterne: { name: 'Haunted Lantern', desc: 'An old paper lantern possessed by the Rust. Its cold light numbs you.', passive: 'Its glow makes you Numb' },
   samourai: { name: 'Samurai Beetle', desc: 'A rhinoceros beetle in rusted samurai armor. It parries, then cuts with a terrible blow.', passive: 'Parries, then slashes' },
-  mante: { name: 'Reaper Mantis', desc: 'The guardian of the Forge, with scythes made of saw blades. It strikes several times and goes into a frenzy when wounded.', passive: 'Every 3 turns: Counter stance (each Attack against it deals 4 damage back to you). Below 50% HP: frenzy (+4 Vigor, 15 Guard)' },
+  mante: { name: 'Reaper Mantis', desc: 'The Elder of the Forge, with scythes made of saw blades. It strikes several times and goes into a frenzy when wounded.', passive: 'Every 3 turns: Counter stance (each Attack against it deals 4 damage back to you). Below 50% HP: frenzy (+4 Vigor, 15 Guard)' },
   mante2: { name: 'Blazing Reaper Mantis', desc: 'The Mantis has shattered its rusty shell: its forge heart burns in the open and its four scythes glow red-hot. Faster, crueler.', passive: 'Second phase. Alternates a 3-hit flurry, a blow that makes you Withered, and a Counter stance (5) that strengthens it (+3 Vigor).' },
-  gorille: { name: 'Gatling Gorilla', desc: 'An old gorilla guardian of the Roots whose arm has been replaced by a rusty rotary machine gun. The more it fires, the longer its bursts get… until it has to reload.', passive: 'Bullet bursts: +1 bullet with each burst, until it reloads (a turn without attacking). Below 50% HP: Fury (+3 Vigor, 12 Guard) and it skips its next reload' },
+  gorille: { name: 'Gatling Gorilla', desc: 'An old gorilla, an Elder of the Roots, whose arm has been replaced by a rusty rotary machine gun. The more it fires, the longer its bursts get… until it has to reload.', passive: 'Bullet bursts: +1 bullet with each burst, until it reloads (a turn without attacking). Below 50% HP: Fury (+3 Vigor, 12 Guard) and it skips its next reload' },
   gorille2: { name: 'Raging Gatling Gorilla', desc: 'Mad with rage, the Gatling Gorilla heats its barrels red-hot. Its boiler spits flames and its bursts never stop.', passive: 'Fury: burning bursts, +1 bullet with each burst. Skips its next reload' },
   mante3: { name: 'Rust Empress', desc: 'Crowned with broken chimneys, the Mantis has fused with the Forge. Rust spirits swirl around her.', passive: 'Third phase. Alternates 4 scythe strikes, a guard that weakens you and strengthens her, a crushing blow, then 2 strikes that make you Withered.' },
   ecureuil: { name: 'Grenadier Squirrel', desc: 'A helmeted squirrel that traded its acorns for rusty grenades. It pulls the pin, counts… and throws.', passive: 'Grenade: it pulls the pin one turn, the grenade explodes the next (10). If it falls first, the grenade slips and hurts its allies (6)' },
@@ -4305,7 +4294,7 @@ i18nObj(SEASONS, [
   { name: 'Autumn', effect: 'Your Guard cards +2' },
   { name: 'Winter', effect: 'Enemy attacks −2' },
 ], ['name', 'effect']);
-i18nMap(MERCHANT_LINES, ['“Heh heh heh… Everything is for sale, little Guardian.”', '“Seeds? Show me some seeds! Heh heh!”', '“This one? I found it on a machine. It didn’t need it anymore. Heh heh.”', '“A friend’s price! Well… almost. Ha ha ha!”', '“The Rust is bad for your health, but excellent for business.”']);
+i18nMap(MERCHANT_LINES, ['“Heh heh heh… Everything is for sale, little Guardian.”', '“Seeds? Show me some seeds! Heh heh!”', '“This one? I found it on a machine. It didn’t need it anymore. Heh heh.”', '“A friend’s price! Well… almost. Ha ha ha!”', '“The Rust is bad for your health, but excellent for business.”', '“That talisman? A big black bird traded it to me. Pays in metal, never in seeds. Heh heh.”', '“Me, I don’t pick sides. The forest, the Rust… everyone needs a merchant.”']);
 
 /* ===================== OBJETS À USAGE UNIQUE (v99) =====================
    Sacoche de 3 places (G.bag = [{ id, age }]). Un objet par tour maximum, sans coût de Sève.
@@ -4879,7 +4868,7 @@ Object.assign(MECH, {
       const id = it.rust || it.rustP, perm = !!(it.rustP && !e.rustDone); if (perm) { e.rustDone = 1; G.deck.push(id); }
       G.discard.push({ uid: uid(), id }); const nm = CARDS[id].name;
       fxQ.push({ k: 'pbuff', s: '+' + nm }); const pb = $('#player .body'); if (pb) { const pc = center(pb); vBurst(pc.x, pc.y - 20, { n: 16, color: '#c8703a', speed: 110, size: 6, dur: 800, shape: 'shard' }); }
-      hint(perm ? TR(`${e.def.name} t’inflige une carte Rouille : <b>${nm}</b> rejoint ton deck (enlève-la chez la marchande ou au feu de camp).`, `${e.def.name} curses you with a Rust card: <b>${nm}</b> joins your deck (remove it at the merchant or the campfire).`) : TR(`${e.def.name} glisse <b>${nm}</b> dans ta défausse pour ce combat.`, `${e.def.name} slips <b>${nm}</b> into your discard pile for this fight.`));
+      hint(perm ? TR(`${e.def.name} t’inflige une carte Rouille : <b>${nm}</b> rejoint ton deck (enlève-la chez Ricanou ou au feu de camp).`, `${e.def.name} curses you with a Rust card: <b>${nm}</b> joins your deck (remove it at the merchant or the campfire).`) : TR(`${e.def.name} glisse <b>${nm}</b> dans ta défausse pour ce combat.`, `${e.def.name} slips <b>${nm}</b> into your discard pile for this fight.`));
     }
     if (it.pburn) { G.pburn = (G.pburn || 0) + it.pburn; fxQ.push({ k: 'pbuff', s: TR('Brûlure ' + G.pburn, 'Burn ' + G.pburn) }); }
     if (it.blind) { G.blind = it.blind; fxQ.push({ k: 'pbuff', s: TR('Ébloui', 'Dazzled') }); }
@@ -5696,6 +5685,106 @@ function cycWinHTML() {
   return `<div class="unlockbox night cycwin"><div class="ua nk">環</div><div><small>${c.next ? TR('Nouveau Cycle débloqué', 'New Cycle unlocked') : TR('Tous les Cycles vaincus !', 'All Cycles conquered!')}</small><b>${c.next ? `${HEROES[G.hero].name} · Cycle ${c.next}` : `${HEROES[G.hero].name} · Cycle 15`}</b><span>${c.next ? cycRule(c.next) : ''}${rw ? ' ' + rw : ''}</span></div></div>`;
 }
 
+/* ---------------- v157 : scénario (lore, dialogues des Anciens, purification, fins) ---------------- */
+const HERO_LORE = {
+  kaze: ['Le seul Gardien à avoir échappé à la Rouille. Il a juré de ramener les trois autres.', 'The only Guardian who escaped the Rust. He swore to bring the other three home.'],
+  wawa: ['Enchaîné sous les Racines, il a tenu bon. Tant qu’il est debout, personne ne passe.', 'Chained beneath the Roots, he held firm. While he stands, no one gets through.'],
+  hana: ['Enfermée dans une serre d’acier, elle a gardé une graine sous son aile. Même la Rouille peut refleurir.', 'Locked in a steel greenhouse, she kept one seed under her wing. Even the Rust can bloom again.'],
+  hiko: ['Jeté dans les fourneaux de la Forge, il y a vu, tout au fond, une ombre aux ailes de fer.', 'Thrown into the Forge’s furnaces, he saw, deep inside, a shadow with iron wings.'],
+};
+const heroLore = id => HERO_LORE[id] ? TR(HERO_LORE[id][0], HERO_LORE[id][1]) : '';
+const FREED_LINE = {
+  wawa: ['« Tu as mis le temps, petit chat. Allez, on y retourne. »', '“Took you long enough, little cat. Come on, back we go.”'],
+  hana: ['« Merci. J’ai gardé une graine pour toi… et pour eux. »', '“Thank you. I kept a seed for you… and for them.”'],
+  hiko: ['« Il y a quelqu’un d’autre dans la Forge. Quelqu’un qui vole. »', '“There’s someone else in the Forge. Someone who flies.”'],
+};
+const freedLine = id => FREED_LINE[id] ? `<em class="freed">${TR(FREED_LINE[id][0], FREED_LINE[id][1])}</em>` : '';
+
+/* Répliques des Anciens : avant le combat (pre) et une fois purifiés (pure) */
+const BOSS_TALK = {
+  sanglier: { pre: ['« Ffshhh… La pression monte… Personne ne touche à mon petit ! »', '“Fffshhh… The pressure’s rising… No one touches my little one!”'],
+    freed: ['« Tu as libéré mon petit ? Alors pourquoi mes roues refusent-elles de s’arrêter ? »', '“You freed my little one? Then why won’t my wheels stop turning?”'],
+    pure: ['« Le feu de ma chaudière s’éteint… Je me souviens, maintenant. J’étais l’Ancien des Racines. Une ombre aux ailes noires m’a promis la force de protéger les miens. Elle a menti. »', '“The fire in my boiler is going out… I remember now. I was the Elder of the Roots. A shadow with black wings promised me the strength to protect my own. It lied.”'] },
+  gorille: { pre: ['« GROAAH ! La forêt ne m’a jamais remercié. La machine, elle, ne me lâche jamais. »', '“GROAAH! The forest never thanked me. The machine, at least, never lets me go.”'],
+    pure: ['« Mon bras… il ne tire plus. Merci, petit Gardien. Méfie-toi des plumes noires, dans la Bambouseraie. »', '“My arm… it doesn’t fire anymore. Thank you, little Guardian. Beware of black feathers in the Bamboo Grove.”'] },
+  naja: { pre: ['« Ssss… Tant de courant… Je ne sens plus mes écailles, seulement l’électricité. Approche. »', '“Ssss… So much current… I can’t feel my scales anymore, only the electricity. Come closer.”'],
+    pure: ['« Le silence… enfin. Ces câbles, tu sais… ils tombaient du ciel. »', '“Silence… at last. Those cables, you know… they fell from the sky.”'] },
+  elephant: { pre: ['« Pfouuu ! Bois, petit Gardien ! Bois comme j’ai bu, et tu oublieras tout ! »', '“Pfwooo! Drink, little Guardian! Drink like I drank, and you’ll forget everything!”'],
+    pure: ['« Je n’ai plus soif. Pour la première fois depuis des saisons… La Forge t’attend. Et lui aussi. »', '“I’m not thirsty anymore. For the first time in seasons… The Forge is waiting for you. And so is he.”'] },
+  mante: { pre: ['« Tu as libéré les autres Anciens. Ils étaient faibles. Moi, j’ai choisi la Rouille. »', '“You freed the other Elders. They were weak. I chose the Rust.”'],
+    pure: ['« Mes faux… se brisent. Il m’avait couronnée. Il m’avait dit que la forêt serait à nous. Où est-il, maintenant ? »', '“My scythes… are breaking. He crowned me. He told me the forest would be ours. Where is he now?”'] },
+  lion: { pre: ['« GAOOO ! Le trône de la Forge est à moi ! Brûle avec le reste ! »', '“GRAAAH! The throne of the Forge is mine! Burn with the rest!”'],
+    pure: ['« Ma crinière… redevient d’or. J’étais un roi, autrefois. Pas le jouet d’un oiseau de fer. »', '“My mane… turns gold again. I was a king, once. Not the plaything of an iron bird.”'] },
+};
+const HERO_REPLY = {
+  kaze: ['« Je suis plus rapide que ta Rouille. »', '“I’m faster than your Rust.”'],
+  wawa: ['« Je ne bougerai pas d’ici. »', '“I’m not moving from this spot.”'],
+  hana: ['« Je vais te rendre tes fleurs. »', '“I’ll give you back your flowers.”'],
+  hiko: ['« Mon feu brûle plus fort que le tien. »', '“My fire burns hotter than yours.”'],
+};
+/* Lignes de passage entre les actes (après la purification) */
+const ACT_LINES = [null,
+  ['La brume se lève sur la Bambouseraie. Les bambous grincent comme des tuyaux.', 'The mist rises over the Bamboo Grove. The bamboo creaks like pipes.'],
+  ['Au loin, les cheminées de la Forge crachent une fumée orange. Une plume noire tombe à tes pieds.', 'In the distance, the Forge’s chimneys spit orange smoke. A black feather falls at your feet.']];
+
+/* Bulle de dialogue par-dessus le combat : touche pour passer à la suivante */
+function storyShow(steps, done) {
+  const old = document.getElementById('story'); if (old) old.remove();
+  if (!steps.length) { if (done) done(); return; }
+  const el = document.createElement('div'); el.id = 'story'; el.className = 'story'; let i = 0;
+  const draw = () => { const s = steps[i]; el.innerHTML = `<div class="stbox${s.hero ? ' hero' : ''}${s.cls ? ' ' + s.cls : ''}" style="--hc:${s.col || '#d2ad5c'}"><div class="stpic">${s.pic || ''}</div><div class="sttxt"><b>${s.name}</b><p>${s.text}</p><small>${TR('Touche pour continuer', 'Tap to continue')}</small></div></div>`; };
+  const next = ev => { ev.preventDefault(); ev.stopPropagation(); i++; if (i >= steps.length) { el.remove(); if (done) done(); } else draw(); };
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(t => el.addEventListener(t, ev => ev.stopPropagation(), { passive: false }));
+  el.addEventListener('click', next);
+  draw(); (document.getElementById('stage') || document.body).appendChild(el);
+}
+function bossTalk(k) {
+  const T = BOSS_TALK[k]; if (!T || !ENEMIES[k]) return;
+  const H = HEROES[G.hero], L = k === 'sanglier' && G.boarFreed && T.freed ? T.freed : T.pre, R = HERO_REPLY[G.hero];
+  let pic = ''; try { pic = ART[k] ? ART[k]() : ''; } catch (e) {}
+  const steps = [{ name: ENEMIES[k].name, text: TR(L[0], L[1]), pic, col: '#ff5a3c' }];
+  if (R) steps.push({ name: H.name, text: TR(R[0], R[1]), pic: artHero(), col: H.color, hero: true });
+  storyShow(steps);
+}
+/* à la victoire contre un boss : on note qui a été purifié */
+function bossDown() {
+  const k = bossKey(); G.beaten = (G.beaten || []).filter(x => x !== k).concat([k]); G.lastPure = k;
+  const b = (G.enemies || []).find(e => e.def && e.def.boss); G.finalForm = b ? b.key : k;
+}
+function purifyTalk() {
+  const k = G.lastPure, T = k && BOSS_TALK[k]; if (!T || !ENEMIES[k]) return;
+  let pic = ''; try { pic = ART[k] ? ART[k]() : ''; } catch (e) {}
+  const steps = [{ name: '浄 ' + ENEMIES[k].name, text: `<em>${TR(T.pure[0], T.pure[1])}</em>`, pic, col: '#9fe0c0', cls: 'pure' }];
+  const A = G.phase === 'reward' ? ACT_LINES[G.act || 0] : null;
+  if (A) steps.push({ name: ACT_NAMES[G.act || 0], text: TR(A[0], A[1]), pic: artHero(), col: HEROES[G.hero].color, hero: true });
+  if (G.phase === 'win') endingSteps().forEach(x => steps.push(x));
+  storyShow(steps);
+}
+/* Fins : Anciens réellement battus + fin propre au Gardien + vraie fin (Impératrice de la Rouille) */
+const ART_FR = { sanglier: 'le ', gorille: 'le ', naja: 'le ', elephant: 'l’', mante: 'la ', lion: 'le ' };
+const HERO_END = {
+  kaze: ['Kaze court jusqu’au sommet du Grand Arbre. Pour la première fois depuis longtemps, le vent de Kazemori sent les fleurs.', 'Kaze runs to the top of the Great Tree. For the first time in a long while, the wind of Kazemori smells of flowers.'],
+  wawa: ['Wawa s’assoit au pied des Racines et ferme les yeux. La terre ne tremble plus : elle respire.', 'Wawa sits down at the foot of the Roots and closes his eyes. The earth no longer shakes: it breathes.'],
+  hana: ['Hana plante sa dernière graine dans les cendres de la Forge. Au matin, une pousse verte perce la rouille.', 'Hana plants her last seed in the ashes of the Forge. By morning, a green shoot breaks through the rust.'],
+  hiko: ['Hiko éteint le dernier fourneau d’un souffle. Dans la fumée qui s’en va, il croit voir deux ailes noires s’éloigner.', 'Hiko puts out the last furnace with one breath. In the drifting smoke, he thinks he sees two black wings flying away.'],
+};
+function endingText() {
+  const B = (G.beaten || []).filter(k => ENEMIES[k]);
+  const list = B.length >= 2 ? B.map(k => TR(ART_FR[k] || 'le ', 'the ') + ENEMIES[k].name).join(', ').replace(/, ([^,]*)$/, TR(' et $1', ' and $1')) : '';
+  let t = list ? TR(`Les Anciens sont libérés : ${list}. `, `The Elders are freed: ${list}. `) : TR('Les Anciens sont libérés. ', 'The Elders are freed. ');
+  return t.trim();
+}
+/* Scène de fin en bulles : Grand Arbre + fin du Gardien, puis la Rouille qui dort… ou Kurogane (vraie fin) */
+function endingSteps() {
+  const H = HEROES[G.hero], E = HERO_END[G.hero], st = [];
+  st.push({ name: H.name, text: TR('La Forge s’éteint et la Sève remonte dans le Grand Arbre. ', 'The Forge goes dark and the Sap flows back up the Great Tree. ') + (E ? TR(E[0], E[1]) : ''), pic: artHero(), col: H.color, hero: true });
+  if (G.finalForm === 'mante3') {
+    st.push({ name: '？？？', text: TR('Une ombre se pose sur la plus haute cheminée : un grand corbeau aux plumes de fer. « Bien joué, petit Gardien. Tu as fait ce que je n’ai pas su faire. »', 'A shadow lands on the tallest chimney: a great crow with iron feathers. “Well done, little Guardian. You did what I could not.”'), pic: '<span class="stk">烏</span>', col: '#9aa4b8' });
+    st.push({ name: 'Kurogane', text: TR('« Le jour où tu seras prêt, viens me trouver dans le ciel. » Le cinquième Gardien déploie ses ailes de métal et s’envole.', '“When you are ready, come and find me in the sky.” The fifth Guardian spreads his metal wings and flies away.'), pic: '<span class="stk">黒鉄</span>', col: '#9aa4b8' });
+  } else st.push({ name: 'Kazemori', text: TR('Mais la Rouille n’est pas morte : elle dort. Au prochain printemps, elle reviendra plus forte.', 'But the Rust is not dead: it sleeps. Next spring, it will return stronger.'), pic: '<span class="stk">錆</span>', col: '#c87a4a' });
+  return st;
+}
+
 /* ===================== CARD ANIMATIONS ===================== */
 function center(el) { const a = $('#stage').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - a.left + r.width / 2) / scaleNow, y: (r.top - a.top + r.height / 2) / scaleNow }; }
 const tr = (x, y = 0, r = 0, s = 1) => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})` });
@@ -6329,14 +6418,15 @@ function winFight0() {
   if (G.deck.some(id => baseId(id) === 'pousse')) G.pousse = (G.pousse || 0) + (G.fightKind === 'combat' ? 1 : 2);
   const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) ), G.maxHp - G.hp); G.hp += healed;
   if (G.fightKind === 'boss') {
-    if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); return; }
+    bossDown();
+    if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); if (!G.daily) purifyTalk(); return; }
     G.act = (G.act || 0) + 1; const h2 = CYC(14) ? 0 : G.maxHp - G.hp; G.hp += h2;
     const gold = Math.round(rnd(70, 90) * DF().gold); G.gold += gold;
     G.map = genMap(); G.floor = 0;
     const nc = has('collieravare') ? 2 : 3; let cards = rollCards(nc, 'legend'); if (cards.length < nc) cards = cards.concat(rollCards(nc - cards.length, 'rare'));
     G.reward = { cards, boss: true, relics: bossRelics(), relic: null, gold, heal: healed + h2, title: ACT_NAMES[G.act], k: ['壱', '弐', '参'][G.act] };
     giveRewardItem('boss', itemSid);
-    G.phase = 'reward'; render(); return;
+    G.phase = 'reward'; render(); if (!G.daily) purifyTalk(); return;
   }
   const elite = G.fightKind === 'elite';
   const gold = has('bourseperce') && !elite ? 0 : Math.round((elite ? rnd(30, 42) : rnd(14, 22)) * DF().gold) + (has('bourse') ? 15 : 0); G.gold += gold;
@@ -6362,7 +6452,7 @@ function enterNode0(id) {
   if (n.type === 'combat' && !G.fights && TUTO.need && !G.daily) tutoStartFight();
   else if (n.type === 'combat') startFight(n.f === 0 ? pick(ENC.first) : pick(ENC[zone]), pick(FIGHT_NAMES[zone]), 'combat');
   else if (n.type === 'elite') startFight(pick(ENC['elite' + (G.act || 0)]), TR('Repaire de l’élite', 'Elite\'s Lair'), 'elite');
-  else if (n.type === 'boss') startFight([bossKey()].concat((G.act || 0) === 0 && bossKey() === 'sanglier' && !G.boarFreed ? ['marcassin'] : []), bossPlace(), 'boss');
+  else if (n.type === 'boss') { startFight([bossKey()].concat((G.act || 0) === 0 && bossKey() === 'sanglier' && !G.boarFreed ? ['marcassin'] : []), bossPlace(), 'boss'); if (!G.daily) bossTalk(bossKey()); }
   else if (n.type === 'rest') { G.phase = 'rest'; render(); }
   else if (n.type === 'event') { G.seen = G.seen || []; const fit = e => (e.act == null || e.act === (G.act || 0)) && (!e.boss || e.boss === bossKey()); let L = EVENTS.filter(e => fit(e) && !G.seen.includes(e.id)); if (!L.length) L = EVENTS.filter(e => fit(e) && e.act == null); const ev = pick(L); G.seen.push(ev.id); G.event = { id: ev.id, result: null }; G.phase = 'event'; render(); }
   else if (n.type === 'shop') openShop();
@@ -6598,7 +6688,7 @@ function render() {
     html = `<div class="veil" style="background:radial-gradient(ellipse at 60% 45%, #0003, #000c 80%)">
       <button class="hero-full" data-act="title-hero" aria-label="${TR('Voir un autre Gardien', 'See another Guardian')}"><div class="hf-art">${artHero(TITLE_HEROES[titleHero])}</div><div class="hf-tag" style="--hc:${HEROES[TITLE_HEROES[titleHero]].color}"><b>${HEROES[TITLE_HEROES[titleHero]].name}</b> ${HEROES[TITLE_HEROES[titleHero]].title}${cycWon(TITLE_HEROES[titleHero]) > 0 ? ` <span class="cyctag">Cycle ${cycWon(TITLE_HEROES[titleHero])}</span>` : ''}<small>${isUnl(TITLE_HEROES[titleHero]) ? '' : TR('À débloquer · ', 'Locked · ')}${TR('Touche pour voir un autre Gardien', 'Tap to see another Guardian')}</small></div></button><div class="vert l">森の守護者</div>
       <div class="side"><div class="logo" data-act="logo">KAZEMORI</div>${slotChipHTML()}${TESTER ? `<div class="testbar"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
-        ${langPickHTML()}<p class="lead">${TR('Quatre Gardiens de la forêt contre la Rouille. Choisis ton chemin à travers les Racines, la Bambouseraie et la Forge, construis ton deck et abats la Mante-Faucheuse.', 'Four Guardians of the forest against the Rust. Choose your path through the Roots, the Bamboo Grove and the Forge, build your deck and bring down the Reaper Mantis.')}</p>
+        ${langPickHTML()}<p class="lead">${TR('Née des déchets d’une Forge humaine, la Rouille boit la Sève du Grand Arbre de Kazemori. Elle a corrompu les Anciens et capturé les Gardiens. Un seul s’est échappé : libère la forêt.', 'Born from the waste of a human Forge, the Rust drinks the Sap of Kazemori’s Great Tree. It has corrupted the Elders and captured the Guardians. Only one escaped: free the forest.')}</p>
         <div class="rules">${TR('<div><b>Sève</b>3 points par tour pour jouer tes cartes.</div><div><b>Rafale</b>La 3e carte de chaque tour a ses effets ×1,5.</div><div><b>Saisons</b>Elles tournent tous les 3 tours et se suivent d’un combat à l’autre. Chacune donne un bonus, et les cartes Saison changent d’effet.</div><div><b>Chemins</b>Après chaque étape, choisis ta route : combat, mystère, marchand…</div>', '<div><b>Sap</b>3 points per turn to play your cards.</div><div><b>Gust</b>The 3rd card of each turn has its effects ×1.5.</div><div><b>Seasons</b>They turn every 3 turns and carry over from one fight to the next. Each gives a bonus, and Season cards change their effect.</div><div><b>Paths</b>After each step, choose your route: fight, mystery, merchant…</div>')}</div>
         <div class="diffpick"><span>${TR('Difficulté', 'Difficulty')}</span>${Object.entries(DIFFS).map(([k, D]) => diffLocked(k) ? `<button class="locked" data-act="diff" data-k="${k}" aria-label="${D.name}${TR(' : verrouillé', ': locked')}">${ICON.lock}${D.name}</button>` : `<button class="${DIFF === k ? 'on' : ''}" data-act="diff" data-k="${k}">${D.name}</button>`).join('')}<small>${DIFFS[DIFF].desc}</small></div>${(() => { const s = readSave(); if (!s) return `<button class="cta" data-act="start">${TR('Commencer', 'Start')}</button>`; const H = HEROES[s.G.hero]; return `<div class="controw"><button class="cta" data-act="continue">${TR('Continuer', 'Continue')}<small>${H.name} · ${TR('acte', 'act')} ${(s.G.act || 0) + 1}, ${TR('étage', 'floor')} ${(s.G.floor || 0) + 1} · ${s.G.hp}/${s.G.maxHp} ${TR('PV', 'HP')}</small></button><button class="cta ghost" data-act="start">${TR('Nouvelle partie', 'New game')}</button></div>`; })()}${dailyBtnHTML()}</div>${devAsk ? `<div class="devask"><b>${DEV ? TR('Désactiver le mode super dev', 'Turn off super dev mode') : TR('Activer le mode super dev', 'Turn on super dev mode')}</b><input id="devcode" type="password" placeholder="${TR('Code secret', 'Secret code')}" autocomplete="off"><div><button class="cta" data-act="dev-ok">${TR('Valider', 'Confirm')}</button><button class="cta ghost" data-act="dev-no">${TR('Annuler', 'Cancel')}</button></div></div>` : ''}</div>`;
   } else if (ph === 'daily') { setZone('racines'); html = dailyHTML();
@@ -6606,8 +6696,8 @@ function render() {
   } else if (ph === 'select') {
     setZone('racines');
     html = `<div class="veil select"><div class="bigtitle sm"><span class="k">選</span>${TR('Choisis ton Gardien', 'Choose your Guardian')}</div>
-      <div class="heroes">${Object.entries(HEROES).map(([id, H]) => `<button class="htile${isUnl(id) ? '' : ' locked'}" data-act="hero" data-id="${id}" style="--hc:${H.color}"${isUnl(id) ? '' : ' aria-disabled="true"'}>${isUnl(id) ? '' : `<div class="lockv">${ICON.lock}<b>${TR('Verrouillé', 'Locked')}</b><span>${unlockHint(id)}</span></div>`}
-        <div class="hart">${artHero(id)}</div><div class="hk">${H.k}</div>
+      <div class="heroes">${Object.entries(HEROES).map(([id, H]) => `<button class="htile${isUnl(id) ? '' : ' locked'}" data-act="hero" data-id="${id}" style="--hc:${H.color}"${isUnl(id) ? '' : ' aria-disabled="true"'}>${isUnl(id) ? '' : `<div class="lockv">${ICON.lock}<b>${TR('Captif', 'Captive')}</b><span>${unlockHint(id)}</span></div>`}
+        <div class="hart">${artHero(id)}<p class="hlore">${heroLore(id)}</p></div><div class="hk">${H.k}</div>
         <div class="hname">${H.name}<small>${H.animal} · ${H.title}</small></div>${isUnl(id) ? (() => { const X = xpBar(id); return `<div class="hlv"><b>${TR('Niv.', 'Lv.')} ${X.l}</b><span class="xpbar"><i style="width:${X.p}%"></i></span>${cycTileHTML(id)}</div>`; })() : ''}
         <div class="hstat">${ICON.heart}${H.hp + DIFFS[DIFF].hp} ${TR('PV', 'HP')} · ${poolFor(id).length + 2} ${TR('cartes', 'cards')}</div>
         <p>${H.pitch}</p><ul>${H.styles.map(s => `<li>${s}</li>`).join('')}</ul>
@@ -6677,8 +6767,8 @@ function render() {
     const win = ph === 'win'; const H = HEROES[G.hero];
     html = topbar(win ? TR('Victoire', 'Victory') : TR('Défaite', 'Defeat')) + `<div class="veil"><div class="hero-full${!win && IMG[G.hero + '_ko'] ? ' ko' : ''}">${!win && IMG[G.hero + '_ko'] ? `<img class="kz-img" src="${IMG[G.hero + '_ko']}" alt="${H.name}" draggable="false">` : artHero()}</div>
       <div class="side"><div class="bigtitle"><span class="k">${win ? '浄' : '敗'}</span>${win ? TR('Purifié', 'Purified') : G.abandoned ? TR('Abandon', 'Abandoned') : TR('Défaite', 'Defeat')}</div>
-        <p class="lead">${win && G.daily ? TR(`Défi relevé : le gardien des Racines est libéré. ${H.name} termine avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, `Challenge met: the guardian of the Roots is freed. ${H.name} ends with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : win ? TR(`Les trois gardiens corrompus sont libérés : le Sanglier, le Naja et la Mante-Faucheuse. La Forge s’éteint. ${H.name} termine la run avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, `The three corrupted guardians are freed: the Boar, the Cobra and the Reaper Mantis. The Forge goes dark. ${H.name} ends the run with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : TR(`${H.name} ${G.abandoned ? 'abandonne' : 'tombe'} à l’acte ${(G.act || 0) + 1} sur 3 (étage ${G.floor + 1} sur ${FLOORS + 1}), après ${G.fights} combat${G.fights > 1 ? 's' : ''} gagné${G.fights > 1 ? 's' : ''}. La Rouille gagne du terrain, mais chaque run t’en apprend un peu plus.`, `${H.name} ${G.abandoned ? 'gives up' : 'falls'} in act ${(G.act || 0) + 1} of 3 (floor ${G.floor + 1} of ${FLOORS + 1}), after ${G.fights} fight${G.fights > 1 ? 's' : ''} won. The Rust gains ground, but every run teaches you a little more.`)}</p>
-        ${win && G.newUnlock ? `<div class="unlockbox" style="--hc:${HEROES[G.newUnlock].color}"><div class="ua">${artHero(G.newUnlock)}</div><div><small>${TR('Nouveau Gardien débloqué', 'New Guardian unlocked')}</small><b>${HEROES[G.newUnlock].name}</b><span>${HEROES[G.newUnlock].animal} · ${HEROES[G.newUnlock].title}</span></div></div>` : ''}${win && G.newNightmare ? `<div class="unlockbox night"><div class="ua nk">霧</div><div><small>${TR('Nouveau mode débloqué', 'New mode unlocked')}</small><b>${DIFFS.cauchemar.name}</b><span>${TR('Carte cachée dans la brume, ennemis plus forts, Mante en 3 phases', 'Map hidden in the mist, stronger enemies, 3-phase Mantis')}</span></div></div>` : ''}${win ? cycWinHTML() : ''}${G.xpRes ? (() => { const R = G.xpRes, X = xpBar(G.hero); return `<div class="xpbox" style="--hc:${H.color}"><div class="hpl"><b>+${R.gain} XP</b><span>${H.name} · ${TR('niveau', 'level')} ${X.l}${R.after > R.before ? ` <em class="lvup">${TR('Niveau supérieur !', 'Level up!')}</em>` : ''}</span></div><div class="xpbar"><i style="width:${X.p}%"></i></div>${R.news.map(u => `<div class="xpnew">${unlockText(u)}</div>`).join('')}</div>`; })() : ''}${G.daily ? dailyEndHTML() : `<button class="cta" data-act="restart">${TR('Nouvelle run', 'New run')}</button>`}</div></div>`;
+        <p class="lead">${win && G.daily ? TR(`Défi relevé : l’Ancien des Racines est libéré. ${H.name} termine avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, `Challenge met: the Elder of the Roots is freed. ${H.name} ends with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : win ? endingText() + TR(` ${H.name} termine la run avec ${G.hp}/${G.maxHp} PV, ${G.deck.length} cartes et ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`, ` ${H.name} ends the run with ${G.hp}/${G.maxHp} HP, ${G.deck.length} cards and ${G.relics.length} talisman${G.relics.length > 1 ? 's' : ''}.`) : TR(`${H.name} ${G.abandoned ? 'abandonne' : 'tombe'} à l’acte ${(G.act || 0) + 1} sur 3 (étage ${G.floor + 1} sur ${FLOORS + 1}), après ${G.fights} combat${G.fights > 1 ? 's' : ''} gagné${G.fights > 1 ? 's' : ''}. La Rouille gagne du terrain, mais le Grand Arbre te ramène au printemps : chaque run t’en apprend un peu plus.`, `${H.name} ${G.abandoned ? 'gives up' : 'falls'} in act ${(G.act || 0) + 1} of 3 (floor ${G.floor + 1} of ${FLOORS + 1}), after ${G.fights} fight${G.fights > 1 ? 's' : ''} won. The Rust gains ground, but the Great Tree brings you back to spring: every run teaches you a little more.`)}</p>
+        ${win && G.newUnlock ? `<div class="unlockbox" style="--hc:${HEROES[G.newUnlock].color}"><div class="ua">${artHero(G.newUnlock)}</div><div><small>${TR('Gardien libéré !', 'Guardian freed!')}</small><b>${HEROES[G.newUnlock].name}</b><span>${HEROES[G.newUnlock].animal} · ${HEROES[G.newUnlock].title}</span>${freedLine(G.newUnlock)}</div></div>` : ''}${win && G.newNightmare ? `<div class="unlockbox night"><div class="ua nk">霧</div><div><small>${TR('Nouveau mode débloqué', 'New mode unlocked')}</small><b>${DIFFS.cauchemar.name}</b><span>${TR('Carte cachée dans la brume, ennemis plus forts, Mante en 3 phases', 'Map hidden in the mist, stronger enemies, 3-phase Mantis')}</span></div></div>` : ''}${win ? cycWinHTML() : ''}${G.xpRes ? (() => { const R = G.xpRes, X = xpBar(G.hero); return `<div class="xpbox" style="--hc:${H.color}"><div class="hpl"><b>+${R.gain} XP</b><span>${H.name} · ${TR('niveau', 'level')} ${X.l}${R.after > R.before ? ` <em class="lvup">${TR('Niveau supérieur !', 'Level up!')}</em>` : ''}</span></div><div class="xpbar"><i style="width:${X.p}%"></i></div>${R.news.map(u => `<div class="xpnew">${unlockText(u)}</div>`).join('')}</div>`; })() : ''}${G.daily ? dailyEndHTML() : `<button class="cta" data-act="restart">${TR('Nouvelle run', 'New run')}</button>`}</div></div>`;
   } else {
     syncUnits(); settleHp();
     const hl = handLayout(G.hand.length, selected);
@@ -7350,7 +7440,7 @@ const MECH_TIPS = [
   { id: 'petrole', when: () => tutoFight() && !!mFoe(e => e.key === 'elephant2'), target: mFoeEl(e => e.key === 'elephant2'),
     text: () => TR('L’Éléphant est en <b>Furie</b> : le mazout s’enflamme ! Chaque carte <b>Mazout</b> encore en main à la fin de ton tour t’inflige <b>3</b> dégâts. Joue-les en priorité.', 'The Elephant is in <b>Fury</b>: the oil catches fire! Each <b>Oil</b> card still in your hand at the end of your turn deals <b>3</b> damage to you. Play them first.') },
   { id: 'rouille', when: () => tutoFight() && !!mFoe(e => e.intent && (e.intent.rust || e.intent.rustP)), target: mFoeEl(e => e.intent && (e.intent.rust || e.intent.rustP)),
-    text: () => TR('Cet ennemi va t’infliger une <b>carte Rouille</b> (kanji 錆). Les ennemis normaux la glissent dans ta défausse pour le combat ; les <b>élites</b> l’ajoutent à ton deck pour toute la partie. Débarrasse-t’en chez la marchande ou au feu de camp.', 'This enemy is about to give you a <b>Rust card</b> (kanji 錆). Normal enemies slip it into your discard pile for the fight; <b>elites</b> add it to your deck for the whole run. Get rid of it at the merchant or the campfire.') },
+    text: () => TR('Cet ennemi va t’infliger une <b>carte Rouille</b> (kanji 錆). Les ennemis normaux la glissent dans ta défausse pour le combat ; les <b>élites</b> l’ajoutent à ton deck pour toute la partie. Débarrasse-t’en chez Ricanou ou au feu de camp.', 'This enemy is about to give you a <b>Rust card</b> (kanji 錆). Normal enemies slip it into your discard pile for the fight; <b>elites</b> add it to your deck for the whole run. Get rid of it at the merchant or the campfire.') },
   { id: 'phase2', when: () => tutoFight() && !!mFoe(e => e.key === 'mante2'), target: mFoeEl(e => e.key === 'mante2'),
     text: () => TR(`<b>Deuxième phase !</b> La Mante se relève, plus forte${DIFF === 'normal' ? ' (avec la moitié de ses PV)' : ' (avec tous ses PV)'}. Sa nouvelle série d’attaques est visible au-dessus d’elle : tiens bon, c’est le dernier effort.`, `<b>Second phase!</b> The Mantis rises again, stronger${DIFF === 'normal' ? ' (with half its HP)' : ' (with all its HP)'}. Its new attack pattern shows above it: hold on, this is the final push.`) },
   { id: 'phase3', when: () => tutoFight() && !!mFoe(e => e.key === 'mante3'), target: mFoeEl(e => e.key === 'mante3'),
