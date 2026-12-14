@@ -2806,7 +2806,7 @@ const CARDS = {
   lunesup:     { hero: 'kaze', rar: 'l', name: 'Lune supérieure', cost: 1, type: 'atk', anim: 'moon', k: '上', kw: ['Épuisée'], exhaust: true, small: true, text: c => `Inflige ${c.D(c.last ? 30 : 15)} dégâts. 30 si c'est ta dernière carte en main. Épuisée.`, play: c => hit(c, c.last ? 30 : 15) },
   unrepair:    { hero: 'kaze', rar: 'l', name: 'Unrepair', cost: 1, type: 'atk', anim: 'claws', k: '血', kw: ['Saignement', 'Épuisée'], exhaust: true, small: true, text: c => `Inflige ${c.D(8)} dégâts. <b>Saignement 3</b> : la cible perd 3 PV à chaque tour, malgré sa Garde, jusqu'à sa mort. Épuisée.`, play: c => { hit(c, 8); if (c.target && c.target.hp > 0) { c.target.bleed = (c.target.bleed || 0) + 3; fxQ.push({ k: 'cut', uid: c.target.uid, n: 3 }); } } },
   ventsansfin: { hero: 'kaze', rar: 'l', name: 'Vent sans fin', cost: 0, type: 'tec', anim: 'dust', k: '永', kw: ['Épuisée'], exhaust: true, text: () => `À la fin de ce tour, <b>tu rejoues</b> aussitôt : les ennemis passent leur tour. Épuisée. Unique.`, play: () => { G.extraTurn = true; fxQ.push({ k: 'pbuff', s: 'Tour en plus !' }); } },
-  pasplume:    { hero: 'kaze', rar: 'l', name: 'Pas de plume', cost: 2, type: 'tec', anim: 'dust', k: '羽', kw: ['Épuisée'], exhaust: true, small: true, text: () => `Pendant <b>3 tours</b>, toutes tes cartes coûtent <b>moitié moins</b> de Sève (1 → 0,5). Épuisée.`, play: () => { G.halfCost = 3; fxQ.push({ k: 'pbuff', s: 'Sève ÷2' }); } },
+  pasplume:    { hero: 'kaze', rar: 'l', name: 'Pas de plume', cost: 2, type: 'tec', anim: 'dust', k: '羽', kw: ['Épuisée'], exhaust: true, small: true, text: () => `Pendant <b>2 tours</b> (celui-ci compris), toutes tes cartes coûtent <b>moitié moins</b> de Sève (1 → 0,5). Épuisée.`, play: () => { G.halfCost = 2; /* v167 : 2 tours au lieu de 3 (choix de Mehdi) */ fxQ.push({ k: 'pbuff', s: 'Sève ÷2' }); } },
   ventournant: { hero: 'kaze', rar: 'r', name: 'Vent tournant', cost: 1, type: 'tec', anim: 'dust', k: '旋', kw: ['Épuisée'], exhaust: true, text: () => `Défausse toute ta main, puis pioche autant de cartes. Épuisée.`, play: () => { const n = G.hand.length; G.discard.push(...G.hand); G.hand = []; draw(n); } },
   oeilnuit:    { hero: 'any', rar: 'r', name: 'Œil de nuit', cost: 1, type: 'tec', anim: 'moon', k: '梟', kw: ['Épuisée'], exhaust: true, small: true, text: c => { const w = c.sid === 'hiver' ? 2 : 1; return `Pour tout le combat : <b class="${w > 1 ? 'up' : ''}">+${w}</b> dégât${w > 1 ? "s" : ""} par attaque et <b class="${w > 1 ? 'up' : ''}">+${w}</b> Garde par carte de Garde. Soigne <b class="${w > 1 ? 'up' : ''}">${3 * w}</b> PV. Effets doublés en Hiver. Épuisée.`; }, play: () => { const w = season().id === 'hiver' ? 2 : 1; G.vig += w; G.gb = (G.gb || 0) + w; heal(3 * w); fxQ.push({ k: 'pbuff', s: w > 1 ? 'Œil de nuit ×2' : 'Œil de nuit' }); } },
   nord:        { hero: 'kaze', rar: 'u', name: 'Souffle du nord', cost: 1, type: 'def', anim: 'frost', small: true, text: c => `Gagne ${c.B(7)} Garde. En Hiver, inflige aussi <b class="${c.sid === 'hiver' ? 'up' : ''}">7</b> à tous.`, play: c => { guard(c, 7); if (season().id === 'hiver') alive().forEach(e => hit(c, 7 - G.elan - G.vig, e)); } },
@@ -3076,7 +3076,7 @@ const TIPS = {
   lunesup: 'Légendaire. Sous la lune rouge, la lame de Kaze devient un croissant d’acier : <b>30 dégâts</b> si c’est ta dernière carte. Vide ta main avant de la jouer.',
   unrepair: 'Légendaire. Une entaille que la Rouille ne peut pas refermer : la cible saigne à chaque tour jusqu’à sa mort, même derrière sa Garde.',
   ventsansfin: 'Légendaire. Le vent ne retombe jamais : tu enchaînes un deuxième tour complet, avec une nouvelle main et toute ta Sève. Unique : une seule par deck.',
-  pasplume: 'Légendaire. Kaze devient léger comme une plume : pendant 3 tours, chaque carte coûte la moitié de sa Sève.',
+  pasplume: 'Légendaire. Kaze devient léger comme une plume : pendant 2 tours (celui-ci compris), chaque carte coûte la moitié de sa Sève.',
   ventournant: 'Rare. Une bourrasque balaie ta main : défausse tout, puis repioche autant de cartes.',
   oeilnuit: 'Rare, pour tous les Gardiens. Les yeux de la chouette voient clair dans la nuit : pour tout le combat, +1 dégât à chaque attaque et +1 Garde à chaque carte de Garde, et 3 PV soignés. <b>En Hiver, tout est doublé.</b>',
   nord: 'Une bonne Garde. En Hiver, elle gèle aussi tous les ennemis pour 7 dégâts.',
@@ -3445,7 +3445,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v166';
+const BUILD_TAG = 'v167';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3902,7 +3902,7 @@ const CARDS_EN = {
   lunesup: { name: 'Upper Moon', text: c => `Deal ${c.D(c.last ? 30 : 15)} damage. 30 if it is the last card in your hand. Exhaust.` },
   unrepair: { name: 'Unrepair', text: c => `Deal ${c.D(8)} damage. <b>Bleed 3</b>: the target loses 3 HP every turn, ignoring Guard, until it dies. Exhaust.` },
   ventsansfin: { name: 'Endless Wind', text: () => `At the end of this turn, <b>you play again</b> right away: enemies skip their turn. Exhaust. Unique.` },
-  pasplume: { name: 'Featherstep', text: () => `For <b>3 turns</b>, all your cards cost <b>half</b> as much Sap (1 → 0.5). Exhaust.` },
+  pasplume: { name: 'Featherstep', text: () => `For <b>2 turns</b> (including this one), all your cards cost <b>half</b> as much Sap (1 → 0.5). Exhaust.` },
   ventournant: { name: 'Turning Wind', text: () => `Discard your whole hand, then draw that many cards. Exhaust.` },
   oeilnuit: { name: 'Night Eye', text: c => { const w = c.sid === 'hiver' ? 2 : 1; return `For the whole fight: ${hlEN(w > 1, '+' + w)} damage per attack and ${hlEN(w > 1, '+' + w)} Guard per Guard card. Heal ${hlEN(w > 1, 3 * w)} HP. Doubled in Winter. Exhaust.`; } },
   nord: { name: 'North Wind', text: c => `Gain ${c.B(7)} Guard. In Winter, also deal ${hlEN(c.sid === 'hiver', 7)} to all.` },
@@ -4163,7 +4163,7 @@ const TIPS_EN = {
   lunesup: 'Legendary. Under the red moon, Kaze’s blade becomes a steel crescent: <b>30 damage</b> if it is your last card. Empty your hand before playing it.',
   unrepair: 'Legendary. A wound the Rust cannot close: the target bleeds every turn until it dies, even behind its Guard.',
   ventsansfin: 'Legendary. The wind never dies down: you chain a second full turn, with a new hand and all your Sap. Unique: you can only have one in your deck.',
-  pasplume: 'Legendary. Kaze becomes light as a feather: for 3 turns, every card costs half its Sap.',
+  pasplume: 'Legendary. Kaze becomes light as a feather: for 2 turns (including this one), every card costs half its Sap.',
   ventournant: 'Rare. A gust sweeps your hand away: discard everything, then draw that many cards again.',
   oeilnuit: 'Rare, for every Guardian. The owl’s eyes see clearly in the dark: for the whole fight, +1 damage on each attack and +1 Guard on each Guard card, and 3 HP healed. <b>In Winter, everything is doubled.</b>',
   nord: 'A good Guard. In Winter, it also freezes every enemy for 7 damage.',
