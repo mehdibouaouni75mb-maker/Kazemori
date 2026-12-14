@@ -761,6 +761,8 @@ button.hero-full{background:none;border:0;padding:0;cursor:pointer;pointer-event
 .hs-res{font-weight:800}.hs-res.win{color:#8fe08a}.hs-res.lose{color:#ff8f7a}.hs-res.abandon{color:#c0b8a8}
 .hs-where{color:var(--paper-2)}
 .hs-empty{text-align:center;color:var(--paper-2);font-size:17px;margin-top:80px}
+.seal .spips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.seal .spips i{width:7px;height:7px;border-radius:50%;background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff55}.seal .spips i.on{background:var(--gold);box-shadow:0 0 4px var(--gold)}
+.inspect.pl{gap:28px}.inspect.pl .eart{width:200px;height:240px}.inspect.pl .eart>*{max-width:100%;max-height:100%}.inspect.pl .panel{width:700px;max-height:680px;padding:16px 20px}.inspect.pl .tip{font-size:15px;margin-bottom:8px}.inspect .pgrid{grid-template-columns:1fr 1fr;gap:8px 18px}.inspect .pgrid dt{font-size:14.5px}.inspect .pgrid dd{font-size:13.5px;line-height:1.35}
 .hs-fiche{display:flex;flex-direction:column;gap:8px;text-align:left}
 .hs-fiche h4{margin:6px 0 0;font-family:var(--title);font-size:16px;color:var(--gold);letter-spacing:.05em}
 .hs-back{align-self:flex-start;background:none;border:0;color:var(--gold);font-size:15px;padding:0}
@@ -2772,7 +2774,7 @@ const KW = {
   'Engourdi': 'Inflige 25 % de dégâts en moins.',
   'Flétri': 'Subit 50 % de dégâts en plus.',
   'Rafale': 'La 3e carte de chaque tour a ses effets ×1,5.',
-  'Saison': 'Change tous les 3 tours : printemps, été, automne, hiver. La run commence dans une saison au hasard, puis chaque combat reprend la saison où le précédent s’est arrêté.',
+  'Saison': 'Change tous les 3 tours : printemps, été, automne, hiver. La run commence dans une saison au hasard, puis le cycle continue d’un combat à l’autre : si tu gagnes au dernier tour d’une saison, le combat suivant commence à la saison suivante.',
   'Ancrage': 'Au début de ton tour, tu gardes jusqu’à ce nombre de points de Garde au lieu de tout perdre.',
   'Grondement': 'Jauge de 10. Quand elle est pleine : Séisme, puis elle repart de zéro.',
   'Séisme': 'Inflige 10 dégâts et 1 Sonné à tous les ennemis.',
@@ -3443,7 +3445,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v165';
+const BUILD_TAG = 'v166';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3585,10 +3587,14 @@ function newRun(hero = 'kaze') {
         deck: H.starter.slice(), relics: [], bag: [], act: 0, draw: [], discard: [], hand: [], exhaust: [], powers: {}, turn: 0, played: 0, fights: 0, floor: 0, enemies: [], target: null,
         reward: null, map: null, node: null, overlay: null, event: null, shop: null, msg: '', diff: DIFF, st: { best: 0, plays: {}, bestCard: null }, startT: Date.now() };
   G.maxHp += DIFFS[DIFF].hp; G.hp = G.maxHp;
-  G.seasonIdx = rnd(0, 3); G.shift = G.seasonIdx;
+  G.seasonIdx = rnd(0, 3); G.shift = G.seasonIdx; G.seasonOff = 0;
   gainRelic(H.relic, true);
 }
-const season = () => G && G.mods && G.mods.includes('hiver') ? SEASONS[3] : G && G.mods && G.mods.includes('printemps') ? SEASONS[0] : SEASONS[(Math.floor((Math.max(1, G.turn) - 1) / (has('oeiltyphon') ? 2 : 3)) + G.shift) % 4];
+const season = () => G && G.mods && G.mods.includes('hiver') ? SEASONS[3] : G && G.mods && G.mods.includes('printemps') ? SEASONS[0] : SEASONS[(Math.floor((Math.max(1, G.turn) - 1 + (G.seasonOff || 0)) / seasonLen()) + G.shift) % 4];
+/* v166 : la saison continue d'un combat à l'autre (demande de Mehdi). G.seasonOff = tours déjà passés dans la saison au début du combat. */
+const seasonLen = () => has('oeiltyphon') ? 2 : 3;
+const seasonFixed = () => !!(G && G.mods && (G.mods.includes('hiver') || G.mods.includes('printemps')));
+const seasonLeft = () => seasonLen() - ((Math.max(1, G.turn) - 1 + (G.seasonOff || 0)) % seasonLen()); /* tours restants dans la saison, celui-ci compris */
 const alive = () => G.enemies.filter(e => e.hp > 0);
 const currentTarget = () => { let t = G.enemies.find(e => e.uid === G.target && e.hp > 0); if (!t) { t = alive()[0]; if (t) G.target = t.uid; } return t; };
 function makeEnemy(key, scale = 1) { const d = ENEMIES[key]; const hp = Math.round(rnd(d.hp[0], d.hp[1]) * scale); return { uid: uid(), key, def: d, hp, maxHp: hp, block: 0, vig: 0, weak: 0, vuln: 0, mark: 0, buds: 0, burn: 0, cut: 0, stun: 0, stunned: false, step: (d.elite || d.boss) && !d.phase ? rnd(0, 2) : 0, intent: null, summoned: false, dead: false, flyHits: 0, grounded: false, pol: key === 'naja' ? (Math.random() < .5 ? 'atk' : 'def') : null }; }
@@ -4200,7 +4206,7 @@ const KW_EN = {
   'Engourdi': ['Numb', 'Deals 25% less damage.'],
   'Flétri': ['Withered', 'Takes 50% more damage.'],
   'Rafale': ['Gust', 'The 3rd card of each turn has its effects ×1.5.'],
-  'Saison': ['Season', 'Changes every 3 turns: spring, summer, autumn, winter. The run starts in a random season, then each fight picks up the season where the last one ended.'],
+  'Saison': ['Season', 'Changes every 3 turns: spring, summer, autumn, winter. The run starts in a random season, then the cycle carries on from one fight to the next: if you win on the last turn of a season, the next fight starts in the following season.'],
   'Ancrage': ['Anchor', 'At the start of your turn, you keep up to this much Guard instead of losing it all.'],
   'Grondement': ['Rumble', 'Gauge of 10. When full: Quake, then it starts over from zero.'],
   'Séisme': ['Quake', 'Deals 10 damage and 1 Dazed to all enemies.'],
@@ -4338,7 +4344,7 @@ i18nObj(SEASONS, [
 i18nMap(MERCHANT_LINES, ['“Heh heh heh… Everything is for sale, little Guardian.”', '“Seeds? Show me some seeds! Heh heh!”', '“This one? I found it on a machine. It didn’t need it anymore. Heh heh.”', '“A friend’s price! Well… almost. Ha ha ha!”', '“The Rust is bad for your health, but excellent for business.”', '“That talisman? A big black bird traded it to me. Pays in metal, never in seeds. Heh heh.”', '“Me, I don’t pick sides. The forest, the Rust… everyone needs a merchant.”']);
 
 /* ===================== OBJETS À USAGE UNIQUE (v99) =====================
-   Sacoche de 3 places (G.bag = [{ id, age }]). Un objet par tour maximum, sans coût de Sève.
+   Sacoche de 3 places (G.bag = [{ id, age }]). 3 objets par tour maximum (v166, avant 1), sans coût de Sève.
    Thés : infusent (+1 niveau par combat gagné dans la sacoche, max 3 ; amers au 4e combat : niveau 1 et −3 PV).
    Gains : la saison en cours à la fin du combat décide de l'ingrédient (70 %), sinon au hasard. */
 const BAG_MAX_BASE = 3; const bagMax = () => BAG_MAX_BASE + (G && has('lanternepierre') ? 1 : 0);
@@ -4394,11 +4400,13 @@ function itemSeen() { try { return localStorage.getItem('sylvaria_bagtip') === '
 function markItemSeen() { try { localStorage.setItem('sylvaria_bagtip', '1'); } catch (e) {} }
 // appelé à chaque victoire : les thés infusent
 function steepBag() { bag().forEach(it => { if (ITEMS[it.id].kind === 'tea') it.age = (it.age || 0) + 1; }); }
-function canUseItem() { return G.phase === 'player' && !busy && !G.itemUsed && alive().length > 0; }
+const ITEMS_PER_TURN = 3; /* v166 : 3 objets par tour (demande de Mehdi) */
+const itemsUsed = () => +G.itemUsed || 0;
+function canUseItem() { return G.phase === 'player' && !busy && itemsUsed() < ITEMS_PER_TURN && alive().length > 0; }
 function useItem(i) {
   const it = bag()[i]; if (!it || !canUseItem()) return;
   const I = ITEMS[it.id], L = effLvl(it), bitter = itemBitter(it);
-  bag().splice(i, 1); G.itemUsed = true; G.itemPop = null; sfx(I.kind === 'tea' ? 'soin' : 'carte');
+  bag().splice(i, 1); G.itemUsed = itemsUsed() + 1; G.itemPop = null; sfx(I.kind === 'tea' ? 'soin' : 'carte');
   I.use(L);
   if (bitter) { loseHp(3); hint(TR(`<b>${I.name}</b> a trop infusé : il est amer (−3 PV).`, `<b>${I.name}</b> steeped too long: it is bitter (−3 HP).`)); }
   else hint(TR(`Tu utilises <b>${I.name}</b>.`, `You use <b>${I.name}</b>.`));
@@ -4440,7 +4448,7 @@ function itemPopHTML() {
   }
   const it = bag()[P.i]; if (!it) { G.itemPop = null; return ''; }
   const inFight = G.phase === 'player' || G.phase === 'enemy';
-  const why = !inFight ? TR('Utilisable pendant un combat.', 'Usable during a fight.') : G.itemUsed ? TR('Un seul objet par tour.', 'Only one item per turn.') : G.phase !== 'player' ? TR('Attends ton tour.', 'Wait for your turn.') : '';
+  const why = !inFight ? TR('Utilisable pendant un combat.', 'Usable during a fight.') : itemsUsed() >= ITEMS_PER_TURN ? TR(`${ITEMS_PER_TURN} objets par tour au maximum.`, `Up to ${ITEMS_PER_TURN} items per turn.`) : G.phase !== 'player' ? TR('Attends ton tour.', 'Wait for your turn.') : '';
   return `<div class="relicpop" role="dialog" aria-modal="true">${itemCardHTML(it, `${why ? `<p class="why">${why}</p>` : ''}<div class="irow"><button class="cta ghost" data-act="item-drop" data-i="${P.i}">${TR('Jeter', 'Drop')}</button><button class="cta ghost" data-act="item-close">${TR('Fermer', 'Close')}</button><button class="cta" data-act="item-use" data-i="${P.i}" ${canUseItem() ? '' : 'disabled'}>${TR('Utiliser', 'Use')}</button></div>`)}</div>`;
 }
 // gestion des clics (appelée par le gestionnaire principal de tail.js)
@@ -5492,7 +5500,7 @@ function startDaily() {
   const D = dailyDef(k); const old = DIFF; DIFF = 'normal';
   newRun(D.hero); DIFF = old;
   G.diff = 'normal'; G.daily = k; G.mods = D.mods.slice();
-  G.seasonIdx = D.season; G.shift = D.season;
+  G.seasonIdx = D.season; G.shift = D.season; G.seasonOff = 0;
   if (isMod('seve')) { G.maxEnergy += 1; G.maxHp -= 20; G.hp = G.maxHp; }
   if (isMod('riche')) G.gold += 150;
   withSeed('start', () => {
@@ -7007,8 +7015,9 @@ function winFight() { return withSeed('w' + (G.act || 0) + '-' + G.fights, winFi
 function winFight0() {
   if (G.phase === 'reward' || G.phase === 'win') return;
   G.fights++; G.itemPop = null;
-  if (G.turn) { G.seasonIdx = SEASONS.indexOf(season()); G.shift = G.seasonIdx; }
   const itemSid = G.turn ? season().id : null;
+  if (G.turn) { /* v166 : le combat suivant reprend au tour de saison suivant (fin d'Hiver au 3e tour -> Printemps) */
+    const t = G.turn + (G.seasonOff || 0), L = seasonLen(); G.seasonIdx = ((G.shift + Math.floor(t / L)) % 4 + 4) % 4; G.seasonOff = t % L; G.shift = G.seasonIdx; }
   if (has('mousse')) { G.maxHp += 1; G.hp += 1; }
   if (G.deck.some(id => baseId(id) === 'pousse')) G.pousse = (G.pousse || 0) + (G.fightKind === 'combat' ? 1 : 2);
   const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) ), G.maxHp - G.hp); G.hp += healed;
@@ -7167,7 +7176,7 @@ function topbar(place) {
     <div class="stat hp">${ICON.heart}${G.hp}/${G.maxHp}</div><div class="stat gold">${ICON.seed}${G.gold}</div>${bagHTML()}${relicsHTML()}
     <div class="place">${place}</div>
     ${G.map ? `<button class="deckbtn" data-act="deck">${ICON.deck}<b>${G.deck.length}</b></button>` : ''}
-    ${inFight && G.turn ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name} · ${TR('tour', 'turn')} ${G.turn}<small>${s.effect}</small></div></div>` : G.phase === 'map' ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name}<small>${TR('Saison du prochain combat', 'Season of the next fight')}</small></div></div>` : ''}</div>`;
+    ${inFight && G.turn ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name} · ${TR('tour', 'turn')} ${G.turn}${seasonFixed() ? '' : `<span class="spips" title="${TR('Tours de cette saison', 'Turns of this season')}">${Array.from({ length: seasonLen() }, (_, i) => `<i class="${i < seasonLen() - seasonLeft() + 1 ? 'on' : ''}"></i>`).join('')}</span>`}<small>${s.effect}</small></div></div>` : G.phase === 'map' ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name}<small>${TR('Saison du prochain combat', 'Season of the next fight')}${seasonFixed() ? '' : ` · ${seasonLeft() > 1 ? TR(`encore ${seasonLeft()} tours`, `${seasonLeft()} turns left`) : TR('dernier tour', 'last turn')}`}</small></div></div>` : ''}</div>`;
 }
 function gaugeHTML() {
   if (G.hero === 'wawa') return `<div class="gauge g-wawa"><div class="gl">${TR('Grondement', 'Rumble')} <b>${G.rumble}/10</b></div><div class="gbar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < G.rumble ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -7284,7 +7293,7 @@ function render() {
       <button class="hero-full" data-act="title-hero" aria-label="${TR('Voir un autre Gardien', 'See another Guardian')}"><div class="hf-art">${artHero(TITLE_HEROES[titleHero])}</div><div class="hf-tag" style="--hc:${HEROES[TITLE_HEROES[titleHero]].color}"><b>${HEROES[TITLE_HEROES[titleHero]].name}</b> ${HEROES[TITLE_HEROES[titleHero]].title}${cycWon(TITLE_HEROES[titleHero]) > 0 ? ` <span class="cyctag">Cycle ${cycWon(TITLE_HEROES[titleHero])}</span>` : ''}<small>${isUnl(TITLE_HEROES[titleHero]) ? '' : TR('À débloquer · ', 'Locked · ')}${TR('Touche pour voir un autre Gardien', 'Tap to see another Guardian')}</small></div></button><div class="vert l">森の守護者</div>
       <div class="side"><div class="logo" data-act="logo">KAZEMORI</div>${slotChipHTML()}${TESTER ? `<div class="testbar"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
         ${langPickHTML()}<p class="lead">${TR('Née des déchets d’une Forge humaine, la Rouille boit la Sève du Grand Arbre de Kazemori. Elle a corrompu les Anciens et capturé les Gardiens. Un seul s’est échappé : libère la forêt.', 'Born from the waste of a human Forge, the Rust drinks the Sap of Kazemori’s Great Tree. It has corrupted the Elders and captured the Guardians. Only one escaped: free the forest.')}</p>
-        <div class="rules">${TR('<div><b>Sève</b>3 points par tour pour jouer tes cartes.</div><div><b>Rafale</b>La 3e carte de chaque tour a ses effets ×1,5.</div><div><b>Saisons</b>Elles tournent tous les 3 tours et se suivent d’un combat à l’autre. Chacune donne un bonus, et les cartes Saison changent d’effet.</div><div><b>Chemins</b>Après chaque étape, choisis ta route : combat, mystère, marchand…</div>', '<div><b>Sap</b>3 points per turn to play your cards.</div><div><b>Gust</b>The 3rd card of each turn has its effects ×1.5.</div><div><b>Seasons</b>They turn every 3 turns and carry over from one fight to the next. Each gives a bonus, and Season cards change their effect.</div><div><b>Paths</b>After each step, choose your route: fight, mystery, merchant…</div>')}</div>
+        <div class="rules">${TR('<div><b>Sève</b>3 points par tour pour jouer tes cartes.</div><div><b>Rafale</b>La 3e carte de chaque tour a ses effets ×1,5.</div><div><b>Saisons</b>Elles tournent tous les 3 tours, et le cycle continue d’un combat à l’autre. Chacune donne un bonus, et les cartes Saison changent d’effet.</div><div><b>Chemins</b>Après chaque étape, choisis ta route : combat, mystère, marchand…</div>', '<div><b>Sap</b>3 points per turn to play your cards.</div><div><b>Gust</b>The 3rd card of each turn has its effects ×1.5.</div><div><b>Seasons</b>They turn every 3 turns, and the cycle carries on from one fight to the next. Each gives a bonus, and Season cards change their effect.</div><div><b>Paths</b>After each step, choose your route: fight, mystery, merchant…</div>')}</div>
         <div class="diffpick"><span>${TR('Difficulté', 'Difficulty')}</span>${Object.entries(DIFFS).map(([k, D]) => diffLocked(k) ? `<button class="locked" data-act="diff" data-k="${k}" aria-label="${D.name}${TR(' : verrouillé', ': locked')}">${ICON.lock}${D.name}</button>` : `<button class="${DIFF === k ? 'on' : ''}" data-act="diff" data-k="${k}">${D.name}</button>`).join('')}<small>${DIFFS[DIFF].desc}</small></div>${(() => { const s = readSave(); if (!s) return `<button class="cta" data-act="start">${TR('Commencer', 'Start')}</button>`; const H = HEROES[s.G.hero]; return `<div class="controw"><button class="cta" data-act="continue">${TR('Continuer', 'Continue')}<small>${H.name} · ${TR('acte', 'act')} ${(s.G.act || 0) + 1}, ${TR('étage', 'floor')} ${(s.G.floor || 0) + 1} · ${s.G.hp}/${s.G.maxHp} ${TR('PV', 'HP')}</small></button><button class="cta ghost" data-act="start">${TR('Nouvelle partie', 'New game')}</button></div>`; })()}${dailyBtnHTML()}</div>${devAsk ? `<div class="devask"><b>${DEV ? TR('Désactiver le mode super dev', 'Turn off super dev mode') : TR('Activer le mode super dev', 'Turn on super dev mode')}</b><input id="devcode" type="password" placeholder="${TR('Code secret', 'Secret code')}" autocomplete="off"><div><button class="cta" data-act="dev-ok">${TR('Valider', 'Confirm')}</button><button class="cta ghost" data-act="dev-no">${TR('Annuler', 'Cancel')}</button></div></div>` : ''}</div>`;
   } else if (ph === 'daily') { setZone('racines'); html = dailyHTML();
   } else if (ph === 'hist') { setZone('racines'); html = histHTML();
@@ -7603,10 +7612,48 @@ function inspectHTML(t) {
     const R = RELICS[t.id]; if (!R) return '';
     return `<div class="inspect"><div class="bigrelic" style="--rc:${R.col}">${relicIco(t.id)}</div><div class="panel"><h3>${R.name}</h3><div class="meta">${R.hero ? TR('TALISMAN DE DÉPART · ', 'STARTING TALISMAN · ') + HEROES[R.hero].name.toUpperCase() : 'TALISMAN'}</div><p class="tip">${R.text}</p><div class="foot">${TR('Touche l’écran pour fermer.', 'Tap the screen to close.')}</div></div></div>`;
   }
+  if (t.kind === 'player') return G.phase === 'player' || G.phase === 'enemy' ? playerInspectHTML() : '';
   const e = G.enemies.find(x => x.uid === t.uid); if (!e) return '';
   return `<div class="inspect"><div class="eart">${ART[e.key]()}</div><div class="panel"><h3>${e.def.name}</h3>
     <div class="meta">${e.def.boss ? 'BOSS · ' : e.def.elite ? TR('ÉLITE · ', 'ELITE · ') : ''}${e.hp} / ${e.maxHp} ${TR('PV', 'HP')}${e.block ? ' · ' + e.block + TR(' GARDE', ' GUARD') : ''}${e.buds ? ' · ' + e.buds + TR(' BOURGEONS', ' BUDS') : ''}</div>
     <p class="tip">${e.def.desc || ''}</p><dl>${e.def.passive ? `<dt>${TR('Particularité', 'Special')}</dt><dd>${e.def.passive}</dd>` : ''}<dt>${TR('Son intention ce tour', 'Its intent this turn')}</dt><dd>${intentText(e)}</dd>${MECH.inspect(e)}${e.buds ? `<dt>${kwName('Bourgeon')}</dt><dd>${kwDesc('Bourgeon')}</dd>` : ''}${e.burn ? `<dt>${kwName('Brûlure')} ${e.burn}</dt><dd>${kwDesc('Brûlure')}</dd>` : ''}${e.cut ? `<dt>${kwName('Entaille')} ${e.cut}</dt><dd>${kwDesc('Entaille')}</dd>` : ''}${e.bleed ? `<dt>${kwName('Saignement')} ${e.bleed}</dt><dd>${kwDesc('Saignement')}</dd>` : ''}${e.stun || e.stunned ? `<dt>${e.stunned ? TR('Étourdi', 'Stunned') : kwName('Sonné') + ' ' + e.stun}</dt><dd>${kwDesc('Sonné')}</dd>` : ''}</dl><div class="foot">${TR('Touche l’écran pour fermer.', 'Tap the screen to close.')}</div></div></div>`;
+}
+/* v166 : fiche des effets du Gardien (appui long sur ton personnage, comme pour les ennemis ; demande de Mehdi) */
+const POWER_CARD = {};
+function powerCard(k) {
+  if (!(k in POWER_CARD)) { const re = new RegExp('powers\\.' + k + '\\b'); POWER_CARD[k] = Object.keys(CARDS).find(id => !id.endsWith('+') && CARDS[id].play && re.test(CARDS[id].play.toString())) || null; }
+  return POWER_CARD[k];
+}
+function playerEffects() {
+  const L = [], P = G.phase === 'player', kw = (k, n) => L.push([kwName(k) + (n != null ? ' ' + n : ''), kwDesc(k)]), add = (fr, en, dfr, den) => L.push([TR(fr, en), TR(dfr, den)]);
+  if (G.vig > 0) add(`Vigueur ${G.vig}`, `Vigor ${G.vig}`, `Tes coups font <b>+${G.vig}</b> dégâts.`, `Your hits deal <b>+${G.vig}</b> damage.`);
+  if (G.elan > 0) kw('Élan', G.elan);
+  if (G.anchor > 0) kw('Ancrage', G.anchor);
+  if (G.afterimage > 0) add(`Image rémanente ${G.afterimage}`, `Afterimage ${G.afterimage}`, 'Annule la prochaine attaque qui te vise (une par charge).', 'Cancels the next attack aimed at you (one per charge).');
+  if (G.gb > 0) add(`Garde +${G.gb}`, `Guard +${G.gb}`, `Chaque gain de Garde te donne <b>+${G.gb}</b> en plus.`, `Each Guard gain gives you <b>+${G.gb}</b> more.`);
+  if (G.halfCost > 0) add(`Sève ÷2 · ${G.halfCost} t.`, `Sap ÷2 · ${G.halfCost} t.`, `Tes cartes coûtent moitié moins de Sève pendant encore ${G.halfCost} tour${G.halfCost > 1 ? 's' : ''}.`, `Your cards cost half as much Sap for ${G.halfCost} more turn${G.halfCost > 1 ? 's' : ''}.`);
+  if (G.weak > 0) kw('Engourdi', G.weak);
+  if (G.vuln > 0) kw('Flétri', G.vuln);
+  if (G.pburn > 0) add(`Brûlure ${G.pburn}`, `Burn ${G.pburn}`, `Au début de ton tour, tu perds ${G.pburn} PV (ta Garde ne te protège pas), puis la Brûlure baisse de 1.`, `At the start of your turn, you lose ${G.pburn} HP (your Guard does not protect you), then Burn goes down by 1.`);
+  if (G.hero === 'hiko') { if (G.over > 0) kw('Surchauffe'); else kw('Chaleur', `${G.heat || 0}/10`); }
+  if (G.hero === 'wawa') kw('Grondement', `${G.rumble || 0}/10`);
+  if (P && G.dizzyNow && G.hand.some(h => h.rc != null)) kw('Vertige'); else if (G.dizzy > 0) add('Vertige au prochain tour', 'Dizzy next turn', kwDesc('Vertige'), kwDesc('Vertige'));
+  if (P && G.lockTurn) add(`Surtension : seulement ${LOCK_NAME(G.lockTurn)}`, `Overload: only ${LOCK_NAME(G.lockTurn)}`, kwDesc('Surtension'), kwDesc('Surtension'));
+  else if (G.lock) add('Surtension au prochain tour', 'Overload next turn', kwDesc('Surtension'), kwDesc('Surtension'));
+  if (P ? G.smokeNow : G.smoke) add('Fumigène', 'Smoke', 'Tes Attaques ont 1 chance sur 3 de rater ce tour-ci.', 'Your Attacks have a 1 in 3 chance to miss this turn.');
+  if (P ? G.suppressNow : G.suppress) add('Suppression', 'Suppressed', 'Chaque carte jouée te coûte 2 PV ce tour-ci.', 'Each card you play costs you 2 HP this turn.');
+  if (P ? G.fireNow : G.firefloor) add('Sol embrasé', 'Blazing Ground', 'Chaque carte jouée te brûle (1 dégât) ce tour-ci.', 'Each card you play burns you (1 damage) this turn.');
+  if (G.drawMinus > 0) add(`Pioche −${G.drawMinus}`, `Draw −${G.drawMinus}`, `Tu pioches ${G.drawMinus} carte${G.drawMinus > 1 ? 's' : ''} de moins au prochain tour.`, `You draw ${G.drawMinus} fewer card${G.drawMinus > 1 ? 's' : ''} next turn.`);
+  if (G.elec > 0) add('Électrifié au prochain tour', 'Electrified next turn', 'Au début de ton prochain tour, des cartes de ta main seront électrifiées : les jouer te fera 3 dégâts.', 'At the start of your next turn, cards in your hand will be electrified: playing them deals 3 damage to you.');
+  if (G.chainZap > 0) add('Foudre en chaîne', 'Chain Lightning', `Au début de ton prochain tour, tu perds ${G.chainZap} PV par carte en main.`, `At the start of your next turn, you lose ${G.chainZap} HP per card in your hand.`);
+  Object.entries(G.powers || {}).forEach(([k, v]) => { if (!v) return; const id = powerCard(k), d = id && CARDS[id]; L.push([`${POWER_NAMES[k] || k}${v > 1 ? ' ×' + v : ''}`, d ? (TIPS[id] || `${TR('Rituel', 'Ritual')} : ${d.text(textCtx(true, d))}`) : TR('Rituel actif jusqu’à la fin du combat.', 'Ritual active until the end of the fight.')]); });
+  return L;
+}
+function playerInspectHTML() {
+  const H = HEROES[G.hero], L = playerEffects(), s = season();
+  return `<div class="inspect pl"><div class="eart">${artHero()}</div><div class="panel"><h3>${H.name}</h3>
+    <div class="meta">${G.hp} / ${G.maxHp} ${TR('PV', 'HP')}${G.block ? ' · ' + G.block + TR(' GARDE', ' GUARD') : ''} · ${G.energy} ${TR('SÈVE', 'SAP')}</div>
+    <p class="tip">${TR('Les effets actifs sur ton Gardien.', 'The effects active on your Guardian.')}</p><dl class="pgrid">${L.length ? L.map(([n, d]) => `<div><dt>${n}</dt><dd>${d}</dd></div>`).join('') : `<div><dt>${TR('Aucun effet', 'No effects')}</dt><dd>${TR('Rien de spécial pour l’instant.', 'Nothing special for now.')}</dd></div>`}${G.turn ? `<div><dt>${s.name}${seasonFixed() ? '' : ' · ' + (seasonLeft() > 1 ? TR(`encore ${seasonLeft()} tours`, `${seasonLeft()} turns left`) : TR('dernier tour', 'last turn'))}</dt><dd>${s.effect}</dd></div>` : ''}</dl><div class="foot">${TR('Touche l’écran pour fermer.', 'Tap the screen to close.')}</div></div></div>`;
 }
 let press = null, inspecting = false;
 function clearPress() { if (press) clearTimeout(press.timer); press = null; }
@@ -7623,11 +7670,12 @@ let swallowUp = false;
 document.addEventListener('pointerdown', ev => {
   if (!G) return;
   if ($('#inspect')) { closeInspect(); clearPress(); drag = null; suppressClick = true; swallowUp = true; if (G.phase === 'player' || G.phase === 'enemy') render(); return; }
-  const hc = ev.target.closest('.hand .card[data-hand]'), cc = ev.target.closest('[data-cid]'), en = ev.target.closest('.enemy:not(.dead)'), rl = ev.target.closest('[data-relic]');
+  const hc = ev.target.closest('.hand .card[data-hand]'), cc = ev.target.closest('[data-cid]'), en = ev.target.closest('.enemy:not(.dead)'), rl = ev.target.closest('[data-relic]'), pl = ev.target.closest('#player');
   if (hc && G.hand[+hc.dataset.hand]) startPress(ev, { kind: 'card', id: G.hand[+hc.dataset.hand].id, plain: false });
   else if (cc) startPress(ev, { kind: 'card', id: cc.dataset.cid, plain: true });
   else if (rl) startPress(ev, { kind: 'relic', id: rl.dataset.relic });
   else if (en) startPress(ev, { kind: 'enemy', uid: en.dataset.uid });
+  else if (pl) startPress(ev, { kind: 'player' });
   const c = hc; if (!c || G.phase !== 'player' || busy) return;
   const [sx, sy] = toStage(ev);
   drag = { el: c, i: +c.dataset.hand, sx, sy, ox: parseFloat(c.style.left), oy: parseFloat(c.style.top), moved: false, pid: ev.pointerId };
@@ -7965,7 +8013,7 @@ const TUTO_STEPS = [
   { id: 'end', when: tutoFight, target: '.endturn', done: () => G.turn >= 2,
     text: () => TR(`${G.energy ? 'Tu peux encore jouer, ou' : 'Ta Sève est vide :'} appuie sur <b>Fin du tour</b>. L’ennemi agit, puis tu pioches une nouvelle main et ta Sève remonte à ${G.maxEnergy}.`, `${G.energy ? 'You can still play, or' : 'Your Sap is empty:'} press <b>End turn</b>. The enemy acts, then you draw a new hand and your Sap goes back up to ${G.maxEnergy}.`) },
   { id: 'season', when: () => tutoFight() && G.turn >= 2, target: '.seal', next: true,
-    text: () => TR(`En haut à droite, la <b>Saison</b>. Elle change tous les <b>3 tours</b> et modifie les règles du combat :<ul>${SEASONS.map(s => `<li><b>${s.name}</b> : ${s.effect}</li>`).join('')}</ul>${G.turn < 4 ? `Au tour 4, la saison suivante arrivera (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}) : regarde bien !` : ''}`, `At the top right, the <b>Season</b>. It changes every <b>3 turns</b> and changes the rules of the fight:<ul>${SEASONS.map(s => `<li><b>${s.name}</b>: ${s.effect}</li>`).join('')}</ul>${G.turn < 4 ? `On turn 4, the next season arrives (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}): watch closely!` : ''}`) },
+    text: () => TR(`En haut à droite, la <b>Saison</b>. Elle change tous les <b>3 tours</b> et modifie les règles du combat :<ul>${SEASONS.map(s => `<li><b>${s.name}</b> : ${s.effect}</li>`).join('')}</ul>${seasonFixed() ? '' : `Au tour ${G.turn + seasonLeft()}, la saison suivante arrivera (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}) : regarde bien ! Les petits points sous le sceau comptent les tours de la saison, et le cycle continue d’un combat à l’autre.`}`, `At the top right, the <b>Season</b>. It changes every <b>3 turns</b> and changes the rules of the fight:<ul>${SEASONS.map(s => `<li><b>${s.name}</b>: ${s.effect}</li>`).join('')}</ul>${seasonFixed() ? '' : `On turn ${G.turn + seasonLeft()}, the next season arrives (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}): watch closely! The small dots by the seal count the turns of the season, and the cycle carries on from one fight to the next.`}`) },
   { id: 'hero', when: tutoFight, target: '#player .body', next: true,
     text: () => TR(`<b>Le style de ${HEROES[G.hero].name}</b> : ${HEROES[G.hero].pitch} Lis bien tes cartes pour découvrir ses combos.`, `<b>${HEROES[G.hero].name}’s style</b>: ${HEROES[G.hero].pitch} Read your cards carefully to discover the combos.`) },
   { id: 'free', when: tutoFight, next: true, get btn() { return TR('À moi de jouer', 'My turn to play'); },
@@ -7976,8 +8024,8 @@ const TUTO_STEPS = [
     text: () => TR(`Voici la <b>carte</b> de l’acte. Avance de gauche à droite jusqu’au <b>boss</b>, au bout du chemin : combats, <b>élites</b> (plus durs, mais ils donnent des talismans), <b>mystères</b>, <b>marchand</b> et <b>feux de camp</b> pour te soigner. Bonne route !`, `This is the act’s <b>map</b>. Move from left to right up to the <b>boss</b>, at the end of the path: fights, <b>elites</b> (tougher, but they give talismans), <b>mysteries</b>, the <b>merchant</b> and <b>campfires</b> to heal. Good luck on the road!`) },
 ];
 const TUTO_TIPS = [
-  { id: 'saison2', when: () => tutoFight() && G.turn >= 4 && season().id !== SEASONS[G.seasonIdx || 0].id, target: '.seal',
-    text: () => TR(`Nouvelle saison : <b>${season().name}</b> ! ${season().effect}, pendant 3 tours.`, `New season: <b>${season().name}</b>! ${season().effect}, for 3 turns.`) },
+  { id: 'saison2', when: () => tutoFight() && G.turn >= 2 && season().id !== SEASONS[G.seasonIdx || 0].id, target: '.seal',
+    text: () => TR(`Nouvelle saison : <b>${season().name}</b> ! ${season().effect}, pendant ${seasonLen()} tours.`, `New season: <b>${season().name}</b>! ${season().effect}, for ${seasonLen()} turns.`) },
   { id: 'rafale-go', when: () => tutoFight() && G.turn >= 2 && G.played % 3 === 2 && tutoCanPlay(), target: '.rafale',
     text: () => TR(`Ta prochaine carte déclenche une <b>Rafale</b> : effets ×1,5 !`, `Your next card triggers a <b>Gust</b>: effects ×1.5!`) },
 ];
@@ -8156,8 +8204,8 @@ function tutoStartFight() { TUTO.begin(); startFight(['scara'], TR('Clairière d
 { const _r2 = render; render = function () { _r2.apply(this, arguments); if (TUTO.on) TUTO.tick(); else setTimeout(TUTO.mtick, 0); }; }
 window.__sylvaria.TUTO = TUTO;
 /* Bulle hors tutoriel : la sacoche (v99), montrée une seule fois avec le premier objet obtenu (clé sylvaria_bagtip). */
-const BAG_TIP = () => TR('Les objets vont dans ta <b>sacoche</b>, en haut de l’écran (3 places). En combat, touche un objet pour l’utiliser : ça ne coûte pas de Sève, mais un seul par tour. Les <b>thés</b> infusent : ils se renforcent à chaque combat gagné (niveau 3 max), puis deviennent amers au 4e. L’ingrédient gagné dépend de la <b>Saison</b> en cours à la fin du combat.',
-  'Items go into your <b>bag</b>, at the top of the screen (3 slots). In a fight, tap an item to use it: it costs no Sap, but only one per turn. <b>Teas</b> steep: they get stronger with each fight won (up to level 3), then turn bitter on the 4th. The ingredient you get depends on the <b>Season</b> active at the end of the fight.');
+const BAG_TIP = () => TR('Les objets vont dans ta <b>sacoche</b>, en haut de l’écran (3 places). En combat, touche un objet pour l’utiliser : ça ne coûte pas de Sève, et tu peux en utiliser jusqu’à 3 par tour. Les <b>thés</b> infusent : ils se renforcent à chaque combat gagné (niveau 3 max), puis deviennent amers au 4e. L’ingrédient gagné dépend de la <b>Saison</b> en cours à la fin du combat.',
+  'Items go into your <b>bag</b>, at the top of the screen (3 slots). In a fight, tap an item to use it: it costs no Sap, and you can use up to 3 per turn. <b>Teas</b> steep: they get stronger with each fight won (up to level 3), then turn bitter on the 4th. The ingredient you get depends on the <b>Season</b> active at the end of the fight.');
 
 /* ===================== v148 : 6 NOUVEAUX ENNEMIS NORMAUX (TO DO b3, validés par Mehdi le 12/12) =====================
    Acte II : Tanuki-Tambour (soutien : Vigueur + Garde aux alliés), Araignée-Filin (pioche −1, cocon qui soigne).
