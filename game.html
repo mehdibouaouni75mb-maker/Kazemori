@@ -3465,7 +3465,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v173';
+const BUILD_TAG = 'v174';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3570,7 +3570,10 @@ function rollCards(n, kind) {
 }
 
 /* ===================== STATE & RULES ===================== */
-let G, busy = false, fxQ = [], hintText = '', selected = null;
+/* v174 : « busy » note l'heure où il passe à vrai, pour repérer un jeu coincé même si l'écran continue de se redessiner */
+var kzBusyV = false, kzBusyT0 = 0;
+Object.defineProperty(window, 'busy', { configurable: true, get() { return kzBusyV; }, set(v) { v = !!v; if (v && !kzBusyV) kzBusyT0 = Date.now(); kzBusyV = v; } });
+let G, fxQ = [], hintText = '', selected = null;
 /* ---------------- DIFFICULTÉ ---------------- */
 const DIFFS = {
   facile:    { xp: .75, name: 'Facile',    ehp: .8,  edmg: .75, hp: 15, gold: 1.25, heal: 10, rest: 1,  desc: 'Ennemis moins robustes (−20 % PV) et moins forts (−25 % dégâts), +15 PV max, plus de graines. Seul mode avec un soin après chaque combat (10 PV). Le feu de camp rend 100 % des PV.' },
@@ -5962,7 +5965,8 @@ function legVideo(id, d) {
 }
 
 /* ===================== CARD ANIMATIONS ===================== */
-function center(el) { const a = $('#stage').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - a.left + r.width / 2) / scaleNow, y: (r.top - a.top + r.height / 2) / scaleNow }; }
+function center(el) { if (!el || !el.getBoundingClientRect) return { x: 900, y: 360 }; /* v174 : élément disparu (ennemi mort, écran changé) → plus d'erreur */
+  const a = $('#stage').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - a.left + r.width / 2) / scaleNow, y: (r.top - a.top + r.height / 2) / scaleNow }; }
 const tr = (x, y = 0, r = 0, s = 1) => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})` });
 /* v113 : vraies animations d'attaque des ennemis (élan → bond jusqu'au héros → impact → retour).
    Distance calculée selon la place de l'ennemi ; A.hit = moment de l'impact (ms). */
@@ -6908,18 +6912,21 @@ async function endTurn() { try { return await endTurnInner(); } catch (err) { kz
 var kzLastRender = Date.now(), kzIdleEnemy = 0;
 setInterval(() => {
   if (!G || !['player', 'enemy'].includes(G.phase) || document.hidden) { kzIdleEnemy = 0; kzLastRender = Date.now(); return; }
-  if (busy && Date.now() - kzLastRender > 20000) { kzLastRender = Date.now(); kzRecover('watchdog', new Error('busy sans affichage > 20 s')); return; }
+  if (busy && (Date.now() - kzLastRender > 20000 || Date.now() - kzBusyT0 > (G.phase === 'enemy' ? 30000 : 15000))) { kzLastRender = Date.now(); kzBusyT0 = Date.now(); kzRecover('watchdog', new Error('occupé trop longtemps (' + G.phase + ')')); return; }
   if (!busy && G.phase === 'enemy') { if (++kzIdleEnemy >= 3) { kzIdleEnemy = 0; kzRecover('watchdog', new Error('tour ennemi à l’arrêt')); } } else kzIdleEnemy = 0;
 }, 1000);
+/* v174 : toute erreur non rattrapée est notée (menu Pause), pour trouver la cause des blocages chez les testeurs */
+function kzNote(where, err) { try { const st = String(err && err.stack || ''); localStorage.setItem('sylvaria_lasterr', JSON.stringify({ where, msg: String(err && err.message || err), stack: st.slice(0, 600), at: (st.split('\n').find(l => /at |@/.test(l)) || '').trim().slice(0, 80), v: BUILD_TAG, hero: G && G.hero, ph: G && G.phase, t: Date.now() })); } catch (e) {} }
+window.addEventListener('error', ev => { if (ev && ev.error) kzNote('erreur', ev.error); });
+window.addEventListener('unhandledrejection', ev => { kzNote('promesse', ev && ev.reason); });
 /* v173 (demande de Mehdi) : fin de tour automatique. Quand la Sève est vide et qu'aucune carte n'est jouable,
    une fleur de sakura apparaît près de « Fin du tour » : elle perd un pétale par seconde, et au 5e le tour se termine.
    Toucher l'écran relance les 5 s. Si le jeu est resté coincé (rien d'affiché depuis 6 s), on débloque puis on finit le tour. */
 var kzAutoT0 = 0, kzAutoEl = null, kzAutoN = -1;
 const KZ_AUTO_MS = 5000;
-function kzStuck() { return busy && Date.now() - kzLastRender > 6000; }
+function kzStuck() { return busy && (Date.now() - kzLastRender > 6000 || (G && G.phase === 'player' && Date.now() - kzBusyT0 > 9000)); }
 function kzNoPlay() {
   if (!G || G.phase !== 'player' || !G.hand) return false;
-  if (G.energy >= 1) return false;
   return !G.hand.some(c => { const d = CARDS[c.id]; return d && d.cost >= 0 && costOf(d, c) <= G.energy && !MECH.locked(d); });
 }
 function kzAutoOk() {
@@ -7946,7 +7953,7 @@ const inRun = () => G && G.map && !['title', 'select', 'win', 'lose', 'daily', '
 function kzVerLine() {
   let e = null; try { e = JSON.parse(localStorage.getItem('sylvaria_lasterr') || 'null'); } catch (x) {}
   const d = e && e.t ? new Date(e.t) : null, when = d ? d.toLocaleString(LANG === 'en' ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-  return `<p class="pmver">${TR('Version', 'Version')} ${BUILD_TAG}${e ? ` · ${TR('dernier incident', 'last incident')} : ${e.where} (${e.v || '?'}, ${when}) ${String(e.msg || '').slice(0, 60).replace(/</g, '&lt;')}` : ''}</p>`;
+  return `<p class="pmver">${TR('Version', 'Version')} ${BUILD_TAG}${e ? ` · ${TR('dernier incident', 'last incident')} : ${e.where} (${e.v || '?'}, ${when}) ${String(e.msg || '').slice(0, 70).replace(/</g, '&lt;')}${e.at ? ` · ${String(e.at).replace(/</g, '&lt;')}` : ''}${e.ph ? ` · ${e.ph}` : ''}` : ''}</p>`;
 }
 function menuDraw() {
   const run = inRun();
@@ -8111,7 +8118,7 @@ const TUTO_STEPS = [
   { id: 'rafale', when: tutoFight, target: '.rafale', done: () => G.played >= 3 || !tutoCanPlay(),
     text: () => TR(`Regarde les losanges de <b>Rafale</b> : la <b>3<sup>e</sup> carte</b> jouée dans un tour déclenche une Rafale, et ses effets sont multipliés par <b>1,5</b>. Les cartes qui brillent en profiteront. Joue ta 3<sup>e</sup> carte !`, `Look at the <b>Gust</b> diamonds: the <b>3rd card</b> played in a turn triggers a Gust, and its effects are multiplied by <b>1.5</b>. Glowing cards will benefit from it. Play your 3rd card!`) },
   { id: 'end', when: tutoFight, target: '.endturn', done: () => G.turn >= 2,
-    text: () => TR(`${G.energy ? 'Tu peux encore jouer, ou' : 'Ta Sève est vide :'} appuie sur <b>Fin du tour</b>. L’ennemi agit, puis tu pioches une nouvelle main et ta Sève remonte à ${G.maxEnergy}. Plus tard, quand ta Sève est vide et qu’aucune carte n’est jouable, une <b>fleur de sakura</b> apparaît à côté : elle perd un pétale par seconde et ton tour se termine tout seul au 5e (toucher l’écran relance le compte).`, `${G.energy ? 'You can still play, or' : 'Your Sap is empty:'} press <b>End turn</b>. The enemy acts, then you draw a new hand and your Sap goes back up to ${G.maxEnergy}. Later, when your Sap is empty and no card can be played, a <b>sakura flower</b> appears next to it: it loses one petal per second and your turn ends by itself at the 5th (touching the screen restarts the count).`) },
+    text: () => TR(`${G.energy ? 'Tu peux encore jouer, ou' : 'Ta Sève est vide :'} appuie sur <b>Fin du tour</b>. L’ennemi agit, puis tu pioches une nouvelle main et ta Sève remonte à ${G.maxEnergy}. Plus tard, quand plus aucune carte n’est jouable (Sève vide ou main vide), une <b>fleur de sakura</b> apparaît à côté : elle perd un pétale par seconde et ton tour se termine tout seul au 5e (toucher l’écran relance le compte).`, `${G.energy ? 'You can still play, or' : 'Your Sap is empty:'} press <b>End turn</b>. The enemy acts, then you draw a new hand and your Sap goes back up to ${G.maxEnergy}. Later, when no card can be played anymore (no Sap left or empty hand), a <b>sakura flower</b> appears next to it: it loses one petal per second and your turn ends by itself at the 5th (touching the screen restarts the count).`) },
   { id: 'season', when: () => tutoFight() && G.turn >= 2, target: '.seal', next: true,
     text: () => TR(`En haut à droite, la <b>Saison</b>. Elle change tous les <b>3 tours</b> et modifie les règles du combat :<ul>${SEASONS.map(s => `<li><b>${s.name}</b> : ${s.effect}</li>`).join('')}</ul>${seasonFixed() ? '' : `Au tour ${G.turn + seasonLeft()}, la saison suivante arrivera (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}) : regarde bien ! Les petits points sous le sceau comptent les tours de la saison, et le cycle continue d’un combat à l’autre.`}`, `At the top right, the <b>Season</b>. It changes every <b>3 turns</b> and changes the rules of the fight:<ul>${SEASONS.map(s => `<li><b>${s.name}</b>: ${s.effect}</li>`).join('')}</ul>${seasonFixed() ? '' : `On turn ${G.turn + seasonLeft()}, the next season arrives (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}): watch closely! The small dots by the seal count the turns of the season, and the cycle carries on from one fight to the next.`}`) },
   { id: 'hero', when: tutoFight, target: '#player .body', next: true,
