@@ -988,6 +988,17 @@ body.lvon .menubtn{visibility:hidden}
 /* v163 : poses Gemini (Wawa, Hiko) (taille relative à la boîte du Gardien) */
 .unit .body img.kz-img.wpose{position:absolute;left:50%;bottom:0;width:auto;max-width:none;transform:translateX(-50%);animation:none}
 
+/* v173 : fleur de sakura de la fin de tour automatique */
+.kzsakura{position:fixed;z-index:40;pointer-events:none;filter:drop-shadow(0 2px 6px #0008);animation:kzsIn .35s ease-out}
+.kzsakura svg{width:100%;height:100%;overflow:visible;animation:kzsSway 2.4s ease-in-out infinite}
+.kzsakura .pt{transform:rotate(var(--r));transform-box:view-box;transform-origin:0 0;transition:opacity .2s}
+.kzsakura .pt.fall{animation:kzsFall 1.1s ease-in forwards}
+@keyframes kzsIn{from{opacity:0;transform:scale(.4) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes kzsSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes kzsFall{0%{transform:rotate(var(--r));opacity:1}30%{transform:translate(calc(var(--dx) * .4),10px) rotate(calc(var(--r) + 50deg));opacity:1}100%{transform:translate(var(--dx),70px) rotate(calc(var(--r) + 200deg));opacity:0}}
+@media (prefers-reduced-motion:reduce){.kzsakura svg{animation:none}.kzsakura .pt.fall{animation:none;opacity:0}}
+.pmver{margin:10px 0 0;font-size:11px;line-height:1.35;opacity:.55;text-align:center;max-width:320px}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3454,7 +3465,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v172';
+const BUILD_TAG = 'v173';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -5938,9 +5949,12 @@ function legVideo(id, d) {
       try { v.currentTime = 0; } catch (e) {}
       const p = v.play();
       const go = () => { if (done) return; paint(); fx.appendChild(el); document.body.classList.add('lvon'); loop(); (LEGVID_SFX[key] || []).forEach(([t, s]) => timers.push(setTimeout(() => { if (!done) sfx(s); }, t))); timers.push(setTimeout(end, Math.min(5200, (v.duration || 3.6) * 1000 - 120))); };
-      if (p && p.then) p.then(go).catch(() => { done = true; res(false); }); else go();
+      /* v173 : sur certains téléphones, play() ne répond jamais : au bout de 1,5 s on joue la carte sans vidéo */
+      const pt = setTimeout(() => { if (!done && !el.isConnected) { done = true; try { v.pause(); } catch (e) {} res(false); } }, 1500);
+      if (p && p.then) p.then(() => { clearTimeout(pt); go(); }).catch(() => { clearTimeout(pt); done = true; res(false); }); else { clearTimeout(pt); go(); }
     };
     v.addEventListener('ended', end, { once: true });
+    setTimeout(() => { if (!done) { if (el.isConnected) end(); else { done = true; res(false); } } }, 7000); /* v173 : plafond absolu */
     /* si la vidéo n'est pas encore prête (réseau lent), on attend 1,2 s au plus, sinon on joue la carte sans vidéo */
     if (v.readyState >= 3) start();
     else { const t = setTimeout(() => { if (!done) { done = true; res(false); } }, 1200); v.addEventListener('canplay', () => { clearTimeout(t); start(); }, { once: true }); }
@@ -6897,6 +6911,52 @@ setInterval(() => {
   if (busy && Date.now() - kzLastRender > 20000) { kzLastRender = Date.now(); kzRecover('watchdog', new Error('busy sans affichage > 20 s')); return; }
   if (!busy && G.phase === 'enemy') { if (++kzIdleEnemy >= 3) { kzIdleEnemy = 0; kzRecover('watchdog', new Error('tour ennemi à l’arrêt')); } } else kzIdleEnemy = 0;
 }, 1000);
+/* v173 (demande de Mehdi) : fin de tour automatique. Quand la Sève est vide et qu'aucune carte n'est jouable,
+   une fleur de sakura apparaît près de « Fin du tour » : elle perd un pétale par seconde, et au 5e le tour se termine.
+   Toucher l'écran relance les 5 s. Si le jeu est resté coincé (rien d'affiché depuis 6 s), on débloque puis on finit le tour. */
+var kzAutoT0 = 0, kzAutoEl = null, kzAutoN = -1;
+const KZ_AUTO_MS = 5000;
+function kzStuck() { return busy && Date.now() - kzLastRender > 6000; }
+function kzNoPlay() {
+  if (!G || G.phase !== 'player' || !G.hand) return false;
+  if (G.energy >= 1) return false;
+  return !G.hand.some(c => { const d = CARDS[c.id]; return d && d.cost >= 0 && costOf(d, c) <= G.energy && !MECH.locked(d); });
+}
+function kzAutoOk() {
+  return G && G.phase === 'player' && !(typeof TUTO !== 'undefined' && TUTO.on) && menuBox.hidden && !document.hidden
+    && !document.querySelector('.legvid') && (!busy || kzStuck()) && (kzNoPlay() || kzStuck());
+}
+function kzFlower(n) {
+  const btn = document.querySelector('.endturn');
+  if (n < 0 || !btn) { if (kzAutoEl) { kzAutoEl.remove(); kzAutoEl = null; } kzAutoN = -1; return; }
+  if (!kzAutoEl) {
+    kzAutoEl = document.createElement('div'); kzAutoEl.className = 'kzsakura'; kzAutoEl.setAttribute('aria-hidden', 'true');
+    const pet = i => `<g class="pt" style="--r:${i * 72}deg"><path d="M0-6C-9-14-11-30-5-40C-3-37-1-36 0-39C1-36 3-37 5-40C11-30 9-14 0-6Z" fill="url(#kzpg)" stroke="#e7a3b6" stroke-width=".8"/><path d="M0-8V-26" stroke="#e46f92" stroke-width="1.2" opacity=".55"/></g>`;
+    kzAutoEl.innerHTML = `<svg viewBox="-46 -46 92 92"><defs><radialGradient id="kzpg" cx="0" cy="0" r="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d23a6a"/><stop offset=".28" stop-color="#f6b6c8"/><stop offset=".7" stop-color="#fff2f5"/><stop offset="1" stop-color="#fde3ea"/></radialGradient></defs>${[0, 1, 2, 3, 4].map(pet).join('')}<circle r="6.5" fill="#c92d5c"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(j => { const a = j * Math.PI / 4 + .2, x = Math.sin(a) * 11, y = -Math.cos(a) * 11; return `<path d="M0 0L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#f3d27a" stroke-width="1"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.8" fill="#ffd86a"/>`; }).join('')}</svg>`;
+    document.body.appendChild(kzAutoEl);
+  }
+  const r = btn.getBoundingClientRect(), sz = r.height * 1.35;
+  Object.assign(kzAutoEl.style, { width: sz + 'px', height: sz + 'px', left: (r.left - sz * 1.02) + 'px', top: (r.top + r.height / 2 - sz / 2) + 'px' });
+  if (n !== kzAutoN) {
+    kzAutoN = n;
+    kzAutoEl.querySelectorAll('.pt').forEach((g, i) => {
+      const gone = i >= n;
+      if (gone && !g.classList.contains('fall')) { g.classList.add('fall'); g.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px'); }
+      if (!gone) g.classList.remove('fall');
+    });
+  }
+}
+setInterval(() => {
+  if (!kzAutoOk()) { kzAutoT0 = 0; kzFlower(-1); return; }
+  if (!kzAutoT0) kzAutoT0 = Date.now();
+  const left = KZ_AUTO_MS - (Date.now() - kzAutoT0);
+  kzFlower(Math.max(0, Math.ceil(left / 1000)));
+  if (left > 0) return;
+  kzAutoT0 = 0; kzFlower(-1);
+  if (busy) kzRecover('auto-fin', new Error('fin de tour automatique sur un jeu coincé'));
+  if (G.phase === 'player' && !busy) endTurn();
+}, 200);
+document.addEventListener('pointerdown', () => { if (kzAutoT0) { kzAutoT0 = Date.now(); kzAutoN = -1; } }, true);
 async function playCardInner(i, targetUid) {
   G.enemies.forEach(e => { e.immune = false; });
   if (G.phase !== 'player' || busy) return false;
@@ -7424,7 +7484,7 @@ function render() {
       <div class="rafale">${TR('Rafale', 'Gust')} ${pips}</div>${gaugeHTML()}
       <div class="pile draw" title="${TR('Pioche', 'Draw pile')}">${ICON.deck}<b>${G.draw.length}</b></div>
       <div class="pile disc" title="${TR('Défausse', 'Discard pile')}">${ICON.disc}<b>${G.discard.length}</b></div>
-      <button class="endturn ${G.phase === 'player' && !canPlay && !busy ? 'pulse' : ''}" data-act="end" ${G.phase !== 'player' || busy ? 'disabled' : ''}><span class="k">終</span>${TR('Fin du tour', 'End turn')}</button>
+      <button class="endturn ${G.phase === 'player' && !canPlay && !busy ? 'pulse' : ''}" data-act="end" ${G.phase !== 'player' || (busy && !kzStuck()) ? 'disabled' : ''}><span class="k">終</span>${TR('Fin du tour', 'End turn')}</button>
       <div class="hand">${handHTML}</div>`;
   }
   if (G.overlay) html += deckOverlayHTML();
@@ -7788,7 +7848,7 @@ document.addEventListener('click', ev => {
     if (selected !== null && G.hand[selected] && (CARDS[G.hand[selected].id].type === 'atk' || CARDS[G.hand[selected].id].target)) playCard(selected, e.uid);
     else { hint(TR('Cible : ', 'Target: ') + e.def.name + (e.def.passive ? ' · ' + e.def.passive : '')); render(); }
   }
-  else if (act === 'end') endTurn();
+  else if (act === 'end') { if (kzStuck()) kzRecover('bouton', new Error('Fin du tour sur un jeu coincé')); endTurn(); }
   else if (act === 'pick') { G.deck.push(G.reward.cards[i]); if (G.reward.gold || G.reward.list) { G.reward.cardDone = CARDS[G.reward.cards[i]].name; G.reward.stage = 'list'; render(); } else goMap(); }
   else if (act === 'skip') { if (G.reward.gold || G.reward.list) { G.reward.stage = 'list'; render(); } else goMap(); }
   else if (act === 'rw-cards') { G.reward.stage = 'cards'; render(); }
@@ -7882,6 +7942,12 @@ const menuBox = document.createElement('div'); menuBox.className = 'pmveil'; men
 document.body.appendChild(menuBtn); document.body.appendChild(menuBox);
 let menuConfirm = null;
 const inRun = () => G && G.map && !['title', 'select', 'win', 'lose', 'daily', 'hist'].includes(G.phase);
+/* v173 : version et dernier incident en bas du menu pause, pour les retours des testeurs */
+function kzVerLine() {
+  let e = null; try { e = JSON.parse(localStorage.getItem('sylvaria_lasterr') || 'null'); } catch (x) {}
+  const d = e && e.t ? new Date(e.t) : null, when = d ? d.toLocaleString(LANG === 'en' ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  return `<p class="pmver">${TR('Version', 'Version')} ${BUILD_TAG}${e ? ` · ${TR('dernier incident', 'last incident')} : ${e.where} (${e.v || '?'}, ${when}) ${String(e.msg || '').slice(0, 60).replace(/</g, '&lt;')}` : ''}</p>`;
+}
 function menuDraw() {
   const run = inRun();
   if (menuConfirm === 'abandon') {
@@ -7919,7 +7985,7 @@ function menuDraw() {
     ${run ? `<button type="button" class="pmi" data-pm="title">${TR('Retour à l’accueil (run sauvegardée)', 'Back to home (run saved)')}</button><button type="button" class="pmi danger" data-pm="abandon">${TR('Abandonner la run', 'Abandon the run')}</button>` : ''}
     ${TUTO.on ? `<button type="button" class="pmi" data-pm="tuto-skip">${TR('Passer le tutoriel', 'Skip the tutorial')}</button>` : ''}<button type="button" class="pmi" data-pm="tuto">${TR('Revoir le tutoriel', 'Replay the tutorial')}</button><button type="button" class="pmi" data-pm="intro">${TR('Revoir l’intro', 'Replay the intro')}</button>
     <button type="button" class="pmi" data-pm="credits">${TR('Crédits', 'Credits')}</button>
-    <button type="button" class="pmi" data-pm="quit">${TR('Quitter le jeu', 'Quit the game')}</button></div>`;
+    <button type="button" class="pmi" data-pm="quit">${TR('Quitter le jeu', 'Quit the game')}</button>${kzVerLine()}</div>`;
 }
 function menuOpen() { menuConfirm = null; menuDraw(); menuBox.hidden = false; }
 function menuClose() { menuBox.hidden = true; menuConfirm = null; }
@@ -8045,7 +8111,7 @@ const TUTO_STEPS = [
   { id: 'rafale', when: tutoFight, target: '.rafale', done: () => G.played >= 3 || !tutoCanPlay(),
     text: () => TR(`Regarde les losanges de <b>Rafale</b> : la <b>3<sup>e</sup> carte</b> jouée dans un tour déclenche une Rafale, et ses effets sont multipliés par <b>1,5</b>. Les cartes qui brillent en profiteront. Joue ta 3<sup>e</sup> carte !`, `Look at the <b>Gust</b> diamonds: the <b>3rd card</b> played in a turn triggers a Gust, and its effects are multiplied by <b>1.5</b>. Glowing cards will benefit from it. Play your 3rd card!`) },
   { id: 'end', when: tutoFight, target: '.endturn', done: () => G.turn >= 2,
-    text: () => TR(`${G.energy ? 'Tu peux encore jouer, ou' : 'Ta Sève est vide :'} appuie sur <b>Fin du tour</b>. L’ennemi agit, puis tu pioches une nouvelle main et ta Sève remonte à ${G.maxEnergy}.`, `${G.energy ? 'You can still play, or' : 'Your Sap is empty:'} press <b>End turn</b>. The enemy acts, then you draw a new hand and your Sap goes back up to ${G.maxEnergy}.`) },
+    text: () => TR(`${G.energy ? 'Tu peux encore jouer, ou' : 'Ta Sève est vide :'} appuie sur <b>Fin du tour</b>. L’ennemi agit, puis tu pioches une nouvelle main et ta Sève remonte à ${G.maxEnergy}. Plus tard, quand ta Sève est vide et qu’aucune carte n’est jouable, une <b>fleur de sakura</b> apparaît à côté : elle perd un pétale par seconde et ton tour se termine tout seul au 5e (toucher l’écran relance le compte).`, `${G.energy ? 'You can still play, or' : 'Your Sap is empty:'} press <b>End turn</b>. The enemy acts, then you draw a new hand and your Sap goes back up to ${G.maxEnergy}. Later, when your Sap is empty and no card can be played, a <b>sakura flower</b> appears next to it: it loses one petal per second and your turn ends by itself at the 5th (touching the screen restarts the count).`) },
   { id: 'season', when: () => tutoFight() && G.turn >= 2, target: '.seal', next: true,
     text: () => TR(`En haut à droite, la <b>Saison</b>. Elle change tous les <b>3 tours</b> et modifie les règles du combat :<ul>${SEASONS.map(s => `<li><b>${s.name}</b> : ${s.effect}</li>`).join('')}</ul>${seasonFixed() ? '' : `Au tour ${G.turn + seasonLeft()}, la saison suivante arrivera (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}) : regarde bien ! Les petits points sous le sceau comptent les tours de la saison, et le cycle continue d’un combat à l’autre.`}`, `At the top right, the <b>Season</b>. It changes every <b>3 turns</b> and changes the rules of the fight:<ul>${SEASONS.map(s => `<li><b>${s.name}</b>: ${s.effect}</li>`).join('')}</ul>${seasonFixed() ? '' : `On turn ${G.turn + seasonLeft()}, the next season arrives (${SEASONS[(SEASONS.indexOf(season()) + 1) % 4].name}): watch closely! The small dots by the seal count the turns of the season, and the cycle carries on from one fight to the next.`}`) },
   { id: 'hero', when: tutoFight, target: '#player .body', next: true,
