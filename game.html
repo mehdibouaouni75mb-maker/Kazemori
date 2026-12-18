@@ -3465,7 +3465,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v174';
+const BUILD_TAG = 'v175';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3592,10 +3592,13 @@ function isUnl(id) { return DEV || UNLOCK_ORDER.indexOf(id) < UNL; }
 function unlockNext() { if (UNL >= UNLOCK_ORDER.length) return null; UNL++; try { localStorage.setItem('sylvaria_unl', String(UNL)); } catch (e) {} return UNLOCK_ORDER[UNL - 1]; }
 function unlockHint(id) { const i = UNLOCK_ORDER.indexOf(id); return i === UNL ? TR(`La Rouille retient ${HEROES[id].name}. Termine le jeu une fois, dans n’importe quelle difficulté, pour libérer ${HEROES[id].name}.`, `The Rust holds ${HEROES[id].name} captive. Finish the game once, on any difficulty, to free ${HEROES[id].name}.`) : TR(`La Rouille retient ${HEROES[id].name}. Libère d’abord ${HEROES[UNLOCK_ORDER[i - 1]].name}.`, `The Rust holds ${HEROES[id].name} captive. Free ${HEROES[UNLOCK_ORDER[i - 1]].name} first.`); }
 const SAVE_KEY = 'sylvaria_run';
+/* v175 : l'écran de récompense, le marchand, l'événement et le trésor sont gardés si l'appli est fermée */
+const KZ_RESUME = ['reward', 'shop', 'event', 'treasure'];
 function saveRun(pending) {
   if (!G || !G.map) return;
   try {
-    const S = Object.assign({}, G, { phase: 'map', enemies: [], draw: [], discard: [], hand: [], exhaust: [], powers: {}, overlay: null, relicPop: [], itemPop: null, event: null, shop: null, reward: null, treasure: null, target: null, turn: 0, msg: '', block: 0, pending: pending || null });
+    const keep = !pending && KZ_RESUME.includes(G.phase) && !!G[G.phase];
+    const S = Object.assign({}, G, { phase: keep ? G.phase : 'map', enemies: [], draw: [], discard: [], hand: [], exhaust: [], powers: {}, overlay: null, relicPop: [], itemPop: null, event: keep ? G.event : null, shop: keep ? G.shop : null, reward: keep ? G.reward : null, treasure: keep ? G.treasure : null, target: null, turn: 0, msg: '', block: 0, pending: pending || null });
     localStorage.setItem(G.daily ? DAILY_RUN_KEY : SAVE_KEY, JSON.stringify({ v: 1, t: Date.now(), G: S }));
   } catch (e) {}
 }
@@ -3765,7 +3768,7 @@ function startFight(keys, name, kind) {
   G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight();
   /* v143 : à l'acte III, le 3e ennemi d'un combat normal arrive en renfort au début du tour 3 */
   G.reinf = null; if (G.fightKind === 'combat' && (G.act || 0) === 2 && G.enemies.length === 3) { G.reinf = G.enemies.pop(); hint(TR(`<b>Renfort</b> : ${G.reinf.def.name} arrivera au début de ton 3e tour.`, `<b>Reinforcement</b>: ${G.reinf.def.name} will arrive at the start of your 3rd turn.`)); } G.target = G.enemies[0].uid; selected = null;
-  G.draw = shuffle(G.deck.map(id => ({ uid: uid(), id }))); if (has('clochefelee')) G.draw.splice(rnd(0, G.draw.length), 0, { uid: uid(), id: 'echarde' }); sfx('melange', 250); if (typeof TUTO !== 'undefined' && TUTO.on && !G.fights) TUTO.setupFight(); G.discard = []; G.hand = []; G.exhaust = [];
+  G.deck = G.deck.filter(id => CARDS[id] || upDef(id)); /* v175 : une carte forgée est recréée après une relance de l'appli */ G.draw = shuffle(G.deck.map(id => ({ uid: uid(), id }))); if (has('clochefelee')) G.draw.splice(rnd(0, G.draw.length), 0, { uid: uid(), id: 'echarde' }); sfx('melange', 250); if (typeof TUTO !== 'undefined' && TUTO.on && !G.fights) TUTO.setupFight(); G.discard = []; G.hand = []; G.exhaust = [];
   G.powers = {}; G.vig = 0; G.gb = 0; G.weak = 0; G.vuln = 0; G.block = 0; G.elan = 0; G.afterimage = 0; G.turn = 0; G.shift = G.seasonIdx || 0; G.lastSeason = null;
   G.anchor = 0; G.rumble = 0; G.heat = 0; G.over = 0; G.whet = has('aiguiser');
   if (has('pierrecoeur')) { G.anchor = 3; G.rumble = 2; }
@@ -7145,7 +7148,7 @@ function lose() { G.phase = 'lose'; render(); }
 /* ---------------- run flow ---------------- */
 const pick = L => L[rnd(0, L.length - 1)];
 function goMap() { G.shift = G.seasonIdx || 0; G.phase = 'map'; G.event = null; G.shop = null; G.reward = null; G.overlay = null; G.turn = 0; G.pending = null; saveRun(); render(); }
-function continueRun(k) { const s = readSave(k); if (!s) return; G = s.G; if (G.diff && DIFFS[G.diff] && !G.daily) setDiff(G.diff); const p = G.pending; G.pending = null; G.phase = 'map'; if (p && G.map.nodes[p]) { G.map.cur = G.map.path.length ? G.map.path[G.map.path.length - 1] : null; enterNode(p); } else render(); }
+function continueRun(k) { const s = readSave(k); if (!s) return; G = s.G; (G.deck || []).forEach(id => { if (!CARDS[id]) upDef(id); }); /* v175 */ if (G.diff && DIFFS[G.diff] && !G.daily) setDiff(G.diff); const p = G.pending; G.pending = null; const ph = G.phase; G.phase = 'map'; if (p && G.map.nodes[p]) { G.map.cur = G.map.path.length ? G.map.path[G.map.path.length - 1] : null; enterNode(p); } else if (KZ_RESUME.includes(ph) && G[ph]) { G.phase = ph; render(); } else render(); }
 function enterNode(id) { return withSeed('n' + (G.act || 0) + '-' + id, () => enterNode0(id)); }
 function enterNode0(id) {
   const M = G.map; const n = M.nodes[id]; if (!n || !reachable().includes(id)) return;
@@ -7382,6 +7385,7 @@ function collHTML() {
 let cycInfoOpen = false;
 function render() {
   kzLastRender = Date.now();
+  if (G && G.map && KZ_RESUME.includes(G.phase) && G[G.phase]) saveRun(); /* v175 */
   try { cycStageClass(); } catch (e) {}
   applySeason(G.turn || (G.map && !['title', 'select', 'daily', 'hist'].includes(G.phase)) ? season() : SEASONS[0]);
   let html = '';
