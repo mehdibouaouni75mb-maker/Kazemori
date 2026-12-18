@@ -845,6 +845,8 @@ html[lang="en"] .num.crit::after{content:"GUST"}
 .cycpick button{width:26px;height:26px;border-radius:50%;border:1px solid var(--gold-dim);background:#1a120d;color:var(--gold);font:700 16px/1 serif;cursor:pointer}
 .cycpick button[disabled]{opacity:.3;cursor:default}
 .cycinfo{font:700 13px var(--ui,sans-serif);color:var(--gold);background:none;border:1px dashed var(--gold-dim);border-radius:18px;padding:6px 14px;cursor:pointer}
+.card .text{font-size:13.5px}.card .text.small{font-size:12px}.card .text.fit1{font-size:12.5px;line-height:1.26}.card .text.fit2{font-size:11.5px;line-height:1.22}.card .text.fit3{font-size:10.5px;line-height:1.18}.card .text.small.fit1{font-size:11.5px;line-height:1.22}.card .text.small.fit2{font-size:11px;line-height:1.2}.card .text.small.fit3{font-size:10.5px;line-height:1.18}.card .text.fit4,.card .text.small.fit4{font-size:9.5px;line-height:1.12}
+.relictip{position:absolute;z-index:75;width:330px;background:#0d0907f5;border:1px solid var(--rc);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.35;text-align:left;box-shadow:0 0 0 2px #000,0 8px 20px #000;color:var(--paper-2);pointer-events:auto;animation:stfade .2s ease both}.relictip b{color:#ffe39a}.relictip .rtn{display:block;color:var(--gold);font-family:var(--title);font-size:18px;margin-bottom:4px}.relictip:before{content:"";position:absolute;top:-7px;left:var(--ax);width:12px;height:12px;background:#0d0907;border-left:1px solid var(--rc);border-top:1px solid var(--rc);transform:rotate(45deg)}
 .lvveil{z-index:45}.lvbox{min-width:420px;max-width:900px;max-height:680px;overflow:auto;background:linear-gradient(#1b130e,#0d0907);border:2px solid var(--hc);border-radius:16px;padding:16px 30px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--paper-2);box-shadow:0 0 0 3px #000,0 0 40px var(--hc)}.lvbox>small{letter-spacing:.14em;text-transform:uppercase;color:#ffd27a;font-weight:800}.lvbox h3{font-family:var(--title);font-size:34px;margin:0;color:#fff}.lvrow{display:flex;gap:28px;align-items:flex-start;justify-content:center}.lvit{display:flex;flex-direction:column;align-items:center;gap:8px;width:230px;text-align:center;font-size:15px}.lvit p{margin:0}.lvit p small{display:block;opacity:.8;font-size:13px;margin-top:4px}.lvcard{position:relative;width:170px;height:238px;margin-top:12px}.lvcard .card{left:0;top:0}.lvrel.relic{width:120px;height:120px;font-size:60px;margin:20px 0}.lvrel.relic .rimg{width:100%;height:100%;border-radius:50%;object-fit:cover}.lvrel.relic .rico{width:64px;height:64px}.lvnote{font-size:13px;opacity:.75;margin:0}
 .cycveil{z-index:40;display:flex;align-items:center;justify-content:center;background:#000c}
 .cycbox{width:880px;max-height:680px;overflow:auto;background:linear-gradient(#1b130e,#0d0907);border:1px solid var(--gold-dim);border-radius:14px;padding:14px 26px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--paper-2)}
@@ -7406,6 +7408,23 @@ function upConfirmHTML(i) {
 }
 const RAR_NAMES = { b: 'Cartes de départ', c: 'Communes', u: 'Peu communes', r: 'Rares', l: 'Légendaires' };
 i18nMap(RAR_NAMES, { b: 'Starter cards', c: 'Common', u: 'Uncommon', r: 'Rare', l: 'Legendary' });
+/* v177 : fiche d'un talisman, ouverte jusqu'au prochain clic ailleurs */
+function kzRelicTip(btn) {
+  const old = document.getElementById('relictip'), r = btn.dataset.relic;
+  if (old) { old.remove(); if (old.dataset.r === r) return; }
+  const R = RELICS[r]; if (!R) return;
+  const st = $('#stage').getBoundingClientRect(), b = btn.getBoundingClientRect(), k = scaleNow || 1;
+  const bx = (b.left - st.left) / k, by = (b.bottom - st.top) / k, bw = b.width / k;
+  const W = 330, x = Math.max(10, Math.min(1270 - W, bx + bw / 2 - 28));
+  const el = document.createElement('div'); el.id = 'relictip'; el.className = 'relictip'; el.dataset.r = r;
+  el.style.cssText = `left:${x}px;top:${by + 10}px;--rc:${R.col};--ax:${Math.round(bx + bw / 2 - x - 6)}px`;
+  el.innerHTML = `<strong class="rtn">${R.name}</strong>${R.text}`;
+  $('#fx').appendChild(el);
+}
+document.addEventListener('pointerdown', ev => { const tip = document.getElementById('relictip'); if (tip && !ev.target.closest('.relic, #relictip')) tip.remove(); }, true);
+/* v177 : texte des cartes plus grand ; il ne rétrécit que si une carte déborde */
+function kzFitCards() { document.querySelectorAll('.card .text:not([data-fit])').forEach(t => { if (!t.clientHeight) return; const sp = t.firstElementChild; if (!sp) return; let k = 0; while (k < 4 && sp.offsetHeight > t.clientHeight - 12) { if (k) t.classList.remove('fit' + k); k++; t.classList.add('fit' + k); } t.dataset.fit = k; }); }
+let kzFitQ = 0; try { new MutationObserver(() => { if (!kzFitQ) kzFitQ = requestAnimationFrame(() => { kzFitQ = 0; kzFitCards(); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 /* v177 : récompense de niveau du Gardien, en grand à la fin de la run */
 function lvRewardHTML() {
   const R = G.xpRes; if (!R || !R.news || !R.news.length || G.lvShown) return '';
@@ -7899,7 +7918,7 @@ document.addEventListener('click', ev => {
   else if (act === 'dev-foes') { devFoes = !devFoes; render(); }
   else if (act === 'dev-foe') { const k = t.dataset.k, E = ENEMIES[k]; devFoes = false; startFight([k], 'Combat dev', E.boss ? 'boss' : E.elite ? 'elite' : 'combat'); }
   else if (act === 'node') { if (G.phase === 'map' && !G.overlay) enterNode(t.dataset.id); }
-  else if (act === 'relic') { const R = RELICS[t.dataset.relic]; toast(`<b>${R.name}</b> · ${R.text}`); }
+  else if (act === 'relic') { kzRelicTip(t); }
   else if (act === 'target') {
     const e = G.enemies.find(x => x.uid === t.dataset.uid); if (!e || e.hp <= 0 || G.phase !== 'player' || busy) return;
     G.target = e.uid;
