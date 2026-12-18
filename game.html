@@ -575,7 +575,7 @@ button.hero-full{background:none;border:0;padding:0;cursor:pointer;pointer-event
 .crn{font-size:13px;opacity:.8}
 
 /* v177 : statuts des ennemis au-dessus de leur nom, nom sur une ligne : plus rien sous les cartes ni sous « Fin du tour » */
-.enemy .uinfo{position:relative}.enemy .uname{white-space:nowrap}.enemy .uname.long{font-size:14px;letter-spacing:.02em}.enemy .uinfo .chips{position:absolute;left:-12px;right:-12px;bottom:calc(100% + 8px);flex-wrap:wrap-reverse;z-index:3}
+.enemy .uinfo{position:static}.enemy .uname{position:absolute;left:-40px;right:-40px;top:-34px;text-align:center;white-space:nowrap;z-index:3;pointer-events:none;text-shadow:0 2px 3px #000,0 0 8px #000,0 0 14px #000}.enemy .uname.long{font-size:14px;letter-spacing:.02em}.enemy .uinfo .chips{position:absolute;left:-12px;right:-12px;bottom:26px;flex-wrap:wrap-reverse;z-index:3}
 .dsort{display:flex;align-items:center;gap:6px;margin-left:auto;font-family:var(--body);font-size:13px}.dsort span{color:var(--paper-2)}.dsort button{white-space:nowrap;font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #d2ad5c66;background:#0006;color:#f3e6c8;cursor:pointer}.dsort button.on{background:#d2ad5c;color:#1a1208;border-color:#d2ad5c;font-weight:700}.dsort+.cta{margin-left:8px}.uplbl.sellp{color:#ffe39a}
 .relicpop{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#000a;pointer-events:auto;animation:rpfade .25s ease}
 .rpcard{width:340px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 26px 22px;text-align:center;color:#f3e7cc;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--rc) 22%,#1c130e),#0d0907 75%);border:2px solid var(--gold,#c9a45a);border-radius:18px;box-shadow:0 0 0 5px #000,0 0 60px color-mix(in srgb,var(--rc) 55%,transparent);animation:rppop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -7332,8 +7332,8 @@ function syncUnits() {
     el.classList.toggle('targeted', !!(tgt && tgt.uid === e.uid && alive().length > 1));
     el.classList.toggle('dead', e.hp <= 0);
     el.classList.toggle('flying', !!(e.def.fly && !e.grounded && e.hp > 0)); el.classList.toggle('grounded', !!(e.grounded && e.hp > 0)); el.classList.toggle('fury', !!e.fury); el.classList.toggle('countering', !!(e.intent && e.intent.counter && !e.stunned && G.phase === 'player'));
-    const iEl = el.querySelector('.intent'); iEl.innerHTML = G.phase === 'player' || G.phase === 'enemy' ? intentHTML(e) : ''; iEl.style.top = Math.max(-48, 104 - (GROUND - L.h)) + 'px';
-    el.querySelector('.uinfo').innerHTML = `<div class="uname${String(e.def.name).length > 20 ? ' long' : ''}">${e.def.boss ? '<span class="boss">BOSS</span>' : e.def.elite ? `<span class="elite">${TR('ÉLITE', 'ELITE')}</span>` : ''}${e.def.name}</div>` + hpHTML(e, e.uid) + chipsHTML(e);
+    const iEl = el.querySelector('.intent'); iEl.innerHTML = G.phase === 'player' || G.phase === 'enemy' ? intentHTML(e) : ''; const iTop = Math.max(-84, 104 - (GROUND - L.h)); iEl.style.top = iTop + 'px';
+    el.querySelector('.uinfo').innerHTML = `<div class="uname${String(e.def.name).length > 20 ? ' long' : ''}" style="top:${iTop + 44}px">${e.def.boss ? '<span class="boss">BOSS</span>' : e.def.elite ? `<span class="elite">${TR('ÉLITE', 'ELITE')}</span>` : ''}${e.def.name}</div>` + hpHTML(e, e.uid) + chipsHTML(e);
   });
 }
 function mapHTML() {
