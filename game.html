@@ -574,6 +574,9 @@ button.hero-full{background:none;border:0;padding:0;cursor:pointer;pointer-event
 .crl small{display:block;font-size:11.5px;opacity:.65;word-break:break-all}
 .crn{font-size:13px;opacity:.8}
 
+/* v177 : statuts des ennemis au-dessus de leur nom, nom sur une ligne : plus rien sous les cartes ni sous « Fin du tour » */
+.enemy .uinfo{position:relative}.enemy .uname{white-space:nowrap}.enemy .uname.long{font-size:14px;letter-spacing:.02em}.enemy .uinfo .chips{position:absolute;left:-12px;right:-12px;bottom:calc(100% + 8px);flex-wrap:wrap-reverse;z-index:3}
+.dsort{display:flex;align-items:center;gap:6px;margin-left:auto;font-family:var(--body);font-size:13px}.dsort span{color:var(--paper-2)}.dsort button{white-space:nowrap;font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #d2ad5c66;background:#0006;color:#f3e6c8;cursor:pointer}.dsort button.on{background:#d2ad5c;color:#1a1208;border-color:#d2ad5c;font-weight:700}.dsort+.cta{margin-left:8px}.uplbl.sellp{color:#ffe39a}
 .relicpop{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#000a;pointer-events:auto;animation:rpfade .25s ease}
 .rpcard{width:340px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 26px 22px;text-align:center;color:#f3e7cc;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--rc) 22%,#1c130e),#0d0907 75%);border:2px solid var(--gold,#c9a45a);border-radius:18px;box-shadow:0 0 0 5px #000,0 0 60px color-mix(in srgb,var(--rc) 55%,transparent);animation:rppop .45s cubic-bezier(.2,1.4,.4,1)}
 .rpcard small{font:700 13px/1 sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#ffd27a}
@@ -2817,7 +2820,7 @@ const CARDS = {
     text: c => { const s = c.sid; const L = [['printemps', '春 Pioche 3'], ['ete', `夏 ${c.D(9)} dégâts`], ['automne', `秋 ${c.B(10)} Garde`], ['hiver', '冬 2 Engourdi à tous']]; return L.map(([id, t]) => `<span class="${!s || s === id ? 'on' : 'off'}">${t}</span>`).join('<br>'); },
     play: c => { const s = season().id; if (s === 'printemps') draw(3); else if (s === 'ete') hit(c, 9); else if (s === 'automne') guard(c, 10); else alive().forEach(e => e.weak += 2); } },
   changement:  { hero: 'kaze', rar: 'u', name: 'Vent du changement', cost: 0, type: 'tec', anim: 'wheel', exhaust: true, kw: ['Saison', 'Épuisée'], text: () => `Passe à la saison suivante. Pioche 2. Épuisée.`, play: () => { G.shift++; draw(2); } },
-  eclair:      { hero: 'kaze', rar: 'c', name: 'Course éclair', cost: 1, type: 'atk', anim: 'dashes', small: true, text: c => `Inflige ${c.D(4 + 3 * c.before)} dégâts. +3 par carte jouée avant elle ce tour.`, play: c => hit(c, 4 + 3 * c.before) },
+  eclair:      { hero: 'kaze', rar: 'r', name: 'Course éclair', cost: 1, type: 'atk', anim: 'dashes', small: true, text: c => `Inflige ${c.D(4 + 3 * c.before)} dégâts. +3 par carte jouée avant elle ce tour.`, play: c => hit(c, 4 + 3 * c.before) },
   centgriffes: { hero: 'kaze', rar: 'u', name: 'Cent griffes', cost: 2, type: 'atk', anim: 'barrage', kw: ['Élan', 'Entaille'], text: c => `Inflige ${c.D(2)} dégâts <b>${2 + G.elan}</b> fois (2 + Élan), <b>1</b> Entaille par coup. Perds ton Élan.`, play: c => { const n = 2 + G.elan; for (let i = 0; i < n; i++) hit(c, 2); cut(c.target, 1); G.elan = 0; } },
   oeil:        { hero: 'kaze', rar: 'r', name: 'Œil du cyclone', cost: 1, type: 'rit', anim: 'cyclone', kw: ['Rafale', 'Élan'], text: () => `Chaque Rafale : gagne <b>5</b> Garde et <b>1</b> Élan (2 fois par tour au plus).`, play: () => { G.powers.oeil = (G.powers.oeil || 0) + 1; } },
   petales:     { hero: 'kaze', rar: 'u', name: 'Tempête de pétales', cost: 2, type: 'atk', anim: 'petals', small: true, text: c => `Inflige ${c.D(3, true)} dégâts à tous, <b class="${c.sid === 'printemps' ? 'up' : ''}">${c.sid === 'printemps' ? 5 : 3}</b> fois. 5 fois au Printemps.`, play: c => { const n = season().id === 'printemps' ? 5 : 3; for (let i = 0; i < n; i++) alive().forEach(e => hit(c, 3, e)); } },
@@ -2871,7 +2874,7 @@ const CARDS = {
   faucon:      { hero: 'kaze', rar: 'u', name: 'Saut du faucon', cost: 2, type: 'atk', anim: 'leap', k: '隼', kw: ['Élan'], small: true, text: c => `Inflige ${c.D(11)} dégâts. Si tu as <b>3</b> Élan ou plus : récupère <b>2</b> Sève.`, play: c => { const ok = G.elan >= 3; hit(c, 11); if (ok) { G.energy += 2; fxQ.push({ k: 'pbuff', s: '+2 Sève' }); } } },
   lameautomne: { hero: 'kaze', rar: 'u', name: 'Lame d’automne', cost: 1, type: 'atk', anim: 'iai', k: '秋', kw: ['Entaille', 'Saison'], small: true, text: c => `Inflige ${c.D(7)} dégâts.<br><span class="sz ${c.sid === 'automne' ? 'up' : ''}">Automne : <b>3</b> Entailles.</span>`, play: c => { const t = c.target; hit(c, 7); if (season().id === 'automne') cut(t, 3); } },
   plumacier:   { hero: 'kaze', rar: 'r', name: 'Plumes d’acier', cost: 1, type: 'rit', anim: 'instinct', k: '鋼', kw: ['Marque', 'Entaille'], text: () => `Chaque Marque que tu poses pose aussi <b>2</b> Entailles.`, play: () => { G.powers.acier = (G.powers.acier || 0) + 1; }, tip: 'Chaque Marque devient aussi une préparation pour tes finitions : 2 Entailles à chaque cible Marquée.' },
-  ouragan:     { hero: 'kaze', rar: 'r', name: 'Ouragan', cost: 3, type: 'atk', anim: 'toupie', k: '颶', kw: ['Rafale'], small: true, text: c => `3 fois : ${c.D(4, true)} dégâts à tous les ennemis. Rafale : <b>5</b> fois.`, play: c => { const n = c.rafale ? 5 : 3; for (let i = 0; i < n; i++) alive().forEach(e => hit(c, 4, e)); }, tip: 'Joue-la en 3e carte du tour : la Rafale la fait frapper 5 fois au lieu de 3.' },
+  ouragan:     { hero: 'kaze', rar: 'l', name: 'Ouragan', cost: 3, upDmg: [0, 2, 2], upCost: [0, 0, 1], /* v177 : légendaire ; 1re évolution +2 dégâts, 2e évolution −1 Sève */ type: 'atk', anim: 'toupie', k: '颶', kw: ['Rafale'], small: true, text: c => `3 fois : ${c.D(4, true)} dégâts à tous les ennemis. Rafale : <b>5</b> fois.`, play: c => { const n = c.rafale ? 5 : 3; for (let i = 0; i < n; i++) alive().forEach(e => hit(c, 4, e)); }, tip: 'Joue-la en 3e carte du tour : la Rafale la fait frapper 5 fois au lieu de 3.' },
   tempete:     { hero: 'kaze', rar: 'l', name: 'Tempête sans nom', cost: 2, type: 'tec', anim: 'cyclone', k: '嵐', exhaust: true, kw: ['Rafale', 'Épuisée'], small: true, text: () => `Jusqu’à la fin du combat, <b>chaque carte</b> jouée est une Rafale. Épuisée.`, play: () => { G.powers.storm = 1; fxQ.push({ k: 'pbuff', s: 'Tempête !' }); }, tip: 'Légendaire. Le vent ne retombe plus : toutes tes cartes suivantes ont leurs effets ×1,5 jusqu’à la fin du combat.' },
 
   /* ---------------- WAWA ---------------- */
@@ -3066,7 +3069,7 @@ const CARDS = {
   dragonfeu:   { hero: 'hiko', rar: 'l', name: 'Dragon de feu', cost: 2, type: 'atk', anim: 'firestorm', k: '龍', exhaust: true, kw: ['Chaleur', 'Brûlure', 'Épuisée'], small: true, text: c => { const n = G && G.over > 0 ? 10 : ((G && G.heat) || 0); return `Perds toute ta Chaleur : <b>2</b> dégâts et <b>1</b> Brûlure à tous par point perdu (${c.D(2 * n, true)} et <b>${n}</b>). Épuisée.`; }, play: c => { const n = G.over > 0 ? 10 : G.heat; if (!G.over) G.heat = 0; if (n) alive().forEach(e => { hit(c, 2 * n, e); burn(e, n); }); } },
   /* v129 : cartes à coût X (dépensent toute la Sève ; X = Sève dépensée, +1 par amélioration) */
   millesouffles: { hero: 'kaze', rar: 'u', name: 'Mille souffles', cost: 0, x: true, type: 'atk', anim: 'barrage', k: '颯', kw: ['Coût X', 'Entaille'], small: true, text: c => `Inflige ${c.D(4)} dégâts <b>X</b> fois, <b>1</b> Entaille par coup.${xS(c)}`, play: c => { const t = c.target; for (let i = 0; i < c.x; i++) { if (!t || t.hp <= 0) break; hit(c, 4, t); cut(t, 1); } } },
-  rosevents:   { hero: 'kaze', rar: 'r', name: 'Rose des vents', cost: 0, x: true, type: 'tec', anim: 'gust', k: '羅', kw: ['Coût X', 'Élan'], small: true, text: c => `Gagne <b>2</b> Élan par Sève dépensée, puis pioche <b>X</b> cartes.${xS(c)}`, play: c => { if (c.x > 0) { G.elan += 2 * c.x; fxQ.push({ k: 'pbuff', s: `+${2 * c.x} Élan` }); draw(c.x); } } },
+  rosevents:   { hero: 'kaze', rar: 'r', name: 'Rose des vents', cost: 0, x: true, type: 'tec', anim: 'gust', k: '羅', kw: ['Coût X', 'Élan'], small: true, text: c => `<b>Au prochain tour</b> : gagne <b>X</b> Sève et <b>2</b> Élan par Sève dépensée.${xS(c)}`, play: c => { if (c.x > 0) { G.windSap = (G.windSap || 0) + c.x; G.windElan = (G.windElan || 0) + 2 * c.x; fxQ.push({ k: 'pbuff', s: TR(`Prochain tour : +${c.x} Sève, +${2 * c.x} Élan`, `Next turn: +${c.x} Sap, +${2 * c.x} Momentum`) }); } } }, /* v177 (choix de Mehdi) : investissement pour le tour suivant */
   eboulement:  { hero: 'wawa', rar: 'u', name: 'Éboulement', cost: 0, x: true, type: 'atk', anim: 'quake', k: '崩', kw: ['Coût X', 'Grondement'], small: true, text: c => `Inflige ${c.D(5, true)} dégâts à tous les ennemis <b>X</b> fois. <b>+2</b> Grondement par Sève dépensée.${xS(c)}`, play: c => { for (let i = 0; i < c.x; i++) alive().forEach(e => hit(c, 5, e)); if (c.x > 0) rumble(2 * c.x); } },
   montimmo:    { hero: 'wawa', rar: 'r', name: 'Montagne immobile', cost: 0, x: true, type: 'def', anim: 'stone', k: '岳', kw: ['Coût X', 'Ancrage'], small: true, text: c => `Gagne ${c.B(6)} Garde <b>X</b> fois et <b>X</b> Ancrage.${xS(c)}`, play: c => { for (let i = 0; i < c.x; i++) guard(c, 6); if (c.x > 0) { G.anchor += c.x; fxQ.push({ k: 'pbuff', s: `+${c.x} Ancrage` }); } } },
   semailles:   { hero: 'hana', rar: 'u', name: 'Semailles', cost: 0, x: true, type: 'tec', anim: 'seed', k: '種', kw: ['Coût X', 'Bourgeon'], small: true, text: c => `Pose <b>2</b> Bourgeons par Sève dépensée sur chaque ennemi. Pioche <b>1</b> carte.${xS(c)}`, play: c => { if (c.x > 0) alive().forEach(e => plant(e, 2 * c.x)); draw(1); } },
@@ -3465,7 +3468,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v176';
+const BUILD_TAG = 'v177';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3542,6 +3545,22 @@ const EVENTS = [
         .concat(T.length ? [] : [{ label: TR('Offrir un talisman', 'Offer a talisman'), desc: TR('Tu n’as aucun talisman à offrir.', 'You have no talisman to offer.'), ok: false, go: () => null }])
         .concat([{ label: TR('Contempler la lune', 'Gaze at the moon'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('La lune reprend sa couleur d’argent.', 'The moon turns silver again.') }]); } },
 ];
+/* v177 (Mehdi) : « Partir » d'un Mystère dépend de la difficulté.
+   Facile : rien ne se passe. Normal : on laisse 150 graines (ou tout ce qu'on a). Difficile et Cauchemar : impossible
+   (sauf si aucun autre choix n'est possible, pour ne jamais rester coincé). */
+const KZ_LEAVE_COST = 150;
+EVENTS.forEach(ev => {
+  const ch0 = ev.choices;
+  ev.choices = () => {
+    const L = ch0(); const dk = (G && G.diff) || DIFF;
+    const isLeave = c => c && (c.label === 'Partir' || c.label === 'Leave');
+    if (dk === 'facile' || !L.some(isLeave)) return L;
+    const others = L.filter(c => !isLeave(c) && c.ok !== false);
+    const pay = c => Object.assign({}, c, { desc: TR(`Tu laisses <b>${KZ_LEAVE_COST} graines</b> derrière toi pour t’éclipser${G.gold < KZ_LEAVE_COST ? ' (tu n’en as que ' + G.gold + ')' : ''}.`, `You leave <b>${KZ_LEAVE_COST} seeds</b> behind to slip away${G.gold < KZ_LEAVE_COST ? ' (you only have ' + G.gold + ')' : ''}.`), go: () => { const lost = Math.min(G.gold, KZ_LEAVE_COST); G.gold -= lost; const r = c.go(); return (r || '') + ' ' + TR(`(−${lost} graines)`, `(−${lost} seeds)`); } });
+    if ((dk === 'difficile' || dk === 'cauchemar') && others.length) return L.filter(c => !isLeave(c));
+    return L.map(c => isLeave(c) ? pay(c) : c);
+  };
+});
 function leafSkip() {
   const M = G.map; let id = M.cur, hops = 0;
   for (let k = 0; k < 2; k++) { const nx = (id ? M.nodes[id].next : []).filter(m => m !== 'boss'); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
@@ -3628,7 +3647,7 @@ function makeEnemy(key, scale = 1) { const d = ENEMIES[key]; const hp = Math.rou
 const baseId = id => id.replace(/\++$/, '');
 const upLvl = id => (id.match(/\++$/) || [''])[0].length;
 function probeNums(d) { let n = 0; const f = () => { n++; return ''; }; try { d.text({ D: f, B: f, sid: null, before: 0, last: false, low: false, buds: 0, burnT: 0, cutT: 0, stunT: 0 }); } catch (e) {} return n; }
-const upB = (base, d) => d && d.up ? base + Math.max(2, Math.round(base * .3)) * d.up : base;
+const upB = (base, d) => d && d.up ? (d.upDmg ? base + d.upDmg[d.up] : base + Math.max(2, Math.round(base * .3)) * d.up) : base;
 function upDef(id) {
   if (CARDS[id]) return CARDS[id];
   const b = baseId(id), L = upLvl(id), d = CARDS[b]; if (!d || L < 1) return undefined;
@@ -3636,7 +3655,7 @@ function upDef(id) {
   Object.defineProperty(nd, 'name', { get: () => d.name + '+'.repeat(L), enumerable: true });
   Object.defineProperty(nd, 'text', { get: () => d.text, enumerable: true });
   Object.defineProperty(nd, 'tip', { get: () => d.tip, enumerable: true });
-  if (!probeNums(d) && !d.x) nd.cost = Math.max(0, d.cost - L);
+  if (d.upCost) nd.cost = Math.max(0, d.cost - d.upCost[L]); else if (!probeNums(d) && !d.x) nd.cost = Math.max(0, d.cost - L);
   CARDS[id] = nd; return nd;
 }
 function canUpgrade(id) { const L = upLvl(id), d = CARDS[baseId(id)]; if (L >= 2 || !d || d.cost < 0 || d.rar === 'x') return false; return !!d.x || probeNums(d) > 0 || d.cost - L > 0; }
@@ -3784,7 +3803,7 @@ function startFight(keys, name, kind) {
   if (has('charbon')) G.enemies.forEach(e => e.burn = (e.burn || 0) + 2);
   if (has('dragon')) G.heat += 5;
   if (G.mods && G.mods.includes('sonne')) G.enemies.forEach(e => e.stun = (e.stun || 0) + 1);
-  G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.halfCost = 0; G.extraTurn = false; G.keepIntents = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
+  G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.windSap = 0; G.windElan = 0; G.halfCost = 0; G.extraTurn = false; G.keepIntents = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * .85); }
   G.phase = 'player';
   if (!G.fights && localStorage.getItem('sylvaria_tuto_off') !== '1') hint(TR('Glisse une carte vers un ennemi, ou touche-la deux fois pour la jouer.<span class="kw">Appui long sur une carte, un ennemi ou un talisman : explications.</span>', 'Drag a card onto an enemy, or tap it twice to play it.<span class="kw">Long press on a card, an enemy or a talisman: details.</span>'));
@@ -3796,6 +3815,7 @@ function startTurn() {
   G.turn++; if (G.turn > 1 && G.halfCost > 0) G.halfCost--;
   if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.rafN = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
+  if (G.windSap || G.windElan) { G.energy += G.windSap || 0; G.elan += G.windElan || 0; fxQ.push({ k: 'pbuff', s: TR(`Rose des vents : +${G.windSap} Sève`, `Compass Rose: +${G.windSap} Sap`) }); G.windSap = 0; G.windElan = 0; } /* v177 */
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
   MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
@@ -4115,7 +4135,7 @@ const CARDS_EN = {
   katadragon: { name: 'Dragon Kata', text: () => `Your next Attack this turn is played <b>twice</b>. Exhaust.` },
   dragonfeu: { name: 'Fire Dragon', text: c => { const n = G && G.over > 0 ? 10 : ((G && G.heat) || 0); return `Lose all your Heat: <b>2</b> damage and <b>1</b> Burn to all per point lost (${c.D(2 * n, true)} and <b>${n}</b>). Exhaust.`; } },
   millesouffles: { name: 'Thousand Breaths', text: c => `Deal ${c.D(4)} damage <b>X</b> times, <b>1</b> Cut per hit.${xS(c)}` },
-  rosevents: { name: 'Compass Rose', text: c => `Gain <b>2</b> Momentum per Sap spent, then draw <b>X</b> cards.${xS(c)}` },
+  rosevents: { name: 'Compass Rose', text: c => `<b>Next turn</b>: gain <b>X</b> Sap and <b>2</b> Momentum per Sap spent.${xS(c)}` },
   eboulement: { name: 'Rockslide', text: c => `Deal ${c.D(5, true)} damage to all enemies <b>X</b> times. <b>+2</b> Rumble per Sap spent.${xS(c)}` },
   montimmo: { name: 'Unmoving Mountain', text: c => `Gain ${c.B(6)} Guard <b>X</b> times and <b>X</b> Anchor.${xS(c)}` },
   semailles: { name: 'Sowing', text: c => `Place <b>2</b> Buds per Sap spent on each enemy. Draw <b>1</b> card.${xS(c)}` },
@@ -7313,7 +7333,7 @@ function syncUnits() {
     el.classList.toggle('dead', e.hp <= 0);
     el.classList.toggle('flying', !!(e.def.fly && !e.grounded && e.hp > 0)); el.classList.toggle('grounded', !!(e.grounded && e.hp > 0)); el.classList.toggle('fury', !!e.fury); el.classList.toggle('countering', !!(e.intent && e.intent.counter && !e.stunned && G.phase === 'player'));
     const iEl = el.querySelector('.intent'); iEl.innerHTML = G.phase === 'player' || G.phase === 'enemy' ? intentHTML(e) : ''; iEl.style.top = Math.max(-48, 104 - (GROUND - L.h)) + 'px';
-    el.querySelector('.uinfo').innerHTML = `<div class="uname">${e.def.boss ? '<span class="boss">BOSS</span>' : e.def.elite ? `<span class="elite">${TR('ÉLITE', 'ELITE')}</span>` : ''}${e.def.name}</div>` + hpHTML(e, e.uid) + chipsHTML(e);
+    el.querySelector('.uinfo').innerHTML = `<div class="uname${String(e.def.name).length > 20 ? ' long' : ''}">${e.def.boss ? '<span class="boss">BOSS</span>' : e.def.elite ? `<span class="elite">${TR('ÉLITE', 'ELITE')}</span>` : ''}${e.def.name}</div>` + hpHTML(e, e.uid) + chipsHTML(e);
   });
 }
 function mapHTML() {
@@ -7357,10 +7377,24 @@ function campScene() {
   const embers = Array.from({ length: 14 }, (_, i) => `<i style="left:${rnd(-30, 30)}px;animation-delay:${(-i * .37).toFixed(2)}s;animation-duration:${(2.2 + (i % 5) * .45).toFixed(2)}s;--dx:${rnd(-60, 60)}px"></i>`).join('');
   return `<div class="campscene"><img class="campbg" src="${IMG.camp}" alt="" draggable="false"><div class="campglow"></div>${sit}<div class="cfire"><b></b><b></b><b></b><b></b><span class="emb">${embers}</span></div><div class="campshade"></div></div>`;
 }
+/* v177 (Mehdi) : vente de cartes chez Ricanou et tri des cartes (vente, Méditer, Forger, deck) */
+const SELL_P = { b: 10, c: 20, u: 35, r: 60, l: 100 };
+function sellPrice(id) { const d = CARDS[id] || upDef(id); return d ? (SELL_P[d.rar] || 10) + 10 * upLvl(id) : 0; }
+let deckSort = 'type'; try { deckSort = localStorage.getItem('sylvaria_dsort') || 'type'; } catch (e) {}
+const RAR_ORD = { b: 0, c: 1, u: 2, r: 3, l: 4 };
+function deckSortFn(a, b) {
+  const A = CARDS[a[0]], B = CARDS[b[0]], k = deckSort, nm = () => String(A.name).localeCompare(String(B.name));
+  if (k === 'order') return a[1] - b[1];
+  if (k === 'cost') return A.cost - B.cost || A.type.localeCompare(B.type) || nm();
+  if (k === 'rar') return (RAR_ORD[B.rar] || 0) - (RAR_ORD[A.rar] || 0) || A.cost - B.cost || nm();
+  if (k === 'name') return nm() || a[1] - b[1];
+  return A.type.localeCompare(B.type) || A.cost - B.cost || nm();
+}
+function deckSortHTML() { return `<div class="dsort"><span>${TR('Trier', 'Sort')}</span>${[['type', TR('Type', 'Type')], ['cost', TR('Coût', 'Cost')], ['rar', TR('Rareté', 'Rarity')], ['name', TR('Nom', 'Name')], ['order', TR('Ajout', 'Added')]].map(([k, l]) => `<button class="${deckSort === k ? 'on' : ''}" data-act="deck-sort" data-k="${k}">${l}</button>`).join('')}</div>`; }
 function deckOverlayHTML() {
-  const O = G.overlay; const ids = G.deck.map((id, i) => [id, i]).filter(([id]) => O.mode === 'upgrade' ? canUpgrade(id) : O.mode === 'dup' ? CARDS[id].type !== 'cur' : true).sort((a, b) => CARDS[a[0]].type.localeCompare(CARDS[b[0]].type) || CARDS[a[0]].cost - CARDS[b[0]].cost);
-  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : G.deck.length + TR(' cartes', ' cards')}</span><button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
-    <div class="dgrid">${ids.map(([id, i]) => O.mode === 'upgrade' ? `<button class="dcard upc" data-act="deck-up" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}<span class="uplbl">${TR('Niveau', 'Level')} ${upLvl(id)}/2</span></button>` : `<button class="dcard" data-act="${O.mode === 'remove' ? 'deck-pick' : O.mode === 'dup' ? 'deck-dup' : O.mode === 'burn' ? 'deck-burn' : 'noop'}" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}</button>`).join('')}</div>${O.mode === 'upgrade' && O.pick != null ? upConfirmHTML(O.pick) : ''}</div>`;
+  const O = G.overlay; const ids = G.deck.map((id, i) => [id, i]).filter(([id]) => O.mode === 'upgrade' ? canUpgrade(id) : O.mode === 'dup' || O.mode === 'sell' ? CARDS[id].type !== 'cur' : true).sort(deckSortFn);
+  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : O.mode === 'sell' ? TR('Choisis une carte à vendre', 'Choose a card to sell') : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : O.mode === 'sell' ? TR('Ricanou rachète une carte par visite. +10 graines par amélioration.', 'Ricanou buys one card per visit. +10 seeds per upgrade.') : G.deck.length + TR(' cartes', ' cards')}</span>${deckSortHTML()}<button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
+    <div class="dgrid">${ids.map(([id, i]) => O.mode === 'upgrade' ? `<button class="dcard upc" data-act="deck-up" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}<span class="uplbl">${TR('Niveau', 'Level')} ${upLvl(id)}/2</span></button>` : `<button class="dcard" data-act="${O.mode === 'sell' ? 'deck-sell' : O.mode === 'remove' ? 'deck-pick' : O.mode === 'dup' ? 'deck-dup' : O.mode === 'burn' ? 'deck-burn' : 'noop'}" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}${O.mode === 'sell' ? `<span class="uplbl sellp">+${sellPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}</button>`).join('')}</div>${O.mode === 'upgrade' && O.pick != null ? upConfirmHTML(O.pick) : ''}</div>`;
 }
 function upConfirmHTML(i) {
   const id = G.deck[i], nid = id + '+'; upDef(nid);
@@ -7466,6 +7500,7 @@ function render() {
       <div class="shoprow">${S.cards.map((c, i) => `<button class="sitem ${c.sold ? 'sold' : ''} ${G.gold < c.price ? 'poor' : ''}" data-act="buy-card" data-i="${i}" ${c.sold ? 'disabled' : ''}>${cardHTML(c.id, '', true)}<span class="price">${ICON.seed}${c.price}</span></button>`).join('')}</div>
       <div class="shoprow2">${S.relics.map((r, i) => `<button class="srelic ${r.sold ? 'sold' : ''} ${G.gold < r.price ? 'poor' : ''}" data-act="buy-relic" data-i="${i}" ${r.sold ? 'disabled' : ''}><i style="--rc:${RELICS[r.id].col}">${relicIco(r.id)}</i><span><b>${RELICS[r.id].name}</b>${RELICS[r.id].text}</span><span class="price">${ICON.seed}${r.price}</span></button>`).join('')}
         <button class="srelic ${S.removed ? 'sold' : ''} ${G.gold < S.remove ? 'poor' : ''}" data-act="buy-remove" ${S.removed ? 'disabled' : ''}><i style="--rc:#9aa4ae">滅</i><span><b>${TR('Retirer une carte', 'Remove a card')}</b>${TR('Une fois par visite. +25 graines à chaque retrait.', 'Once per visit. +25 seeds after each removal.')}</span><span class="price">${ICON.seed}${S.remove}</span></button>
+        <button class="srelic ${S.sold1 ? 'sold' : ''}" data-act="buy-sell" ${S.sold1 ? 'disabled' : ''}><i style="--rc:#d2ad5c">売</i><span><b>${TR('Vendre une carte', 'Sell a card')}</b>${TR('Une fois par visite. Commune 20, Peu commune 35, Rare 60, Légendaire 100.', 'Once per visit. Common 20, Uncommon 35, Rare 60, Legendary 100.')}</span><span class="price">${ICON.seed}+</span></button>
 </div><div class="shoprow3"><span class="srlbl">${TR('Thés et onguents', 'Teas and salves')}</span>${(S.items || []).map((it, i) => `<button class="sitemx ${it.sold ? 'sold' : ''} ${G.gold < it.price ? 'poor' : ''}" data-act="buy-item" data-i="${i}" ${it.sold ? 'disabled' : ''} style="--sc:${SEASON_COL[ITEMS[it.id].season]}"><i class="ik">${ITEMS[it.id].k}</i><span><strong>${ITEMS[it.id].name}</strong><span class="it">${ITEMS[it.id].text(1)}</span></span><span class="price">${ICON.seed}${it.price}</span></button>`).join('')}</div><button class="cta ghost" data-act="leave">${TR('Partir', 'Leave')}</button></div>`;
   } else if (ph === 'treasure') {
     const T = G.treasure; const R = T.relic && RELICS[T.relic];
@@ -7877,6 +7912,9 @@ document.addEventListener('click', ev => {
   else if (act === 'tr-leg') { G.treasure.leg = false; offerCards(1, 'legend', TR('Trésor', 'Treasure')); }
   else if (act === 'buy-card') { const c = G.shop.cards[i]; if (c.sold) return; if (G.gold < c.price) { G.shop.line = TR('« Pas assez de graines, mon mignon… Hé hé. »', '“Not enough seeds, sweetie… Heh heh.”'); render(); return; } G.gold -= c.price; c.sold = true; G.deck.push(c.id); G.shop.line = TR('« Excellent choix ! Hé hé hé ! »', '“Excellent choice! Heh heh heh!”'); render(); }
   else if (act === 'buy-relic') { const r = G.shop.relics[i]; if (r.sold) return; if (G.gold < r.price) return toast(TR('Pas assez de graines.', 'Not enough seeds.')); G.gold -= r.price; r.sold = true; gainRelic(r.id); render(); }
+  else if (act === 'buy-sell') { if (!G.shop || G.shop.sold1) return; openDeck('sell', 'shop'); }
+  else if (act === 'deck-sell') { const id = G.deck[i]; if (!id || !G.shop || G.shop.sold1 || CARDS[id].type === 'cur') return; const g = sellPrice(id); G.deck.splice(i, 1); G.gold += g; G.shop.sold1 = true; G.overlay = null; G.shop.line = TR(`« ${CARDS[id].name}, hé hé… Marché conclu : ${g} graines ! »`, `“${CARDS[id].name}, heh heh… It’s a deal: ${g} seeds!”`); render(); }
+  else if (act === 'deck-sort') { deckSort = t.dataset.k || 'type'; try { localStorage.setItem('sylvaria_dsort', deckSort); } catch (e) {} render(); }
   else if (act === 'buy-remove') { if (G.shop.removed) return; if (G.gold < G.shop.remove) return toast(TR('Pas assez de graines.', 'Not enough seeds.')); openDeck('remove', 'shop'); }
   else if (act === 'leave') goMap();
   else if (act === 'deck') openDeck('view', null);
@@ -8146,6 +8184,9 @@ const MTIPS_KEY = 'sylvaria_mtips';
 const mFoe = f => (G.enemies || []).find(e => e.hp > 0 && f(e));
 const mFoeEl = f => () => { const e = mFoe(f); return e ? document.querySelector(`.enemy[data-uid="${e.uid}"] .intent`) || document.querySelector(`.enemy[data-uid="${e.uid}"]`) : null; };
 const MECH_TIPS = [
+  /* v177 : vente de cartes chez Ricanou (bulle montrée une fois, hors combat) */
+  { id: 'vente', shop: true, when: () => G.phase === 'shop' && !G.overlay && !!document.querySelector('[data-act="buy-sell"]:not([disabled])'), target: () => document.querySelector('[data-act="buy-sell"]'),
+    text: () => TR('Nouveau : <b>Ricanou rachète une carte</b> par visite. Plus elle est rare, plus elle rapporte de graines (Commune 20, Peu commune 35, Rare 60, Légendaire 100, +10 par amélioration). Pratique pour alléger ton deck. Tu peux trier tes cartes en haut de la liste.', 'New: <b>Ricanou buys one card</b> per visit. The rarer it is, the more seeds it brings (Common 20, Uncommon 35, Rare 60, Legendary 100, +10 per upgrade). Handy to slim down your deck. You can sort your cards at the top of the list.') },
   { id: 'speciale', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.spc), target: mFoeEl(e => e.intent && e.intent.spc),
     text: () => TR('L’<b>étoile dorée</b> annonce une <b>attaque spéciale</b> du boss ! Touche longuement le boss pour lire ce qu’elle fait, et prépare-toi.', 'The <b>golden star</b> announces a boss <b>special attack</b>! Long-press the boss to read what it does, and get ready.') },
   { id: 'vertige', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.dizzy), target: mFoeEl(e => e.intent && e.intent.dizzy),
@@ -8296,7 +8337,7 @@ const TUTO = (() => {
     tick, skip() { if (on) skipAll(); },
     mtick() {
       if (on || !G || !menuBox.hidden || tutoOff()) return;
-      if (cur && cur.tip) { if (!['player', 'enemy'].includes(G.phase)) { cur = null; hide(); } return; }
+      if (cur && cur.tip) { if (!['player', 'enemy'].includes(G.phase) && !(cur.tip.shop && G.phase === 'shop' && !G.overlay)) { cur = null; hide(); } return; }
       if (document.querySelector('#fx .banner') || Date.now() - (MECH.t0 || 0) < 2200) { clearTimeout(TUTO._mt); TUTO._mt = setTimeout(TUTO.mtick, 700); return; }
       let ms = {}; try { ms = JSON.parse(localStorage.getItem(MTIPS_KEY) || '{}'); } catch (e) {}
       for (const t of MECH_TIPS) if (!ms[t.id] && t.when()) { ms[t.id] = 1; try { localStorage.setItem(MTIPS_KEY, JSON.stringify(ms)); } catch (e) {} cur = { tip: t }; show(t, true); return; }
