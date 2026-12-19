@@ -1067,6 +1067,15 @@ body.lvon .menubtn{visibility:hidden}
 .acc-tipk{display:grid;place-items:center;width:100%;height:100%;font:800 54px var(--title);color:#ff8a2a}
 @media (prefers-reduced-motion:reduce){.acc-glow,.acc-sparks i,.acc-moonlight,.acc-h.pick,.acc-tag.big{animation:none}}
 .acc-paper .cta small{display:block;font:600 14px var(--ui,sans-serif);letter-spacing:0;margin-top:4px;opacity:.9}
+/* v180 : curseurs de volume du menu pause */
+.pmvol{display:grid;grid-template-columns:7.4em 1fr 3.4em;align-items:center;gap:12px;font:600 17px/1.2 system-ui,sans-serif;color:#f3e7cc;background:#0008;border:1.5px solid #6b5530;border-radius:12px;padding:10px 14px;text-align:left}
+.pmvol b{color:#ffd27a;text-align:right;font-variant-numeric:tabular-nums}
+.pmvol input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0;touch-action:none}
+.pmvol input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#b8913f,#6b5530)}
+.pmvol input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#b8913f,#6b5530)}
+.pmvol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#ffd27a;border:2px solid #1c130e;box-shadow:0 0 0 2px #b8913f}
+.pmvol input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#ffd27a;border:2px solid #1c130e;box-shadow:0 0 0 2px #b8913f}
+.pmvol:focus-within{border-color:#ffd27a}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -1135,7 +1144,7 @@ body.slots-open .menubtn{display:none}
    Première ouverture : la sauvegarde existante est copiée dans l'emplacement 1
    (l'original est laissé en place, comme copie de secours). */
 const SLOT_N = 3, SLOT_META = 'kz_slots', SLOT_GO = 'kz_go';
-const SLOT_GLOBAL = ['sylvaria_lang', 'sylvaria_sfx', 'sylvaria_son', 'sylvaria_dev', 'sylvaria_lasterr', 'sylvaria_avis'];
+const SLOT_GLOBAL = ['sylvaria_lang', 'sylvaria_sfx', 'sylvaria_son', 'sylvaria_musvol', 'sylvaria_dev', 'sylvaria_lasterr', 'sylvaria_avis'];
 const slotScoped = k => typeof k === 'string' && k.indexOf('sylvaria_') === 0 && SLOT_GLOBAL.indexOf(k) < 0;
 const slotPre = n => 'kz' + n + ':';
 let SLOT = 1, slotsOn = false, slotMeta = { active: 1, t: {} };
@@ -3534,7 +3543,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v179';
+const BUILD_TAG = 'v180';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -8142,8 +8151,11 @@ window.__sylvaria = { ENC, CARDS, upDef, impactPlayer, spcPick, bossAI, SPC, mak
 
 /* ---------- Musique ---------- */
 const MUSIC = { accueil: 'music/accueil.mp3', combat: 'music/combat.mp3', elite: 'music/elite.mp3', boss0: 'music/boss1.mp3', boss1: 'music/boss2.mp3', boss2: 'music/boss3.mp3', fin: 'music/fin.mp3', mystere: 'music/mystere.mp3', camp: 'music/camp.mp3', marchand: 'music/marchand.mp3', defaite: 'music/defaite.mp3' };
-const MUS_VOL = 0.55;
-let musOn = true; try { musOn = localStorage.getItem('sylvaria_son') !== '0'; } catch (e) {}
+/* v180 : volume de la musique réglable (0-100 %, clé sylvaria_musvol). 100 % = MUS_MAX ; 80 % par défaut = ancien niveau. */
+const MUS_MAX = 0.7;
+let musVol = 0.8; try { const v = localStorage.getItem('sylvaria_musvol'); if (v !== null) musVol = Math.max(0, Math.min(1, +v)); else if (localStorage.getItem('sylvaria_son') === '0') musVol = 0; } catch (e) {}
+let musOn = musVol > 0;
+const musTarget = () => MUS_MAX * musVol;
 let musKey = null, musEl = null, musUnlocked = false;
 function musicWanted() {
   const ph = G.phase;
@@ -8155,10 +8167,11 @@ function musicWanted() {
   if (ph === 'shop') return 'marchand';
   return 'accueil';
 }
+/* v180 : un seul fondu à la fois par piste (avant, deux fondus pouvaient se battre et le son remontait tout seul) ; minuterie plutôt que requestAnimationFrame, qui s'arrête quand l'écran est caché. */
 function fadeTo(el, to, ms, done) {
-  const from = el.volume, t0 = performance.now();
-  const step = now => { const k = Math.min(1, (now - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
-  requestAnimationFrame(step);
+  const id = el._fade = (el._fade || 0) + 1, from = el.volume, t0 = performance.now();
+  const step = () => { if (el._fade !== id) return; const k = Math.min(1, (performance.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) setTimeout(step, 30); else { el._fading = false; if (done) done(); } };
+  el._fading = true; step();
 }
 function musicSync() {
   if (!musUnlocked) return;
@@ -8169,9 +8182,15 @@ function musicSync() {
   if (!want) return;
   const el = new Audio(MUSIC[want]); el.loop = true; el.volume = 0; el.preload = 'auto';
   const p = el.play(); if (p && p.catch) p.catch(() => {});
-  fadeTo(el, MUS_VOL, 1400); musEl = el;
+  fadeTo(el, musTarget(), 1400); musEl = el;
 }
-function setMusic(on) { musOn = on; try { localStorage.setItem('sylvaria_son', on ? '1' : '0'); } catch (err) {} musUnlocked = true; musicSync(); }
+function setMusVol(v) {
+  musVol = Math.max(0, Math.min(1, Math.round(v * 20) / 20)); musOn = musVol > 0;
+  try { localStorage.setItem('sylvaria_musvol', String(musVol)); localStorage.setItem('sylvaria_son', musOn ? '1' : '0'); } catch (err) {}
+  if (musEl) { musEl._fade = (musEl._fade || 0) + 1; musEl._fading = false; musEl.volume = musTarget(); }
+  musUnlocked = true; musicSync();
+}
+function setMusic(on) { setMusVol(on ? (musVol || 0.8) : 0); }
 /* ---------- Menu pause ---------- */
 const menuBtn = document.createElement('button'); menuBtn.type = 'button'; menuBtn.className = 'menubtn'; menuBtn.setAttribute('aria-label', 'Menu');
 menuBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -8184,6 +8203,11 @@ function kzVerLine() {
   let e = null; try { e = JSON.parse(localStorage.getItem('sylvaria_lasterr') || 'null'); } catch (x) {}
   const d = e && e.t ? new Date(e.t) : null, when = d ? d.toLocaleString(LANG === 'en' ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
   return `<p class="pmver">${TR('Version', 'Version')} ${BUILD_TAG}${e ? ` · ${TR('dernier incident', 'last incident')} : ${e.where} (${e.v || '?'}, ${when}) ${String(e.msg || '').slice(0, 70).replace(/</g, '&lt;')}${e.at ? ` · ${String(e.at).replace(/</g, '&lt;')}` : ''}${e.ph ? ` · ${e.ph}` : ''}` : ''}</p>`;
+}
+/* v180 : curseurs de volume (musique et bruitages) dans le menu pause */
+const volTxt = (v, off) => v > 0 ? Math.round(v * 100) + TR(' %', '%') : off;
+function volRow(k, label, v, off) {
+  return `<label class="pmvol" data-vol="${k}"><span class="pmvl">${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(v * 100)}" aria-label="${label}"><b data-off="${off}">${volTxt(v, off)}</b></label>`;
 }
 function menuDraw() {
   const run = inRun();
@@ -8217,8 +8241,8 @@ function menuDraw() {
   menuBox.innerHTML = `<div class="pmcard" role="dialog" aria-modal="true" aria-label="Pause"><b class="pmt">Pause</b>
     <button type="button" class="pmi" data-pm="resume">${TR('Reprendre', 'Resume')}</button>
     <button type="button" class="pmi" data-pm="lang">${TR('Langue :', 'Language:')} <b>${LANG === 'en' ? 'English' : 'Français'}</b></button>
-    <button type="button" class="pmi" data-pm="music">${TR('Musique :', 'Music:')} <b>${musOn ? TR('activée', 'on') : TR('coupée', 'off')}</b></button>
-    <button type="button" class="pmi" data-pm="sfx">${TR('Bruitages :', 'Sound effects:')} <b>${SFX.level ? Math.round(SFX.level * 100) + TR(' %', '%') : TR('coupés', 'off')}</b></button>
+    ${volRow('music', TR('Musique', 'Music'), musVol, TR('coupée', 'off'))}
+    ${volRow('sfx', TR('Bruitages', 'Sound effects'), SFX.level, TR('coupés', 'off'))}
     ${run ? `<button type="button" class="pmi" data-pm="title">${TR('Retour à l’accueil (run sauvegardée)', 'Back to home (run saved)')}</button><button type="button" class="pmi danger" data-pm="abandon">${TR('Abandonner la run', 'Abandon the run')}</button>` : ''}
     ${TUTO.on ? `<button type="button" class="pmi" data-pm="tuto-skip">${TR('Passer le tutoriel', 'Skip the tutorial')}</button>` : ''}<button type="button" class="pmi" data-pm="tuto">${TR('Revoir le tutoriel', 'Replay the tutorial')}</button><button type="button" class="pmi" data-pm="intro">${TR('Revoir l’intro', 'Replay the intro')}</button>
     <button type="button" class="pmi" data-pm="credits">${TR('Crédits', 'Credits')}</button>
@@ -8234,9 +8258,7 @@ menuBox.addEventListener('click', e => {
   if (e.target === menuBox) { menuClose(); return; }
   const b = e.target.closest('[data-pm]'); if (!b) return; const a = b.dataset.pm; sfx('clic');
   if (a === 'resume') menuClose();
-  else if (a === 'music') { setMusic(!musOn); menuDraw(); }
   else if (a === 'lang') { setLang(LANG === 'en' ? 'fr' : 'en'); langStatic(); menuDraw(); render(); }
-  else if (a === 'sfx') { const L = [1, .6, .3, 0], k = L.indexOf(SFX.level); SFX.setLevel(L[(k + 1) % L.length]); menuDraw(); sfx('clic'); }
   else if (a === 'title') { if (G.phase === 'map') saveRun(); menuClose(); G.phase = 'title'; G.overlay = null; render(); }
   else if (a === 'abandon') { menuConfirm = 'abandon'; menuDraw(); }
   else if (a === 'credits') { menuConfirm = 'credits'; menuDraw(); }
@@ -8248,6 +8270,12 @@ menuBox.addEventListener('click', e => {
   else if (a === 'quit') { if (G.phase === 'map') saveRun(); menuConfirm = 'quit'; menuDraw(); try { if (window.SylvaniaApp && window.SylvaniaApp.exit) window.SylvaniaApp.exit(); } catch (err) {} }
   else if (a === 'back') { menuConfirm = null; menuDraw(); }
 });
+menuBox.addEventListener('input', e => {
+  const r = e.target.closest('.pmvol input'); if (!r) return; const row = r.closest('.pmvol'), v = +r.value / 100, out = row.querySelector('b');
+  if (row.dataset.vol === 'music') setMusVol(v); else SFX.setLevel(v);
+  out.textContent = volTxt(v, out.dataset.off);
+});
+menuBox.addEventListener('change', e => { const r = e.target.closest('.pmvol input'); if (r && r.closest('.pmvol').dataset.vol === 'sfx') sfx('clic'); });
 const musUnlock = () => { if (musUnlocked) return; musUnlocked = true; musicSync(); };
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, musUnlock, { capture: true, passive: true }));
 document.addEventListener('visibilitychange', () => { if (!musEl) return; if (document.hidden) musEl.pause(); else { const p = musEl.play(); if (p && p.catch) p.catch(() => {}); } });
