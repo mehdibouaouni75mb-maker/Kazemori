@@ -3534,7 +3534,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v178';
+const BUILD_TAG = 'v179';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -6031,6 +6031,7 @@ function accHTML() {
     ${TESTER ? `<div class="testbar acc-test"><span class="testtag">${TR('VERSION TEST', 'TEST VERSION')} · ${BUILD_TAG}</span><button class="testdev${DEV ? ' on' : ''}" data-act="dev-toggle">${TR('Outils de test : ', 'Test tools: ')}${DEV ? TR('activés', 'on') : TR('désactivés', 'off')}</button></div>` : ''}${DEV && !TESTER ? `<div class="devbadge acc-test">${TR('MODE SUPER DEV', 'SUPER DEV MODE')}</div>` : ''}
     ${accPick ? `<div class="acc-hint">${TR('Choisis ton Gardien', 'Choose your Guardian')}<button data-act="acc-close">${TR('Annuler', 'Cancel')}</button></div>` : ''}
     ${accSheet ? accSheetHTML() : ''}
+    ${devAsk ? `<div class="acc-sheet"><div class="devask"><b>${DEV ? TR('Désactiver le mode super dev', 'Turn off super dev mode') : TR('Activer le mode super dev', 'Turn on super dev mode')}</b><input id="devcode" type="password" placeholder="${TR('Code secret', 'Secret code')}" autocomplete="off"><div><button class="cta" data-act="dev-ok">${TR('Valider', 'Confirm')}</button><button class="cta ghost" data-act="dev-no">${TR('Annuler', 'Cancel')}</button></div></div></div>` : ''}
   </div>`;
 }
 function accBlaze() { accBlazeT = Date.now(); sfx('boom'); setTimeout(() => { if (G.phase === 'title' && Date.now() - accBlazeT >= 1400) render(); }, 1450); }
