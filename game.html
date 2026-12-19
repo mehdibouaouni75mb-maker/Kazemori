@@ -2874,7 +2874,7 @@ const KW = {
   'Rafale': 'La 3e carte de chaque tour a ses effets ×1,5.',
   'Saison': 'Change tous les 3 tours : printemps, été, automne, hiver. La run commence dans une saison au hasard, puis le cycle continue d’un combat à l’autre : si tu gagnes au dernier tour d’une saison, le combat suivant commence à la saison suivante.',
   'Ancrage': 'Au début de ton tour, tu gardes jusqu’à ce nombre de points de Garde au lieu de tout perdre.',
-  'Grondement': 'Jauge de 10. Quand elle est pleine : Séisme, puis elle repart de zéro.',
+  'Grondement': 'Jauge de 8. Chaque carte d’Attaque jouée par Wawa donne <b>+1</b> Grondement. Quand elle est pleine : Séisme, puis elle repart de zéro.',
   'Séisme': 'Inflige 10 dégâts et 1 Sonné à tous les ennemis.',
   'Bourgeon': 'Posé sur un ennemi. Pousse de +1 au début de chacun de tes tours. À 10, il éclot tout seul : 3 dégâts par Bourgeon.',
   'Éclore': 'Consomme les Bourgeons d’un ennemi pour un effet par Bourgeon.',
@@ -2955,7 +2955,7 @@ const CARDS = {
   /* ---------------- WAWA ---------------- */
   patte:       { hero: 'wawa', rar: 'b', name: 'Coup de patte', cost: 1, type: 'atk', anim: 'bearclaws', k: '掌', text: c => `Inflige ${c.D(6)} dégâts.`, play: c => hit(c, 6), tip: 'La frappe de base de Wawa : lourde et simple.' },
   bouclier:    { hero: 'wawa', rar: 'b', name: 'Bouclier de pierre', cost: 1, type: 'def', anim: 'stone', k: '盾', text: c => `Gagne ${c.B(5)} Garde.`, play: c => guard(c, 5), tip: 'Wawa lève son grand bouclier de bois et de pierre.' },
-  grondement:  { hero: 'wawa', rar: 'c', name: 'Grondement sourd', cost: 1, type: 'tec', anim: 'rumble', k: '轟', kw: ['Grondement'], text: c => `Gagne ${c.B(4)} Garde et <b>3</b> Grondement.`, play: c => { guard(c, 4); rumble(3); }, tip: 'La terre gronde sous les pattes de Wawa. À 10 Grondement, un Séisme frappe tous les ennemis.' },
+  grondement:  { hero: 'wawa', rar: 'c', name: 'Grondement sourd', cost: 1, type: 'tec', anim: 'rumble', k: '轟', kw: ['Grondement'], text: c => `Gagne ${c.B(4)} Garde et <b>3</b> Grondement.`, play: c => { guard(c, 4); rumble(3); }, tip: 'La terre gronde sous les pattes de Wawa. À 8 Grondement, un Séisme frappe tous les ennemis. Chaque Attaque en donne aussi 1.' },
   enracine:    { hero: 'wawa', rar: 'c', name: 'Prendre racine', cost: 1, type: 'tec', anim: 'rumble', k: '根', kw: ['Ancrage'], text: c => `Gagne ${c.B(3)} Garde et <b>4</b> Ancrage.`, play: c => { guard(c, 3); G.anchor += 4; fxQ.push({ k: 'pbuff', s: '+4 Ancrage' }); }, tip: 'L’Ancrage dure tout le combat : au début de ton tour, tu conserves ce nombre de points de Garde.' },
   eboulis:     { hero: 'wawa', rar: 'c', name: 'Éboulis', cost: 1, type: 'atk', anim: 'pillars', k: '崩', kw: ['Grondement', 'Saison'], text: c => `Inflige ${c.D(4, true)} dégâts à tous. <b class="${c.sid === 'automne' ? 'up' : ''}">${c.sid === 'automne' ? 5 : 2}</b> Grondement (5 en Automne).`, play: c => { alive().forEach(e => hit(c, 4, e)); rumble(season().id === 'automne' ? 5 : 2); } },
   charge:      { hero: 'wawa', rar: 'c', name: 'Charge de l’ours', cost: 2, type: 'atk', anim: 'shieldcharge', k: '突', kw: ['Grondement', 'Sonné'], text: c => `Inflige ${c.D(13)} dégâts et <b>1</b> Sonné. <b>2</b> Grondement.`, play: c => { const t = c.target; hit(c, 13); stun(t, 1); rumble(2); } },
@@ -3204,8 +3204,8 @@ const HEROES = {
     starter: ['griffe', 'griffe', 'griffe', 'griffe', 'esquive', 'esquive', 'esquive', 'esquive', 'pas', 'marque'],
     pitch: 'Rapide et explosif. Enchaîne les coups pour couvrir ta proie d’<b>Entailles</b>, puis achève-la.', styles: ['Élan et coups multiples', 'Entailles puis Coup de grâce', 'Marque et Saisons'] },
   wawa: { name: 'Wawa', title: 'Gardien de la terre', animal: 'Ours', hp: 85, k: '地', color: '#c08a46', relic: 'pierrecoeur',
-    starter: ['patte', 'patte', 'patte', 'patte', 'bouclier', 'bouclier', 'bouclier', 'bouclier', 'grondement', 'enracine'],
-    pitch: 'Un mur vivant. Garde ta <b>Garde</b>, fais gronder la terre jusqu’au <b>Séisme</b> et <b>sonne</b> tes ennemis.', styles: ['Garde conservée (Ancrage)', 'Grondement et Séisme', 'Sonné : l’ennemi saute son tour'] },
+    starter: ['patte', 'patte', 'patte', 'patte', 'bouclier', 'bouclier', 'bouclier', 'bouclier', 'grondement', 'galet'],
+    pitch: 'Un mur vivant qui cogne. Chaque <b>Attaque</b> fait gronder la terre jusqu’au <b>Séisme</b> ; garde ta <b>Garde</b> et <b>sonne</b> tes ennemis.', styles: ['Garde conservée (Ancrage)', 'Grondement et Séisme', 'Sonné : l’ennemi saute son tour'] },
   hana: { name: 'Hana', title: 'Prêtresse des fleurs', animal: 'Grue', hp: 65, k: '花', color: '#f0a3bd', relic: 'grainemere',
     starter: ['eventail', 'eventail', 'eventail', 'eventail', 'voile', 'voile', 'voile', 'voile', 'semis', 'eclosion'],
     pitch: 'Stratège patiente. Plante des <b>Bourgeons</b> sur tes ennemis, laisse-les pousser, puis fais-les <b>éclore</b>.', styles: ['Bourgeons qui poussent', 'Éclosions explosives', 'Soins et eau'] },
@@ -3543,7 +3543,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v180';
+const BUILD_TAG = 'v181';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -3783,10 +3783,11 @@ function damagePlayer(d) { const ab = Math.min(G.block, d); G.block -= ab; const
 /* v144 : fin de la Surchauffe (fin de tour, ou Éruption / Fournaise / Jet de vapeur joués pendant celle-ci) */
 function endOver() { G.over = 0; G.heat = 0; fxQ.push({ k: 'overend', phx: !!G.powers.phenix }); if (G.powers.phenix) { heal(6); hint(TR('La Surchauffe s’éteint : le phénix te soigne.', 'Overheat fades: the phoenix heals you.')); } else { loseHp(6); hint(TR('La Surchauffe s’éteint et te brûle : 6 dégâts.', 'Overheat fades and burns you: 6 damage.')); } }
 function loseHp(n) { G.hp = Math.max(0, G.hp - n); fxQ.push({ k: 'phit', n, blocked: 0 }); }
-/* Wawa */
+/* Wawa. v181 : jauge de 8 (au lieu de 10) et +1 Grondement par carte d’Attaque jouée (dans playCard, tail.js) */
+const RUMBLE_MAX = 8;
 function rumble(n) {
   G.rumble += n; fxQ.push({ k: 'pbuff', s: `+${n} Grondement` });
-  while (G.rumble >= 10) { G.rumble -= 10; quake(); }
+  while (G.rumble >= RUMBLE_MAX) { G.rumble -= RUMBLE_MAX; quake(); }
 }
 function quake() {
   const n = 10 + 6 * (G.powers.coeur || 0);
@@ -4057,7 +4058,7 @@ const CARDS_EN = {
   /* ---- WAWA ---- */
   patte: { name: 'Paw Strike', text: c => `Deal ${c.D(6)} damage.`, tip: 'Wawa’s basic strike: heavy and simple.' },
   bouclier: { name: 'Stone Shield', text: c => `Gain ${c.B(5)} Guard.`, tip: 'Wawa raises his great shield of wood and stone.' },
-  grondement: { name: 'Deep Rumble', text: c => `Gain ${c.B(4)} Guard and <b>3</b> Rumble.`, tip: 'The earth rumbles under Wawa’s paws. At 10 Rumble, a Quake hits every enemy.' },
+  grondement: { name: 'Deep Rumble', text: c => `Gain ${c.B(4)} Guard and <b>3</b> Rumble.`, tip: 'The earth rumbles under Wawa’s paws. At 8 Rumble, a Quake hits every enemy. Each Attack also gives 1.' },
   enracine: { name: 'Take Root', text: c => `Gain ${c.B(3)} Guard and <b>4</b> Anchor.`, tip: 'Anchor lasts the whole fight: at the start of your turn, you keep that much Guard.' },
   eboulis: { name: 'Rockslide', text: c => `Deal ${c.D(4, true)} damage to all. ${hlEN(c.sid === 'automne', c.sid === 'automne' ? 5 : 2)} Rumble (5 in Autumn).` },
   charge: { name: 'Bear Charge', text: c => `Deal ${c.D(13)} damage and <b>1</b> Dazed. <b>2</b> Rumble.` },
@@ -4329,7 +4330,7 @@ const KW_EN = {
   'Rafale': ['Gust', 'The 3rd card of each turn has its effects ×1.5.'],
   'Saison': ['Season', 'Changes every 3 turns: spring, summer, autumn, winter. The run starts in a random season, then the cycle carries on from one fight to the next: if you win on the last turn of a season, the next fight starts in the following season.'],
   'Ancrage': ['Anchor', 'At the start of your turn, you keep up to this much Guard instead of losing it all.'],
-  'Grondement': ['Rumble', 'Gauge of 10. When full: Quake, then it starts over from zero.'],
+  'Grondement': ['Rumble', 'Gauge of 8. Each Attack card Wawa plays gives <b>+1</b> Rumble. When full: Quake, then it starts over from zero.'],
   'Séisme': ['Quake', 'Deals 10 damage and 1 Dazed to all enemies.'],
   'Bourgeon': ['Bud', 'Placed on an enemy. Grows +1 at the start of each of your turns. At 10, it blooms by itself: 3 damage per Bud.'],
   'Éclore': ['Bloom', 'Consumes an enemy’s Buds for an effect per Bud.'],
@@ -4349,7 +4350,7 @@ const trWords = s => { if (LANG !== 'en' || typeof s !== 'string') return s; for
 /* ---- heroes ---- */
 i18nObj(HEROES, {
   kaze: { title: 'Guardian of the Wind', animal: 'Cheetah', pitch: 'Fast and explosive. Chain your hits to cover your prey in <b>Cuts</b>, then finish it off.', styles: ['Momentum and multi-hits', 'Cuts then Coup de Grâce', 'Mark and Seasons'] },
-  wawa: { title: 'Guardian of the Earth', animal: 'Bear', pitch: 'A living wall. Keep your <b>Guard</b>, make the earth rumble until the <b>Quake</b> and <b>daze</b> your enemies.', styles: ['Guard you keep (Anchor)', 'Rumble and Quake', 'Dazed: the enemy skips its turn'] },
+  wawa: { title: 'Guardian of the Earth', animal: 'Bear', pitch: 'A living wall that hits back. Every <b>Attack</b> makes the earth rumble until the <b>Quake</b>; keep your <b>Guard</b> and <b>daze</b> your enemies.', styles: ['Guard you keep (Anchor)', 'Rumble and Quake', 'Dazed: the enemy skips its turn'] },
   hana: { title: 'Priestess of Flowers', animal: 'Crane', pitch: 'A patient strategist. Plant <b>Buds</b> on your enemies, let them grow, then make them <b>bloom</b>.', styles: ['Growing Buds', 'Explosive blooms', 'Healing and water'] },
   hiko: { title: 'Fire Monk', animal: 'Red panda', pitch: 'All or nothing. Set your enemies ablaze with <b>Burn</b> and raise your <b>Heat</b> until you <b>Overheat</b>.', styles: ['Burn that eats enemies away', 'Heat and Overheat ×2', 'Fist combos'] },
 }, ['title', 'animal', 'pitch', 'styles']);
@@ -7187,6 +7188,7 @@ async function playCardInner(i, targetUid) {
     const anc0 = G.anchor;
     d.play(ctx);
     if (G.kata > 0 && d.type === 'atk' && G.phase === 'player' && alive().length) { G.kata--; const t2 = ctx.target && ctx.target.hp > 0 ? ctx.target : alive()[0]; fxQ.push({ k: 'pbuff', s: TR('Kata ×2', 'Kata ×2') }); d.play(Object.assign({}, ctx, { target: t2 })); }
+    if (G.hero === 'wawa' && d.type === 'atk') rumble(1); /* v181 : chaque Attaque de Wawa fait gronder la terre */
     if (G.powers.veille && G.anchor > anc0) { const g = (G.anchor - anc0) * G.powers.veille; G.block += g; fxQ.push({ k: 'pblock', n: g }); }
     if (d.fire) heat(d.fire + (G.powers.volcan || 0));
     const raf2 = rafale && (G.rafN || 0) < 2; if (rafale) G.rafN = (G.rafN || 0) + 1; /* v153 : talismans/rituel de Rafale 2 fois par tour max */
@@ -7474,7 +7476,7 @@ function topbar(place) {
     ${inFight && G.turn ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name} · ${TR('tour', 'turn')} ${G.turn}${seasonFixed() ? '' : `<span class="spips" title="${TR('Tours de cette saison', 'Turns of this season')}">${Array.from({ length: seasonLen() }, (_, i) => `<i class="${i < seasonLen() - seasonLeft() + 1 ? 'on' : ''}"></i>`).join('')}</span>`}<small>${s.effect}</small></div></div>` : G.phase === 'map' ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name}<small>${TR('Saison du prochain combat', 'Season of the next fight')}${seasonFixed() ? '' : ` · ${seasonLeft() > 1 ? TR(`encore ${seasonLeft()} tours`, `${seasonLeft()} turns left`) : TR('dernier tour', 'last turn')}`}</small></div></div>` : ''}</div>`;
 }
 function gaugeHTML() {
-  if (G.hero === 'wawa') return `<div class="gauge g-wawa"><div class="gl">${TR('Grondement', 'Rumble')} <b>${G.rumble}/10</b></div><div class="gbar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < G.rumble ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  if (G.hero === 'wawa') return `<div class="gauge g-wawa"><div class="gl">${TR('Grondement', 'Rumble')} <b>${G.rumble}/${RUMBLE_MAX}</b></div><div class="gbar">${Array.from({ length: RUMBLE_MAX }, (_, i) => `<i class="${i < G.rumble ? 'on' : ''}"></i>`).join('')}</div></div>`;
   if (G.hero === 'hiko') {
     if (G.over) return `<div class="gauge g-hiko over"><div class="gl">${TR('SURCHAUFFE', 'OVERHEAT')} ×2 <b>${G.over === 2 ? TR('ce tour + le suivant', 'this turn + next') : TR('dernier tour', 'last turn')}</b></div><div class="gbar">${Array.from({ length: 10 }, () => '<i class="on"></i>').join('')}</div></div>`;
     return `<div class="gauge g-hiko"><div class="gl">${TR('Chaleur', 'Heat')} <b>${G.heat}/10</b></div><div class="gbar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < G.heat ? 'on' : ''}"></i>`).join('')}</div></div>`;
@@ -7971,7 +7973,7 @@ function playerEffects() {
   if (G.vuln > 0) kw('Flétri', G.vuln);
   if (G.pburn > 0) add(`Brûlure ${G.pburn}`, `Burn ${G.pburn}`, `Au début de ton tour, tu perds ${G.pburn} PV (ta Garde ne te protège pas), puis la Brûlure baisse de 1.`, `At the start of your turn, you lose ${G.pburn} HP (your Guard does not protect you), then Burn goes down by 1.`);
   if (G.hero === 'hiko') { if (G.over > 0) kw('Surchauffe'); else kw('Chaleur', `${G.heat || 0}/10`); }
-  if (G.hero === 'wawa') kw('Grondement', `${G.rumble || 0}/10`);
+  if (G.hero === 'wawa') kw('Grondement', `${G.rumble || 0}/${RUMBLE_MAX}`);
   if (P && G.dizzyNow && G.hand.some(h => h.rc != null)) kw('Vertige'); else if (G.dizzy > 0) add('Vertige au prochain tour', 'Dizzy next turn', kwDesc('Vertige'), kwDesc('Vertige'));
   if (P && G.lockTurn) add(`Surtension : seulement ${LOCK_NAME(G.lockTurn)}`, `Overload: only ${LOCK_NAME(G.lockTurn)}`, kwDesc('Surtension'), kwDesc('Surtension'));
   else if (G.lock) add('Surtension au prochain tour', 'Overload next turn', kwDesc('Surtension'), kwDesc('Surtension'));
@@ -8400,6 +8402,9 @@ const MTIPS_KEY = 'sylvaria_mtips';
 const mFoe = f => (G.enemies || []).find(e => e.hp > 0 && f(e));
 const mFoeEl = f => () => { const e = mFoe(f); return e ? document.querySelector(`.enemy[data-uid="${e.uid}"] .intent`) || document.querySelector(`.enemy[data-uid="${e.uid}"]`) : null; };
 const MECH_TIPS = [
+  /* v181 : Wawa, Grondement à 8 et +1 par Attaque */
+  { id: 'grond8', when: () => tutoFight() && G.hero === 'wawa' && !!document.querySelector('.g-wawa'), target: () => document.querySelector('.g-wawa'),
+    text: () => TR('Nouveau : chaque carte d’<b>Attaque</b> de Wawa donne <b>+1 Grondement</b>, et le <b>Séisme</b> se déclenche dès <b>8</b> Grondement (au lieu de 10). Frappe pour faire trembler la terre !', 'New: each <b>Attack</b> card Wawa plays gives <b>+1 Rumble</b>, and the <b>Quake</b> now triggers at <b>8</b> Rumble (instead of 10). Strike to make the earth shake!') },
   /* v177 : vente de cartes chez Ricanou (bulle montrée une fois, hors combat) */
   { id: 'vente', shop: true, when: () => G.phase === 'shop' && !G.overlay && !!document.querySelector('[data-act="buy-sell"]:not([disabled])'), target: () => document.querySelector('[data-act="buy-sell"]'),
     text: () => TR('Nouveau : <b>Ricanou rachète une carte</b> par visite. Plus elle est rare, plus elle rapporte de graines (Commune 20, Peu commune 35, Rare 60, Légendaire 100, +10 par amélioration). Pratique pour alléger ton deck. Tu peux trier tes cartes en haut de la liste.', 'New: <b>Ricanou buys one card</b> per visit. The rarer it is, the more seeds it brings (Common 20, Uncommon 35, Rare 60, Legendary 100, +10 per upgrade). Handy to slim down your deck. You can sort your cards at the top of the list.') },
