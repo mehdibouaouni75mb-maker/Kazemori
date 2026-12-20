@@ -434,8 +434,10 @@ img.kz-img{display:block;width:100%;height:100%;object-fit:contain;object-positi
 .shop .bigtitle small{display:block;font-family:var(--body);font-size:16px;letter-spacing:.04em;color:var(--gold);margin-top:-6px}
 .shop .bigtitle{flex-direction:column;gap:0}
 .shop .shoprow{gap:14px}
-#stage[data-zone=bambous] .bgimg{background-size:1536px auto;background-position:center -175px;background-color:#2a2416}
-#stage[data-zone=forge] .bgimg{background-size:1280px auto;background-position:center -56px;background-color:#1a0e0a}
+/* v183 : l'image doit couvrir les 720 px du stage, sinon le haut de l'image se répétait en bas (bande de bambous / de ciel) */
+#stage .bgimg{background-repeat:no-repeat}
+#stage[data-zone=bambous] .bgimg{background-size:1536px auto;background-position:center -137px;background-color:#2a2416}
+#stage[data-zone=forge] .bgimg{background-size:1376px auto;background-position:center -48px;background-color:#1a0e0a}
 .chip.bu{color:#ffb04a;border-color:#ff7a2a99;background:#3a1406cc}
 .chip.cu{color:#ff8aa8;border-color:#ff5a8a99;background:#3a0a18cc}
 .chip.so{color:#ffe27a;border-color:#ffe27a99;background:#2e2606cc}
@@ -3470,12 +3472,16 @@ function pathAvoids(N, bad) {
 }
 function assignTypes(N) {
   const nodes = Object.values(N).filter(n => n.id !== 'boss');
-  const W = [['combat', 62], ['event', 24], ['elite', 14]];
+  const W = [['combat', 57], ['event', 29], ['elite', 14]];
   const base = () => nodes.forEach(n => {
     if (n.f === 0) { n.type = 'combat'; return; }
     let r = Math.random() * 100, ty = 'combat'; for (const [k, w] of W) { if (r < w) { ty = k; break; } r -= w; }
     if (ty === 'elite' && n.f < 4) ty = 'combat';
     n.type = ty;
+  });
+  // v183 : jamais deux Mystères qui se suivent sur un chemin (retour de Mehdi : trop de « ? » d'affilée)
+  const noEventChain = () => nodes.slice().sort((a, b) => a.f - b.f).forEach(n => {
+    if (n.type === 'event' && n.prev.some(m => N[m] && N[m].type === 'event')) n.type = (n.f >= 4 && Math.random() < .2) ? 'elite' : 'combat';
   });
   const near = (n, ty) => n.prev.concat(n.next).some(m => N[m] && N[m].type === ty);
   const free = n => ['combat', 'event', 'elite'].includes(n.type);
@@ -3503,7 +3509,7 @@ function assignTypes(N) {
   };
   let best = null, bestScore = -1;
   for (let t = 0; t < 400; t++) {
-    base();
+    base(); noEventChain();
     const nR = rnd(3, 4), nS = rnd(1, 2);
     if (!place('rest', nR, 3, FLOORS - 1, Math.floor(FLOORS / 2)) || !place('treasure', 3, 2, FLOORS - 2, 0) || !place('shop', nS, 2, FLOORS - 2, null)) continue;
     const restAll = !pathAvoids(N, n => n.type === 'rest');
@@ -3543,7 +3549,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v182';
+const BUILD_TAG = 'v183';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
