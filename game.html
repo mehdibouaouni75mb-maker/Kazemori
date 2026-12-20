@@ -3543,7 +3543,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v181';
+const BUILD_TAG = 'v182';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -8369,6 +8369,11 @@ const TUTO_STEPS = [
     text: () => TR(`<b>Ton premier combat !</b> Je vais t’expliquer les bases pendant que tu joues. Suis les bulles.`, `<b>Your first fight!</b> I will explain the basics while you play. Follow the bubbles.`) },
   { id: 'intent', when: tutoFight, target: '.enemy:not(.dead) .intent', next: true,
     text: () => TR(`Voici un ennemi de la Rouille. Le symbole au-dessus de lui est son <b>intention</b> : ce qu’il fera à la fin de ton tour.${tutoAtk() ? ` Ici, il va t’attaquer de <b>${tutoAtk()}</b>.` : ''}`, `This is an enemy of the Rust. The symbol above it is its <b>intent</b>: what it will do at the end of your turn.${tutoAtk() ? ` Here, it will attack you for <b>${tutoAtk()}</b>.` : ''}`) },
+  /* v182 : appui long sur un ennemi et sur son propre Gardien (demande de Mehdi, 20/12) */
+  { id: 'inspect', when: tutoFight, target: '.enemy:not(.dead)', next: true,
+    text: () => TR(`<b>Appui long sur un ennemi</b> (garde le doigt dessus) : sa fiche s’ouvre avec ses <b>malus</b> (Sonné, Flétri, Brûlure…) et ses <b>prochaines attaques</b>. Pratique pour savoir quoi faire avant de jouer.`, `<b>Long-press an enemy</b> (keep your finger on it): its sheet opens with its <b>debuffs</b> (Dazed, Withered, Burn…) and its <b>next attacks</b>. Handy to know what to do before you play.`) },
+  { id: 'inspectme', when: tutoFight, target: '#player .body', next: true,
+    text: () => TR(`Tu peux faire pareil sur <b>ton propre Gardien</b> : un appui long sur ${HEROES[G.hero].name} affiche tous ses effets en cours (Garde, bonus, malus, jauge).`, `You can do the same on <b>your own Guardian</b>: a long press on ${HEROES[G.hero].name} shows all their current effects (Guard, buffs, debuffs, gauge).`) },
   { id: 'seve', when: tutoFight, target: '.energy', next: true,
     text: () => TR(`Voici ta <b>Sève</b> : tu en as <b>${G.maxEnergy}</b> à chaque tour. Chaque carte coûte de la Sève, c’est le chiffre dans le rond vert de la carte. La Sève que tu n’utilises pas est perdue à la fin du tour.`, `This is your <b>Sap</b>: you get <b>${G.maxEnergy}</b> every turn. Each card costs Sap, shown by the number in the card’s green circle. Sap you don’t use is lost at the end of the turn.`) },
   { id: 'play1', when: tutoFight, target: tutoCard('atk'), done: () => G.played >= 1,
