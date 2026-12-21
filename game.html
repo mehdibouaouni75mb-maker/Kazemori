@@ -2967,7 +2967,7 @@ const CARDS = {
   frappesol:   { hero: 'wawa', rar: 'c', name: 'Frappe au sol', cost: 1, type: 'atk', anim: 'quake', k: '地', kw: ['Grondement'], text: c => `Inflige ${c.D(3, true)} dégâts à tous. <b>4</b> Grondement.`, play: c => { alive().forEach(e => hit(c, 3, e)); rumble(4); } },
   patience:    { hero: 'wawa', rar: 'c', name: 'Patience de la pierre', cost: 0, type: 'tec', anim: 'rumble', k: '忍', text: c => `Gagne ${c.B(3)} Garde. Pioche 1 carte.`, play: c => { guard(c, 3); draw(1); } },
   galet:       { hero: 'wawa', rar: 'c', name: 'Lancer de galet', cost: 0, type: 'atk', anim: 'rock', k: '石', kw: ['Grondement'], text: c => `Inflige ${c.D(4)} dégâts. <b>1</b> Grondement.`, play: c => { hit(c, 4); rumble(1); } },
-  montagne:    { hero: 'wawa', rar: 'u', name: 'Poids de la montagne', cost: 1, type: 'atk', anim: 'smash', k: '山', small: true, text: c => `Inflige autant de dégâts que ta Garde : ${c.D(G.block)}.`, play: c => hit(c, G.block), tip: 'Wawa s’abat de tout son poids. Accumule de la Garde, puis convertis-la en un coup énorme.' },
+  montagne:    { hero: 'wawa', rar: 'u', name: 'Poids de la montagne', cost: 1, type: 'atk', anim: 'smash', k: '山', exhaust: true, kw: ['Épuisée'], upDmg: [0, 3, 6], small: true, text: c => `Inflige autant de dégâts que ta Garde : ${c.D(G.block)}. Épuisée.`, play: c => hit(c, G.block), tip: 'Wawa s’abat de tout son poids. Accumule de la Garde, puis convertis-la en un coup énorme, une fois par combat.' },
   faille:      { hero: 'wawa', rar: 'u', name: 'Faille', cost: 1, type: 'atk', anim: 'pillars', k: '裂', kw: ['Flétri', 'Grondement'], text: c => `Inflige ${c.D(7)} dégâts et <b>2</b> Flétri. <b>1</b> Grondement.`, play: c => { const t = c.target; hit(c, 7); if (t) t.vuln += 2; rumble(1); } },
   stalagmite:  { hero: 'wawa', rar: 'u', name: 'Lances de roche', cost: 2, type: 'atk', anim: 'pillars', k: '岩', text: c => `Inflige ${c.D(6, true)} dégâts à tous. Gagne ${c.B(6)} Garde.`, play: c => { alive().forEach(e => hit(c, 6, e)); guard(c, 6); } },
   colosse:     { hero: 'wawa', rar: 'u', name: 'Posture du colosse', cost: 2, type: 'def', anim: 'stone', k: '巨', kw: ['Grondement'], text: c => `Gagne ${c.B(14)} Garde et <b>3</b> Grondement.`, play: c => { guard(c, 14); rumble(3); } },
@@ -3549,7 +3549,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v185';
+const BUILD_TAG = 'v186';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
@@ -4075,7 +4075,7 @@ const CARDS_EN = {
   frappesol: { name: 'Ground Slam', text: c => `Deal ${c.D(3, true)} damage to all. <b>4</b> Rumble.` },
   patience: { name: 'Patience of Stone', text: c => `Gain ${c.B(3)} Guard. Draw 1 card.` },
   galet: { name: 'Pebble Throw', text: c => `Deal ${c.D(4)} damage. <b>1</b> Rumble.` },
-  montagne: { name: 'Weight of the Mountain', text: c => `Deal damage equal to your Guard: ${c.D(G.block)}.`, tip: 'Wawa crashes down with all his weight. Build up Guard, then turn it into a huge blow.' },
+  montagne: { name: 'Weight of the Mountain', text: c => `Deal damage equal to your Guard: ${c.D(G.block)}. Exhaust.`, tip: 'Wawa crashes down with all his weight. Build up Guard, then turn it into a huge blow, once per fight.' },
   faille: { name: 'Fissure', text: c => `Deal ${c.D(7)} damage and <b>2</b> Withered. <b>1</b> Rumble.` },
   stalagmite: { name: 'Rock Spears', text: c => `Deal ${c.D(6, true)} damage to all. Gain ${c.B(6)} Guard.` },
   colosse: { name: 'Colossus Stance', text: c => `Gain ${c.B(14)} Guard and <b>3</b> Rumble.` },
