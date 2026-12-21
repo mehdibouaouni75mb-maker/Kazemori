@@ -20,7 +20,7 @@
   color-scheme: dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;margin:0}
 body{background:#000;color:var(--paper);font-family:var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -3549,7 +3549,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v183';
+const BUILD_TAG = 'v184';
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
 function setDev(on) { DEV = on; try { on ? localStorage.setItem('sylvaria_dev', '1') : localStorage.removeItem('sylvaria_dev'); } catch (e) {} }
@@ -7741,8 +7741,27 @@ function render() {
   if (G.itemPop && G.map) html += itemPopHTML();
   if (G.coll) html += collHTML();
   $('#ui').innerHTML = html;
+  fitScreen();
   runFx();
 }
+/* v184 : l'écran de fin de run et le choix du Gardien ne dépassent plus du bas de l'écran (retour testeur, 21/12).
+   Si le contenu est plus haut que la place libre (sous la barre du haut), on le réduit juste assez avec zoom. */
+function fitScreen() {
+  try {
+    const side = $('#ui .veil > .side'), sel = $('#ui .veil.select');
+    const box = side || sel; if (!box) return;
+    const veil = side ? side.parentElement : sel;
+    box.style.zoom = ''; veil.style.paddingTop = ''; veil.style.paddingBottom = '';
+    const top = $('#ui .topbar') ? 58 : 8, avail = 720 - top - 8;
+    let h;
+    if (side) h = side.offsetHeight;
+    else { const k = [...sel.children].filter(e => e.offsetParent && getComputedStyle(e).position !== 'absolute'); if (!k.length) return; const a = k[0], z = k[k.length - 1]; h = z.offsetTop + z.offsetHeight - a.offsetTop; }
+    if (h <= avail && h / 2 <= 360 - top) return;
+    veil.style.paddingTop = top + 'px'; veil.style.paddingBottom = '8px';
+    if (h > avail) box.style.zoom = String(Math.max(.6, Math.floor(avail / h * 100) / 100));
+  } catch (e) {}
+}
+try { document.fonts && document.fonts.ready.then(() => fitScreen()); } catch (e) {}
 
 /* ===================== DOM FX ===================== */
 function fxHeat(c, n) {
