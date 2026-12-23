@@ -1,6 +1,33 @@
 [
  {
   "versions": [
+   "v194"
+  ],
+  "date": "2026-12-23",
+  "titre": {
+   "fr": "Le sanctuaire de cendres",
+   "en": "The Ash Shrine"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "« Prier les anciens » te protège aussi : +5 Garde au premier tour du prochain combat.",
+    "en": "“Pray to the elders” also protects you: +5 Guard on the first turn of your next fight."
+   },
+   {
+    "type": "nouveau",
+    "fr": "« Jeter une carte au feu » avec Hiko : le feu est ravivé et rapporte deux fois plus de graines.",
+    "en": "“Throw a card in the fire” with Hiko: the fire is stoked and gives twice as many seeds."
+   },
+   {
+    "type": "nouveau",
+    "fr": "« Jeter une carte au feu » avec Hana : elle refuse de brûler ses cartes de fleurs.",
+    "en": "“Throw a card in the fire” with Hana: she refuses to burn her flower cards."
+   }
+  ]
+ },
+ {
+  "versions": [
    "v193"
   ],
   "date": "2026-12-23",
