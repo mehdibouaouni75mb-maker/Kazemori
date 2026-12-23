@@ -3614,7 +3614,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v190';
+const BUILD_TAG = 'v191';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
@@ -3665,10 +3665,16 @@ const EVENTS = [
     choices: () => [
       { label: TR('Le libérer', 'Free it'), desc: TR('Perds 6 PV. Le petit te fixe longuement avant de disparaître… La forêt n’oublie jamais un tel geste.', 'Lose 6 HP. The little one stares at you for a long moment before vanishing… The forest never forgets such a deed.'), go: () => { G.hp = Math.max(1, G.hp - 6); G.boarFreed = true; return TR('Le piège te mord la patte, mais le marcassin file vers les racines. Au loin, la chaudière gronde… puis se calme.', 'The trap bites your paw, but the piglet dashes off toward the roots. In the distance, the boiler rumbles… then quiets down.'); } },
       { label: TR('L’ignorer', 'Ignore it'), desc: TR('Rien ne se passe… pour l’instant.', 'Nothing happens… for now.'), go: () => { G.boarLeft = true; return TR('Tu passes ton chemin. Derrière toi, la Rouille gagne le petit animal. Tu le reverras peut-être aux côtés de sa mère.', 'You move on. Behind you, the Rust takes over the little animal. You may see it again at its mother’s side.'); } }] },
-  { id: 'miroir', k: '鏡', get title() { return TR('Le miroir de la rivière', 'The River Mirror'); }, get text() { return TR('L’eau est si calme que ton reflet te regarde sans bouger. Il tend la patte : « Donne-moi un peu de toi, et je te rendrai deux de tes techniques. »', 'The water is so still that your reflection stares back without moving. It reaches out a paw: “Give me a little of yourself, and I will give you back two of your techniques.”'); },
-    choices: () => [
+  { id: 'miroir', k: '鏡', get title() { return TR('Le miroir de la rivière', 'The River Mirror'); }, get text() { return G.mirrorGrudge ? TR('L’eau se fige d’un coup. Ton reflet te reconnaît et ses yeux brûlent : « Tu m’as tourné le dos. Je t’avais dit que je ne t’oublierais pas ! »', 'The water freezes all at once. Your reflection recognizes you, and its eyes burn: “You turned your back on me. I told you I would not forget you!”') : TR('L’eau est si calme que ton reflet te regarde sans bouger. Il tend la patte : « Donne-moi un peu de toi, et je te rendrai deux de tes techniques. »', 'The water is so still that your reflection stares back without moving. It reaches out a paw: “Give me a little of yourself, and I will give you back two of your techniques.”') + mirrorLine(); },
+    /* v191 (demande de Mehdi, 23/12) : réplique du reflet selon le Gardien, « Briser le reflet », et l’idée d’Hélène : si on part, le miroir revient plus tard et se venge */
+    choices: () => G.mirrorGrudge ? [
+      { label: TR('Subir la colère du miroir', 'Face the mirror’s wrath'), desc: TR('Perds 20 PV. 2 cartes de ton deck, tirées au hasard, sont copiées (malédictions comprises).', 'Lose 20 HP. 2 random cards from your deck are copied (curses included).'), go: mirrorRevenge }] : [
       { label: TR('Toucher le reflet', 'Touch the reflection'), desc: TR('Perds 10 PV. Copie 2 cartes de ton deck.', 'Lose 10 HP. Copy 2 cards from your deck.'), ok: G.hp > 10, go: () => { G.hp -= 10; G.overlay = { mode: 'dup', back: 'map', left: 2 }; render(); return null; } },
-      { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Ton reflet sourit, puis l’eau se trouble.', 'Your reflection smiles, then the water ripples.') }] },
+      { label: TR('Briser le reflet', 'Shatter the reflection'), desc: TR('Au hasard : choisis une carte rare, ou reçois une malédiction.', 'At random: choose a rare card, or receive a curse.'), go: () => {
+        if (Math.random() < .5) { offerCards(3, 'rare', TR('Les éclats du miroir', 'The Mirror Shards')); return null; }
+        const c = pick(['grippe', 'chaine', 'talon', 'boulon', 'echarde', 'rouilledust']); G.deck.push(c);
+        return TR(`Le reflet éclate en mille morceaux… et un éclat se glisse dans ton sac : ${CARDS[c].name}.`, `The reflection bursts into a thousand pieces… and a shard slips into your bag: ${CARDS[c].name}.`); } },
+      { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => { G.mirrorGrudge = 1; G.seen = (G.seen || []).filter(x => x !== 'miroir'); return TR('Ton reflet te crie : « Je ne t’oublierai pas ! » Puis l’eau se trouble.', 'Your reflection screams: “I will not forget you!” Then the water ripples.'); } }] },
   { id: 'feuille', act: 1, k: '葉', get title() { return TR('La feuille de vent', 'The Wind Leaf'); }, get text() { return TR('Une grande feuille d’érable tourbillonne autour de toi. Quelqu’un y a écrit à l’encre : « Suis-moi, je connais un raccourci. »', 'A large maple leaf swirls around you. Someone has written on it in ink: “Follow me, I know a shortcut.”'); },
     choices: () => [
       { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Avance de 2 étages sur la carte, sans combat ni récompense.', 'Move 2 floors ahead on the map, with no fight and no reward.'), go: () => leafSkip() },
@@ -3787,6 +3793,22 @@ function autoFixSub() {
     : { label: TR('Le démonter', 'Take it apart'), desc: TR('Récupère une pièce utile : reçois un talisman commun.', 'Salvage a useful part: receive a common talisman.'), go: () => { const r = common(); if (r) gainRelic(r); return r ? TR(`Parmi les pièces, tu trouves : ${RELICS[r].name}.`, `Among the parts, you find: ${RELICS[r].name}.`) : TR('Il ne reste rien d’utile dans les pièces.', 'Nothing useful is left among the parts.'); } };
   const go = { label: TR('Le laisser se reposer', 'Let it rest'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu laisses l’automate dans les fougères. Ses yeux te suivent longtemps.', 'You leave the automaton in the ferns. Its eyes follow you for a long time.') };
   return [ask, take, go];
+}
+/* v191 : le miroir de la rivière */
+function mirrorLine() {
+  const L = { kaze: ['Toujours à courir… Tu fuis quoi, au juste ?', 'Always running… What are you fleeing, exactly?'],
+    wawa: ['Si lourd, si solide… et pourtant tu as peur de tomber.', 'So heavy, so solid… and yet you are afraid of falling.'],
+    hana: ['Tu danses pour les autres. Mais toi, pour qui danses-tu ?', 'You dance for others. But who do you dance for?'],
+    hiko: ['Ce feu en toi… tu le tiens, ou c’est lui qui te tient ?', 'That fire inside you… do you hold it, or does it hold you?'] }[G.hero];
+  return L ? ' ' + TR(`Puis il ajoute, avec ta propre voix : « ${L[0]} »`, `Then it adds, in your own voice: “${L[1]}”`) : '';
+}
+function mirrorRevenge() {
+  G.mirrorGrudge = 0; G.hp = Math.max(1, G.hp - 20);
+  const idx = G.deck.map((_, i) => i); const got = [];
+  for (let k = 0; k < 2 && idx.length; k++) { const j = idx.splice(rnd(0, idx.length - 1), 1)[0]; got.push(G.deck[j]); }
+  got.forEach(id => G.deck.push(id));
+  const names = got.map(id => (CARDS[id] || upDef(id)).name).join(TR(' et ', ' and '));
+  return TR(`Le reflet jaillit de l’eau et te frappe (−20 PV). Quand tu te relèves, ton sac est plus lourd : ${names} ${got.length > 1 ? 'ont été copiées' : 'a été copiée'}.`, `The reflection leaps out of the water and strikes you (−20 HP). When you get up, your bag feels heavier: ${names} ${got.length > 1 ? 'were' : 'was'} copied.`);
 }
 function leafSkip() {
   const M = G.map; let id = M.cur, hops = 0;
