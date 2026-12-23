@@ -3639,11 +3639,12 @@ const EVENTS = [
       { label: TR('Parier 25 graines', 'Bet 25 seeds'), desc: TR('Une chance sur deux de gagner 70 graines.', 'A one-in-two chance to win 70 seeds.'), ok: G.gold >= 25, go: () => { G.gold -= 25; if (Math.random() < .5) { G.gold += 70; return TR('Gagné ! Le tanuki ronchonne et te paie 70 graines.', 'You win! The tanuki grumbles and pays you 70 seeds.'); } return TR('Perdu. Le tanuki rit en empochant tes graines.', 'You lose. The tanuki laughs as he pockets your seeds.'); } },
       { label: TR('Lui donner une carte', 'Give him a card'), desc: TR('Retire une carte de ton deck. Il refuse les malédictions.', 'Remove a card from your deck. He refuses curses.'), ok: G.deck.some(giftOk), go: () => { openDeck('remove', 'map'); G.overlay.gift = true; render(); return null; } }, /* v185 */
       { label: TR('Refuser', 'Refuse'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('« Dommage ! » dit le tanuki.', '“Too bad!” says the tanuki.') }] },
-  { id: 'automate', k: '機', get title() { return TR('L’automate éventré', 'The Gutted Automaton'); }, get text() { return TR('Une grande machine de la Rouille gît dans les fougères, la poitrine ouverte. Des graines dorées brillent entre ses engrenages, et quelque chose pulse encore à l’intérieur.', 'A great Rust machine lies in the ferns, its chest torn open. Golden seeds glitter between its gears, and something is still pulsing inside.'); },
-    choices: () => [
+  { id: 'automate', k: '機', get title() { return TR('L’automate éventré', 'The Gutted Automaton'); }, get text() { return G.event && G.event.sub ? autoFixText() : TR('Une grande machine de la Rouille gît dans les fougères, la poitrine ouverte. Des graines dorées brillent entre ses engrenages, et quelque chose pulse encore à l’intérieur.', 'A great Rust machine lies in the ferns, its chest torn open. Golden seeds glitter between its gears, and something is still pulsing inside.'); },
+    choices: () => G.event && G.event.sub ? autoFixSub() : [
       { label: TR('Fouiller les engrenages', 'Search the gears'), desc: TR('Gagne 60 graines, perds 8 PV.', 'Gain 60 seeds, lose 8 HP.'), go: () => { G.gold += 60; G.hp = Math.max(1, G.hp - 8); return TR('Tu t’entailles la patte, mais les graines sont à toi.', 'You cut your paw, but the seeds are yours.'); } },
       { label: TR('Arracher le cœur', 'Tear out the heart'), desc: TR('Choisis une carte rare, mais ajoute une Écharde de rouille.', 'Choose a rare card, but add a Rust Splinter.'), go: () => { G.deck.push('echarde'); offerCards(3, 'rare', TR('Le cœur de l’automate', 'The Automaton’s Heart')); return null; } },
       ...autoHero(),
+      { label: TR('Le réparer', 'Repair it'), desc: TR('Remettre ses engrenages en place. Ouvre un 2e choix.', 'Put its gears back in place. Opens a second choice.'), go: () => { G.event.sub = 'fix'; render(); return null; } },
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Mieux vaut ne pas réveiller ça.', 'Better not to wake that thing.') }] },
   { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs : cinq silhouettes autour d’un grand arbre. Cinq, pas quatre.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories: five silhouettes around a great tree. Five, not four.'); },
     choices: () => [
@@ -3745,7 +3746,7 @@ function jizoSub() {
     if (curse >= 0) { const id = G.deck.splice(curse, 1)[0]; fx = TR(`La pierre tiédit : ${CARDS[baseId(id)].name} quitte ton deck.`, `The stone grows warm: ${CARDS[baseId(id)].name} leaves your deck.`); }
     else { G.maxHp += 3; G.hp += 3; fx = TR('La pierre tiédit : +3 PV max.', 'The stone grows warm: +3 max HP.'); }
     const L = JIZO_LINE[h] || JIZO_LINE.kaze;
-    return TR('« Quand le fer apprit à voler, le ciel cessa de chanter. »', '“When iron learned to fly, the sky stopped singing.”') + `<br><br><i>« ${TR(L[0], L[1])} »</i><br><br>` + fx; } };
+    return TR('« Quand le fer apprit à voler, le ciel cessa de chanter. »', '“When iron learned to fly, the sky stopped singing.”') + `<br><br><i>${TR('« ' + L[0] + ' »', '“' + L[1] + '”')}</i><br><br>` + fx; } };
   const keep = h === 'hiko'
     ? { label: TR('Garder la mousse dorée', 'Keep the golden moss'), desc: TR('Impossible : Hiko l’a brûlée en nettoyant.', 'Impossible: Hiko burned it while cleaning.'), ok: false, go: () => '' }
     : { label: TR('Garder la mousse dorée', 'Keep the golden moss'), desc: h === 'hana' ? TR('Ajoute une carte Pousse améliorée à ton deck : la mousse t’a reconnue.', 'Add an upgraded Sprout card to your deck: the moss recognized you.') : TR('Ajoute une carte Pousse à ton deck : elle grandit après chaque combat gagné.', 'Add a Sprout card to your deck: it grows after every fight you win.'), go: () => { const id = h === 'hana' ? 'pousse+' : 'pousse'; if (id.endsWith('+')) upDef(id); G.deck.push(id); G.pousse = G.pousse || 0; return h === 'hana' ? TR('La mousse dorée se love dans tes plumes et germe aussitôt. Une Pousse vigoureuse rejoint ton deck.', 'The golden moss nestles in your feathers and sprouts at once. A vigorous Sprout joins your deck.') : TR('La mousse dorée germe dans ton sac. Une petite Pousse rejoint ton deck.', 'The golden moss sprouts in your bag. A little Sprout joins your deck.'); } };
@@ -3759,6 +3760,33 @@ function autoHero() {
   if (G.hero === 'kaze') return [{ label: TR('Le nettoyer avec ta queue', 'Clean it with your tail'), desc: gift, go: () => { G.autoGuard = 8; G.event.fx = 'sweep'; return TR('À grands coups de queue, tu balaies la Rouille de sa poitrine. Les engrenages se remettent à tourner doucement… L’automate se redresse et te suit de loin.', 'With great sweeps of your tail, you brush the Rust from its chest. The gears slowly start turning again… The automaton gets up and follows you from a distance.'); } }];
   if (G.hero === 'hana') return [{ label: TR('Faire pousser des fleurs dedans', 'Grow flowers inside it'), desc: gift, go: () => { G.autoGuard = 8; G.event.fx = 'bloom'; return TR('Tu déposes quelques graines dans sa poitrine ouverte. Des fleurs jaillissent entre les engrenages, et l’automate se redresse doucement pour te suivre.', 'You drop a few seeds into its open chest. Flowers burst out between the gears, and the automaton slowly rises to follow you.'); } }];
   return [];
+}
+/* v190 (demande de Mehdi, 23/12) : « Le réparer » ouvre un 2e choix, indice sur Kurogane ou talisman commun */
+function autoFixText() {
+  const h = G.hero;
+  const a = h === 'kaze' ? TR('Tes pattes agiles remettent les petits engrenages en place, un par un. ', 'Your nimble paws put the little gears back in place, one by one. ')
+    : h === 'wawa' ? TR('Tu replaces d’un seul geste la lourde plaque de sa poitrine. ', 'In a single move, you push the heavy plate of its chest back into place. ')
+    : h === 'hana' ? TR('Tu noues les fils arrachés avec un bout de ton foulard de soie. ', 'You tie the torn wires together with a strip of your silk scarf. ')
+    : TR('La chaleur de tes poings ressoude les pièces brisées. ', 'The heat of your fists welds the broken pieces back together. ');
+  return a + TR('Un grincement… La lueur de ses yeux revient, faible. L’automate te regarde sans bouger.', 'A creak… The glow in its eyes returns, faintly. The automaton looks at you without moving.');
+}
+const AUTO_LINE = {
+  kaze: ['Quelqu’un que personne ne voit… Comme une ombre au-dessus des nuages.', 'Someone no one ever sees… Like a shadow above the clouds.'],
+  wawa: ['Volé quelque chose au Grand Arbre ? Rien n’appartient à l’Arbre. Tout vient de lui.', 'Stolen something from the Great Tree? Nothing belongs to the Tree. Everything comes from it.'],
+  hana: ['Là-haut… Parfois, quand je volais, j’ai senti un regard, très haut dans le ciel.', 'Up there… Sometimes, when I flew, I felt eyes on me, very high in the sky.'],
+  hiko: ['Une forge là-haut. Le feu ne ment pas : quelqu’un l’a allumé exprès.', 'A forge up there. Fire doesn’t lie: someone lit it on purpose.'] };
+function autoFixSub() {
+  const h = G.hero;
+  const ask = { label: TR('Lui demander d’où il vient', 'Ask where it came from'), desc: TR('Il te répond, et te donne les 20 graines cachées dans sa poitrine.', 'It answers you, and gives you the 20 seeds hidden in its chest.'), go: () => {
+    G.gold += 20; const L = AUTO_LINE[h] || AUTO_LINE.kaze;
+    return TR('D’une voix rouillée, il murmure : « Forgé… là-haut, au-dessus des nuages. Celui qui nous a faits voit tout, mais personne ne le voit jamais. Il dit que le Grand Arbre lui a volé quelque chose. »', 'In a rusty voice, it whispers: “Forged… up there, above the clouds. The one who made us sees everything, but no one ever sees him. He says the Great Tree stole something from him.”')
+      + `<br><br><i>${TR('« ' + L[0] + ' »', '“' + L[1] + '”')}</i><br><br>` + TR('L’automate te tend 20 graines, puis s’éteint doucement.', 'The automaton hands you 20 seeds, then slowly goes dark.'); } };
+  const common = () => { if (pure()) return null; const L = Object.keys(RELICS).filter(r => relicOk(r) && !has(r) && RTIER(r) === 1); return L.length ? L[rnd(0, L.length - 1)] : null; };
+  const take = pure()
+    ? { label: TR('Le démonter', 'Take it apart'), desc: TR('Impossible : ton Vœu de pureté t’interdit les talismans.', 'Impossible: your Vow of Purity forbids talismans.'), ok: false, go: () => '' }
+    : { label: TR('Le démonter', 'Take it apart'), desc: TR('Récupère une pièce utile : reçois un talisman commun.', 'Salvage a useful part: receive a common talisman.'), go: () => { const r = common(); if (r) gainRelic(r); return r ? TR(`Parmi les pièces, tu trouves : ${RELICS[r].name}.`, `Among the parts, you find: ${RELICS[r].name}.`) : TR('Il ne reste rien d’utile dans les pièces.', 'Nothing useful is left among the parts.'); } };
+  const go = { label: TR('Le laisser se reposer', 'Let it rest'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu laisses l’automate dans les fougères. Ses yeux te suivent longtemps.', 'You leave the automaton in the ferns. Its eyes follow you for a long time.') };
+  return [ask, take, go];
 }
 function leafSkip() {
   const M = G.map; let id = M.cur, hops = 0;
