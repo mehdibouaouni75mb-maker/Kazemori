@@ -3614,7 +3614,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v192';
+const BUILD_TAG = 'v193';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
@@ -3658,7 +3658,7 @@ const EVENTS = [
       ...autoHero(),
       { label: TR('Le réparer', 'Repair it'), desc: TR('Remettre ses engrenages en place. Ouvre un 2e choix.', 'Put its gears back in place. Opens a second choice.'), go: () => { G.event.sub = 'fix'; render(); return null; } },
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Mieux vaut ne pas réveiller ça.', 'Better not to wake that thing.') }] },
-  { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs : cinq silhouettes autour d’un grand arbre. Cinq, pas quatre.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories: five silhouettes around a great tree. Five, not four.'); },
+  { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs : cinq silhouettes autour d’un grand arbre.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories: five silhouettes around a great tree.'); },
     choices: () => [
       { label: TR('Danser avec elles', 'Dance with them'), desc: TR('Choisis une carte parmi trois.', 'Choose one card out of three.'), go: () => { offerCards(3, 'event', TR('La danse des lucioles', 'The Firefly Dance')); return null; } },
       { label: TR('Méditer en silence', 'Meditate in silence'), desc: TR('Retire une carte de ton deck.', 'Remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
