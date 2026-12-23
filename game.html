@@ -1147,6 +1147,8 @@ body.lvon .menubtn{visibility:hidden}
 /* v195 : Ombre de Hiko provisoire */
 .kz-img.ombre-ph{transform:scaleX(-1);filter:brightness(.35) saturate(2.2) hue-rotate(-20deg) drop-shadow(0 0 10px #c0182a) drop-shadow(0 0 22px #5a0010) !important}
 
+.kz-img.maitre-ph{transform:scaleX(-1);filter:grayscale(1) brightness(1.5) sepia(.3) hue-rotate(160deg) opacity(.8) drop-shadow(0 0 12px #9fe0ff) !important}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -1892,6 +1894,7 @@ ART.mante3 = () => IMG.mante3 ? `<img class="kz-img" src="${IMG.mante3}" alt="" 
 ART.marcassin = IMG.marcassin ? () => `<img class="kz-img" src="${IMG.marcassin}" alt="" draggable="false">` : ART.sanglier; SIZE.marcassin = IMG.marcassin ? [215, 155] : [170, 143];
 /* v195 : Ombre de Hiko, en attendant son image Gemini : Hiko assombri et tourné vers le joueur */
 ART.ombrehiko = () => IMG.ombrehiko ? `<img class="kz-img" src="${IMG.ombrehiko}" alt="" draggable="false">` : `<img class="kz-img ombre-ph" src="${IMG.hiko}" alt="" draggable="false">`; SIZE.ombrehiko = [240, 372];
+ART.maitre = () => IMG.maitre ? `<img class="kz-img" src="${IMG.maitre}" alt="" draggable="false">` : `<img class="kz-img maitre-ph" src="${IMG.hiko}" alt="" draggable="false">`; SIZE.maitre = [250, 372]; /* v196 : en attendant l'image Gemini */
 /* v122 : Gorille-Gatling */
 ART.gorille = () => `<img class="kz-img" src="${IMG.gorille}" alt="" draggable="false">`; ART.gorille2 = () => `<img class="kz-img" src="${IMG.gorille2}" alt="" draggable="false">`;
 SIZE.gorille = [334, 374]; SIZE.gorille2 = [334, 374];
@@ -3470,6 +3473,9 @@ const ENEMIES = {
   ombrehiko: { name: 'Ombre de Hiko', atkStyle: 'charge', desc: 'Ton propre reflet, né de la lune rousse. Il connaît tous tes coups… et il frappe sans pitié.', elite: true, hp: [78, 84],
     passive: 'Il connaît ton style : ses Poings de braise te brûlent, et son Kata de l’ombre frappe deux fois',
     ai: e => wpick(e, [[30, 'p', { atk: 7, pburn: 2 }, 1], [25, 'k', { atk: 6, times: 2 }], [25, 'g', { block: 10, vig: 2 }], [20, 'c', { atk: 15, pburn: 3 }, 1]]) },
+  maitre: { name: 'Maître Enkō', atkStyle: 'charge', desc: 'L’esprit d’un vieux moine qui n’a jamais quitté son dojo. Il juge chaque visiteur à la manière dont il se bat.', elite: true, hp: [64, 70],
+    passive: 'Chaque leçon a un prix : son bâton frappe trois fois, et sa Leçon te laisse Engourdi',
+    ai: e => wpick(e, [[30, 'b', { atk: 5, times: 3 }], [25, 'm', { block: 12, vig: 2 }], [25, 'l', { atk: 8, weak: 2 }, 1], [20, 'p', { atk: 16 }, 1]]) }, /* v196 : dojo abandonné, ancien maître de Hiko */
   croco: { name: 'Crocodile-Broyeur', atkStyle: 'scythe', desc: 'Un crocodile aux mâchoires de broyeuse industrielle. Ce qu’il mord ne revient pas.', elite: true, hp: [96, 104],
     passive: 'Sa morsure broie une carte de ta défausse : elle est Épuisée jusqu’à la fin du combat',
     ai: e => wpick(e, [[35, 'b', { atk: 10, bite: 1 }, 1], [30, 'd', { block: 14, atk: 6 }], [35, 'a', { atk: 22 }, 1]]) },
@@ -3799,6 +3805,14 @@ const EVENTS = [
         .concat(T.length ? [] : [{ label: TR('Offrir un talisman', 'Offer a talisman'), desc: TR('Tu n’as aucun talisman à offrir.', 'You have no talisman to offer.'), ok: false, go: () => null }])
         .concat(G.hero === 'hiko' ? [{ label: TR('Pratiquer le kata sous la lune', 'Practice your kata under the moon'), desc: TR('Ton ombre te défie… Ouvre un 2e choix.', 'Your shadow challenges you… Opens a second choice.'), go: () => { G.event.sub = 'kata'; render(); return null; } }] : [])
         .concat([{ label: TR('Contempler la lune', 'Gaze at the moon'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('La lune reprend sa couleur d’argent.', 'The moon turns silver again.') }]); } },
+  { id: 'dojo', k: '道', get title() { return TR('Le dojo abandonné', 'The Abandoned Dojo'); }, get text() { return G.hero === 'hiko' ? TR('Ce dojo… tu le reconnais. C’est ici que Maître Enkō t’a appris ton tout premier kata. Les bambous ont percé le plancher, mais sur l’estrade, sa silhouette translucide médite toujours. Elle entrouvre un œil : « Te voilà enfin, petit. »', 'This dojo… you recognize it. This is where Master Enkō taught you your very first kata. Bamboo has pierced the floor, but on the dais, his translucent figure still meditates. He opens one eye: “There you are at last, little one.”') : TR('Un dojo en ruine, envahi par les bambous. Un mannequin de bois tient encore debout. Sur l’estrade, la silhouette translucide d’un vieux moine médite en silence.', 'A ruined dojo, overrun by bamboo. A wooden dummy is still standing. On the dais, the translucent figure of an old monk meditates in silence.'); },
+    choices: () => { const h = G.hero; return [
+      h === 'hiko'
+        ? { label: TR('Reprendre tes anciens katas', 'Resume your old katas'), desc: TR('Une Attaque au hasard est améliorée, puis améliore une carte de ton choix.', 'A random Attack is upgraded, then upgrade a card of your choice.'), go: () => { const got = dojoKata(); toast(got ? TR(`Tes poings se souviennent : ${CARDS[baseId(got)].name} est améliorée.`, `Your fists remember: ${CARDS[baseId(got)].name} is upgraded.`) : TR('Tes poings se souviennent… mais tes Attaques sont déjà au sommet.', 'Your fists remember… but your Attacks are already at their peak.')); openDeck('upgrade', 'map'); return null; } }
+        : { label: TR('S’entraîner', 'Train'), desc: TR('Frappe le vieux mannequin de bois : améliore une carte.', 'Strike the old wooden dummy: upgrade a card.'), ok: G.deck.some(canUpgrade), go: () => { openDeck('upgrade', 'map'); return null; } },
+      { label: TR('Méditer sur le tatami', 'Meditate on the tatami'), desc: TR('Laisse partir une mauvaise habitude : retire une carte de ton deck.', 'Let go of a bad habit: remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
+      { label: h === 'hiko' ? TR('Défier ton maître', 'Challenge your master') : TR('Défier le vieux maître', 'Challenge the old master'), desc: (h === 'hiko' ? TR('Combat d’élite contre Maître Enkō. Il te reconnaît : +2 Chaleur au début du combat. ', 'Elite fight against Master Enkō. He recognizes you: +2 Heat at the start of the fight. ') : TR('Combat d’élite contre l’esprit du maître. ', 'Elite fight against the master’s spirit. ')) + TR('Victoire : plus de chances de cartes rares et légendaires.', 'Victory: better odds of rare and legendary cards.'),
+        go: () => { G.masterFight = 1; if (h === 'hiko') G.jizoBoon = { heat: 2, dojo: 1 }; storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: h === 'hiko' ? TR('Il se lève, salue, le poing dans la paume. « Montre-moi ce que la forêt t’a appris depuis que tu es parti. Et ne retiens pas tes coups : moi, je ne retiendrai pas les miens. »', 'He rises and bows, fist in palm. “Show me what the forest has taught you since you left. And don’t hold back your blows: I won’t hold back mine.”') : TR('Le vieux moine saisit son bâton. « Un visiteur… Voyons si tes coups valent mieux que tes manières. »', 'The old monk grabs his staff. “A visitor… Let us see if your blows are better than your manners.”'), pic: '<span class="stk">師</span>', col: '#9fc7d9' }]); startFight(['maitre'], TR('Le dojo abandonné', 'The Abandoned Dojo'), 'elite'); return null; } }]; } }, /* v196 (Mehdi, 24/12) */
 ];
 /* v177 (Mehdi) : « Partir » d'un Mystère dépend de la difficulté.
    Facile : rien ne se passe. Normal : on laisse 150 graines (ou tout ce qu'on a). Difficile et Cauchemar : impossible
@@ -3946,6 +3960,18 @@ function shroomListen() {
 }
 /* Après un combat gagné : l’Écharde temporaire de Kaze part, et le champignon de Wawa fait enfin effet */
 /* v195 : victoire contre l'Ombre de Hiko : 2 Attaques améliorées au hasard */
+/* v196 : dojo abandonné */
+function dojoKata() {
+  const L = G.deck.map((id, i) => i).filter(i => { const d = CARDS[baseId(G.deck[i])]; return d && d.type === 'atk' && canUpgrade(G.deck[i]); });
+  if (!L.length) return null; const i = L[rnd(0, L.length - 1)]; const nid = G.deck[i] + '+'; upDef(nid); G.deck[i] = nid; return nid;
+}
+function masterAfterFight() {
+  if (!G.masterFight) return;
+  const hiko = G.hero === 'hiko';
+  const t = hiko ? TR('Maître Enkō s’incline, un sourire au coin des lèvres. « Tu as grandi, petit. Mais n’oublie jamais : le feu qui ne sert qu’à brûler finit par s’éteindre. » Sa silhouette se dissout dans la lumière, et laisse derrière elle quelques rouleaux précieux.', 'Master Enkō bows, a smile at the corner of his lips. “You have grown, little one. But never forget: a fire that only burns eventually goes out.” His figure dissolves into the light, leaving behind a few precious scrolls.') : TR('Le vieux maître s’incline. « Pas mal… pour quelqu’un qui n’est pas mon élève. » Il disparaît, et laisse derrière lui quelques rouleaux précieux.', 'The old master bows. “Not bad… for someone who isn’t my student.” He vanishes, leaving behind a few precious scrolls.');
+  setTimeout(() => storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: t, pic: '<span class="stk">師</span>', col: '#9fc7d9' }]), 700);
+}
+
 function shadowAfterFight() {
   if (!G.shadowFight) return; G.shadowFight = 0;
   const L = G.deck.map((id, i) => i).filter(i => { const d = CARDS[baseId(G.deck[i])]; return d && d.type === 'atk' && canUpgrade(G.deck[i]); });
@@ -3998,7 +4024,7 @@ function moonTrade(r) {
   return TR(`${RELICS[r].name} disparaît dans la lumière rousse. À sa place brille : ${RELICS[n].name}.`, `${RELICS[r].name} vanishes in the russet light. In its place shines: ${RELICS[n].name}.`);
 }
 /* v109 (choix de Mehdi) : les légendaires peuvent sortir partout mais rarement (4e valeur = reste à 100) ; après un boss d'acte, toujours des légendaires. */
-const RARW = { normal: [60, 34, 5.5, 0.5], elite: [40, 40, 17, 3], rare: [0, 0, 100, 0], legend: [0, 0, 0, 100], event: [45, 40, 13, 2], shop: [50, 36, 11, 3] };
+const RARW = { dojo: [15, 40, 35, 10], normal: [60, 34, 5.5, 0.5], elite: [40, 40, 17, 3], rare: [0, 0, 100, 0], legend: [0, 0, 0, 100], event: [45, 40, 13, 2], shop: [50, 36, 11, 3] };
 const hasLegend = () => poolFor(G.hero).some(id => CARDS[id].rar === 'l');
 function rollCards(n, kind) {
   const pool = poolFor(G.hero); const out = [];
@@ -4231,7 +4257,7 @@ function startFight(keys, name, kind) {
   G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.windSap = 0; G.windElan = 0; G.halfCost = 0; G.extraTurn = false; G.keepIntents = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
   if (G.seedHeat) { G.heat += G.seedHeat; fxQ.push({ k: 'pbuff', s: TR(`Graine brûlante : +${G.seedHeat} Chaleur`, `Burning seed: +${G.seedHeat} Heat`) }); G.seedHeat = 0; } /* v196 */
   if (G.dreamEmber && G.hero === 'hiko') { G.heat += 1; fxQ.push({ k: 'pbuff', s: TR('Braise de l’automate : +1 Chaleur', 'Automaton’s ember: +1 Heat') }); } /* v195 */
-  if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: b.src ? TR(`Source de sève : +${b.heat} Chaleur`, `Sap Spring: +${b.heat} Heat`) : TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
+  if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: b.dojo ? TR(`Maître Enkō : +${b.heat} Chaleur`, `Master Enkō: +${b.heat} Heat`) : b.src ? TR(`Source de sève : +${b.heat} Chaleur`, `Sap Spring: +${b.heat} Heat`) : TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
   if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * (G.boarWait ? .7 : .85)); } /* v192 : .7 si on a attendu la mère */
   G.phase = 'player';
@@ -4796,6 +4822,7 @@ i18nObj(ENEMIES, {
   shiba: { name: 'Motorbike Shiba', desc: 'A shiba inu welded to a rusty motorbike: a wheel instead of hind legs, an exhaust pipe instead of a tail. It starts at the first kick.', passive: 'Kick-start: it bites you (8) as soon as the fight begins. Rev: +1 Vigor. Its drift gives its allies 3 Guard' },
   rhino: { name: 'Battering Rhino', desc: 'A rhinoceros plated with iron, smoking like a locomotive. It armors up, paws the ground… then charges.', passive: 'Prepares its charge by armoring up (14 Guard). If you break all its armor before it charges, it stumbles and the charge fails' },
   hibou: { name: 'Searchlight Owl', desc: 'A great horned owl whose goggles became searchlights. Its beam dazzles you: you can no longer see some of your cards.', passive: 'Flying: 3 hits knock it to the ground. Its beam dazzles you: 2 cards in your next hand are hidden' },
+  maitre: { name: 'Master Enkō', desc: 'The spirit of an old monk who never left his dojo. He judges every visitor by the way they fight.', passive: 'Every lesson has a price: his staff strikes three times, and his Lesson leaves you Numb' },
   ombrehiko: { name: 'Hiko’s Shadow', desc: 'Your own reflection, born of the russet moon. It knows all your moves… and strikes without mercy.', passive: 'It knows your style: its Ember Fists burn you, and its Shadow Kata strikes twice' },
   croco: { name: 'Grinder Crocodile', desc: 'A crocodile with the jaws of an industrial grinder. What it bites never comes back.', passive: 'Its bite crushes a card from your discard pile: it is Exhausted until the end of the fight' },
   elephant: { name: 'Oil Tanker Elephant', desc: 'The giant of the Bamboo Grove carries an oil tank on its back. Its hose-trunk spews oil everywhere.', passive: 'Floods your deck with Oil cards. Below 50% HP: Fury, the oil catches fire (each Oil in hand at the end of your turn: 3 damage)' },
@@ -7872,6 +7899,7 @@ function winFight0() {
   const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) ), G.maxHp - G.hp); G.hp += healed;
   shroomAfterFight(); /* v192 */
   shadowAfterFight(); /* v195 */
+  masterAfterFight(); /* v196 */
   if (G.fightKind === 'boss') {
     bossDown();
     if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); if (!G.daily) purifyTalk(); return; }
@@ -7886,7 +7914,8 @@ function winFight0() {
   const elite = G.fightKind === 'elite';
   const gold = has('bourseperce') && !elite ? 0 : Math.round((elite ? rnd(30, 42) : rnd(14, 22)) * DF().gold) + (has('bourse') ? 15 : 0); G.gold += gold;
   let relic = null; if (elite) { relic = randomRelic(); gainRelic(relic); }
-  G.reward = { cards: rollCards(has('collieravare') ? 2 : 3, elite ? 'elite' : 'normal'), gold, list: true, heal: healed, relic, title: 'Victoire', k: '勝' };
+  G.reward = { cards: rollCards(has('collieravare') ? 2 : 3, G.masterFight ? 'dojo' : elite ? 'elite' : 'normal'), gold, list: true, heal: healed, relic, title: 'Victoire', k: '勝' };
+  G.masterFight = 0; /* v196 */
   giveRewardItem(G.fightKind, itemSid);
   G.phase = 'reward'; render();
 }
