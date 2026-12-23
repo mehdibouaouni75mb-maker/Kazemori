@@ -1126,6 +1126,24 @@ body.lvon .menubtn{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.genie *{animation:none!important}.gfly{opacity:.8}}
 .gnkey{margin:-2px 0 0;font-size:15px;color:var(--paper-2);text-align:center}.gnkey .gk1{color:#8fd08a}.gnkey .gk2{color:#c8703a;margin-left:16px}
 
+/* v190 : animations sur l'illustration d'un Mystère */
+.evart{position:relative}
+.evfx{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
+.evart:has(.evfx.sweep) img{animation:evclean 2.6s ease-out forwards}
+@keyframes evclean{0%{filter:sepia(.7) saturate(.7) brightness(.75)}100%{filter:sepia(0) saturate(1.15) brightness(1.08)}}
+.evfx .evtail{position:absolute;left:-15%;bottom:-48%;width:130%;height:130%;transform-origin:50% 100%;opacity:0;filter:drop-shadow(0 4px 6px #000a);animation:evswish 2.2s ease-in-out .1s forwards}
+@keyframes evswish{0%{opacity:0;transform:rotate(-70deg)}10%{opacity:1}32%{transform:rotate(55deg)}58%{transform:rotate(-55deg)}82%{opacity:1;transform:rotate(45deg)}100%{opacity:0;transform:rotate(70deg)}}
+.evfx.sweep i{position:absolute;left:var(--x);top:var(--y);width:calc(18px * var(--s));height:calc(18px * var(--s));border-radius:50%;background:radial-gradient(circle,#e07a3a,#8a3a14 55%,#0000 72%);box-shadow:0 0 8px #ff8a3a88;opacity:0;animation:evdust 1.4s ease-out forwards;animation-delay:calc(var(--i) * .13s + .2s)}
+@keyframes evdust{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(calc((var(--x) - 50%) * 1.4),-80px) scale(1.8)}}
+.evfx.sweep::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#ffe9a8aa,transparent 55%);opacity:0;animation:evglow 1s ease-out 2.1s forwards}
+@keyframes evglow{0%{opacity:0}40%{opacity:1}100%{opacity:.35}}
+.evfx.bloom i{position:absolute;left:var(--x);top:var(--y);width:calc(26px * var(--s));height:calc(26px * var(--s));margin:-13px 0 0 -13px;opacity:0;animation:evbloom 1.6s cubic-bezier(.2,1.4,.4,1) forwards, evfloat 4s ease-in-out infinite;animation-delay:calc(var(--i) * .12s), calc(var(--i) * .12s + 1.6s)}
+.evfx.bloom i::before,.evfx.bloom i::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ffe07a 18%,transparent 20%),conic-gradient(from 0deg,#ff9ec4 0 18%,#0000 0 20%,#ffb6d2 0 38%,#0000 0 40%,#ff9ec4 0 58%,#0000 0 60%,#ffb6d2 0 78%,#0000 0 80%,#ff9ec4 0 98%,#0000 0);border-radius:50%}
+.evfx.bloom i::after{transform:rotate(36deg) scale(.7);opacity:.8}
+@keyframes evbloom{0%{opacity:0;transform:scale(0) rotate(-90deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes evfloat{50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.evfx *,.evfx::after,.evart:has(.evfx) img{animation-duration:.01s!important;animation-delay:0s!important}}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3596,7 +3614,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v189';
+const BUILD_TAG = 'v190';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
@@ -3621,10 +3639,12 @@ const EVENTS = [
       { label: TR('Parier 25 graines', 'Bet 25 seeds'), desc: TR('Une chance sur deux de gagner 70 graines.', 'A one-in-two chance to win 70 seeds.'), ok: G.gold >= 25, go: () => { G.gold -= 25; if (Math.random() < .5) { G.gold += 70; return TR('Gagné ! Le tanuki ronchonne et te paie 70 graines.', 'You win! The tanuki grumbles and pays you 70 seeds.'); } return TR('Perdu. Le tanuki rit en empochant tes graines.', 'You lose. The tanuki laughs as he pockets your seeds.'); } },
       { label: TR('Lui donner une carte', 'Give him a card'), desc: TR('Retire une carte de ton deck. Il refuse les malédictions.', 'Remove a card from your deck. He refuses curses.'), ok: G.deck.some(giftOk), go: () => { openDeck('remove', 'map'); G.overlay.gift = true; render(); return null; } }, /* v185 */
       { label: TR('Refuser', 'Refuse'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('« Dommage ! » dit le tanuki.', '“Too bad!” says the tanuki.') }] },
-  { id: 'automate', k: '機', get title() { return TR('L’automate éventré', 'The Gutted Automaton'); }, get text() { return TR('Une grande machine de la Rouille gît dans les fougères, la poitrine ouverte. Des graines dorées brillent entre ses engrenages, et quelque chose pulse encore à l’intérieur.', 'A great Rust machine lies in the ferns, its chest torn open. Golden seeds glitter between its gears, and something is still pulsing inside.'); },
-    choices: () => [
+  { id: 'automate', k: '機', get title() { return TR('L’automate éventré', 'The Gutted Automaton'); }, get text() { return G.event && G.event.sub ? autoFixText() : TR('Une grande machine de la Rouille gît dans les fougères, la poitrine ouverte. Des graines dorées brillent entre ses engrenages, et quelque chose pulse encore à l’intérieur.', 'A great Rust machine lies in the ferns, its chest torn open. Golden seeds glitter between its gears, and something is still pulsing inside.'); },
+    choices: () => G.event && G.event.sub ? autoFixSub() : [
       { label: TR('Fouiller les engrenages', 'Search the gears'), desc: TR('Gagne 60 graines, perds 8 PV.', 'Gain 60 seeds, lose 8 HP.'), go: () => { G.gold += 60; G.hp = Math.max(1, G.hp - 8); return TR('Tu t’entailles la patte, mais les graines sont à toi.', 'You cut your paw, but the seeds are yours.'); } },
       { label: TR('Arracher le cœur', 'Tear out the heart'), desc: TR('Choisis une carte rare, mais ajoute une Écharde de rouille.', 'Choose a rare card, but add a Rust Splinter.'), go: () => { G.deck.push('echarde'); offerCards(3, 'rare', TR('Le cœur de l’automate', 'The Automaton’s Heart')); return null; } },
+      ...autoHero(),
+      { label: TR('Le réparer', 'Repair it'), desc: TR('Remettre ses engrenages en place. Ouvre un 2e choix.', 'Put its gears back in place. Opens a second choice.'), go: () => { G.event.sub = 'fix'; render(); return null; } },
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Mieux vaut ne pas réveiller ça.', 'Better not to wake that thing.') }] },
   { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs : cinq silhouettes autour d’un grand arbre. Cinq, pas quatre.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories: five silhouettes around a great tree. Five, not four.'); },
     choices: () => [
@@ -3695,9 +3715,9 @@ function jizoMain() {
   const pray = h === 'wawa'
     ? { label: TR('Prier', 'Pray'), desc: TR(`Wawa nettoie d’abord la mousse de ses grosses pattes : soigne ${big} PV.`, `Wawa first clears the moss with his big paws: heal ${big} HP.`), go: () => { heal(big); return TR('Tu dégages doucement le visage de pierre avant de t’incliner. Une chaleur profonde t’envahit.', 'You gently clear the stone face before bowing. A deep warmth fills you.'); } }
     : h === 'kaze'
-    ? { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV, et <b>+2 Élan</b> au 1er tour du prochain combat.`, `Heal ${base} HP, and <b>+2 Momentum</b> on the first turn of your next fight.`), go: () => { heal(base); G.jizoBoon = { elan: 2 }; return TR('Tu t’inclines vite, déjà prêt à repartir. La statue semble bénir ta vitesse.', 'You bow quickly, already eager to leave. The statue seems to bless your speed.'); } }
+    ? { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV, et +2 Élan au 1er tour du prochain combat.`, `Heal ${base} HP, and +2 Momentum on the first turn of your next fight.`), go: () => { heal(base); G.jizoBoon = { elan: 2 }; return TR('Tu t’inclines vite, déjà prêt à repartir. La statue semble bénir ta vitesse.', 'You bow quickly, already eager to leave. The statue seems to bless your speed.'); } }
     : h === 'hiko'
-    ? { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV, et <b>+2 Chaleur</b> au début du prochain combat.`, `Heal ${base} HP, and <b>+2 Heat</b> at the start of your next fight.`), go: () => { heal(base); G.jizoBoon = { heat: 2 }; return TR('Tu allumes une petite flamme d’encens au creux de ta paume. La fumée monte, et un feu tranquille brûle en toi.', 'You light a small flame of incense in your palm. The smoke rises, and a quiet fire burns inside you.'); } }
+    ? { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV, et +2 Chaleur au début du prochain combat.`, `Heal ${base} HP, and +2 Heat at the start of your next fight.`), go: () => { heal(base); G.jizoBoon = { heat: 2 }; return TR('Tu allumes une petite flamme d’encens au creux de ta paume. La fumée monte, et un feu tranquille brûle en toi.', 'You light a small flame of incense in your palm. The smoke rises, and a quiet fire burns inside you.'); } }
     : { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV.`, `Heal ${base} HP.`), go: () => { heal(base); return TR('Une chaleur douce t’envahit.', 'A gentle warmth fills you.'); } };
   const offer = { label: TR(`Offrir ${c} graines`, `Offer ${c} seeds`), desc: h === 'hana' ? TR('Hana dépose aussi un pétale dans le bol : l’offrande coûte moins cher. Reçois un talisman.', 'Hana also lays a petal in the bowl: the offering costs less. Receive a talisman.') : TR('Reçois un talisman.', 'Receive a talisman.'), ok: G.gold >= c, go: () => { G.gold -= c; const r = randomRelic(); gainRelic(r); return r ? TR(`La statue te confie : ${RELICS[r].name}.`, `The statue entrusts you with: ${RELICS[r].name}.`) : TR('La statue sourit.', 'The statue smiles.'); } };
   const clean = { label: TR('Nettoyer la statue', 'Clean the statue'), desc: h === 'kaze' ? TR('Des ronces se cachent peut-être sous la mousse… Ouvre un 2e choix.', 'Brambles may be hiding under the moss… Opens a second choice.') : TR('Gratter la mousse pour voir ce qu’elle cache. Ouvre un 2e choix.', 'Scrape off the moss to see what it hides. Opens a second choice.'), go: () => { if (h === 'kaze') G.hp = Math.max(1, G.hp - 3); G.event.sub = 'clean'; render(); return null; } };
@@ -3721,17 +3741,52 @@ const JIZO_LINE = {
   hiko: ['Le métal ne vole pas. Sauf s’il a des ailes… et une raison de haïr.', 'Metal doesn’t fly. Unless it has wings… and a reason to hate.'] };
 function jizoSub() {
   const h = G.hero, curse = G.deck.findIndex(id => { const d = CARDS[baseId(id)]; return d && d.type === 'cur'; });
-  const read = { label: TR('Lire l’inscription', 'Read the inscription'), desc: curse >= 0 ? TR('Retire une malédiction de ton deck.', 'Remove a curse from your deck.') : TR('Tu n’as pas de malédiction : <b>+3 PV max</b>.', 'You have no curse: <b>+3 max HP</b>.'), go: () => {
+  const read = { label: TR('Lire l’inscription', 'Read the inscription'), desc: curse >= 0 ? TR('Retire une malédiction de ton deck.', 'Remove a curse from your deck.') : TR('Tu n’as pas de malédiction : +3 PV max.', 'You have no curse: +3 max HP.'), go: () => {
     let fx;
     if (curse >= 0) { const id = G.deck.splice(curse, 1)[0]; fx = TR(`La pierre tiédit : ${CARDS[baseId(id)].name} quitte ton deck.`, `The stone grows warm: ${CARDS[baseId(id)].name} leaves your deck.`); }
     else { G.maxHp += 3; G.hp += 3; fx = TR('La pierre tiédit : +3 PV max.', 'The stone grows warm: +3 max HP.'); }
     const L = JIZO_LINE[h] || JIZO_LINE.kaze;
-    return TR('« Quand le fer apprit à voler, le ciel cessa de chanter. »', '“When iron learned to fly, the sky stopped singing.”') + `<br><br><i>« ${TR(L[0], L[1])} »</i><br><br>` + fx; } };
+    return TR('« Quand le fer apprit à voler, le ciel cessa de chanter. »', '“When iron learned to fly, the sky stopped singing.”') + `<br><br><i>${TR('« ' + L[0] + ' »', '“' + L[1] + '”')}</i><br><br>` + fx; } };
   const keep = h === 'hiko'
     ? { label: TR('Garder la mousse dorée', 'Keep the golden moss'), desc: TR('Impossible : Hiko l’a brûlée en nettoyant.', 'Impossible: Hiko burned it while cleaning.'), ok: false, go: () => '' }
-    : { label: TR('Garder la mousse dorée', 'Keep the golden moss'), desc: h === 'hana' ? TR('Ajoute une carte <b>Pousse améliorée</b> à ton deck : la mousse t’a reconnue.', 'Add an <b>upgraded Sprout</b> card to your deck: the moss recognized you.') : TR('Ajoute une carte <b>Pousse</b> à ton deck : elle grandit après chaque combat gagné.', 'Add a <b>Sprout</b> card to your deck: it grows after every fight you win.'), go: () => { const id = h === 'hana' ? 'pousse+' : 'pousse'; if (id.endsWith('+')) upDef(id); G.deck.push(id); G.pousse = G.pousse || 0; return h === 'hana' ? TR('La mousse dorée se love dans tes plumes et germe aussitôt. Une Pousse vigoureuse rejoint ton deck.', 'The golden moss nestles in your feathers and sprouts at once. A vigorous Sprout joins your deck.') : TR('La mousse dorée germe dans ton sac. Une petite Pousse rejoint ton deck.', 'The golden moss sprouts in your bag. A little Sprout joins your deck.'); } };
+    : { label: TR('Garder la mousse dorée', 'Keep the golden moss'), desc: h === 'hana' ? TR('Ajoute une carte Pousse améliorée à ton deck : la mousse t’a reconnue.', 'Add an upgraded Sprout card to your deck: the moss recognized you.') : TR('Ajoute une carte Pousse à ton deck : elle grandit après chaque combat gagné.', 'Add a Sprout card to your deck: it grows after every fight you win.'), go: () => { const id = h === 'hana' ? 'pousse+' : 'pousse'; if (id.endsWith('+')) upDef(id); G.deck.push(id); G.pousse = G.pousse || 0; return h === 'hana' ? TR('La mousse dorée se love dans tes plumes et germe aussitôt. Une Pousse vigoureuse rejoint ton deck.', 'The golden moss nestles in your feathers and sprouts at once. A vigorous Sprout joins your deck.') : TR('La mousse dorée germe dans ton sac. Une petite Pousse rejoint ton deck.', 'The golden moss sprouts in your bag. A little Sprout joins your deck.'); } };
   const back = { label: TR('La remettre en place', 'Put it back'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu replaces la mousse avec soin. La statue semble te remercier.', 'You carefully put the moss back. The statue seems to thank you.') };
   return [read, keep, back];
+}
+/* v190 : l'automate éventré. Idée d'Hélène (commentaire du 23/12, validée par Mehdi) : Kaze le nettoie avec sa queue,
+   même récompense que Hana qui y fait pousser des fleurs : l'automate te protège au 1er tour du prochain combat (+8 Garde). */
+function autoHero() {
+  const gift = TR('Pas de carte ni d’Écharde : l’automate te protège au 1er tour du prochain combat (+8 Garde).', 'No card and no Splinter: the automaton protects you on the first turn of your next fight (+8 Guard).');
+  if (G.hero === 'kaze') return [{ label: TR('Le nettoyer avec ta queue', 'Clean it with your tail'), desc: gift, go: () => { G.autoGuard = 8; G.event.fx = 'sweep'; return TR('À grands coups de queue, tu balaies la Rouille de sa poitrine. Les engrenages se remettent à tourner doucement… L’automate se redresse et te suit de loin.', 'With great sweeps of your tail, you brush the Rust from its chest. The gears slowly start turning again… The automaton gets up and follows you from a distance.'); } }];
+  if (G.hero === 'hana') return [{ label: TR('Faire pousser des fleurs dedans', 'Grow flowers inside it'), desc: gift, go: () => { G.autoGuard = 8; G.event.fx = 'bloom'; return TR('Tu déposes quelques graines dans sa poitrine ouverte. Des fleurs jaillissent entre les engrenages, et l’automate se redresse doucement pour te suivre.', 'You drop a few seeds into its open chest. Flowers burst out between the gears, and the automaton slowly rises to follow you.'); } }];
+  return [];
+}
+/* v190 (demande de Mehdi, 23/12) : « Le réparer » ouvre un 2e choix, indice sur Kurogane ou talisman commun */
+function autoFixText() {
+  const h = G.hero;
+  const a = h === 'kaze' ? TR('Tes pattes agiles remettent les petits engrenages en place, un par un. ', 'Your nimble paws put the little gears back in place, one by one. ')
+    : h === 'wawa' ? TR('Tu replaces d’un seul geste la lourde plaque de sa poitrine. ', 'In a single move, you push the heavy plate of its chest back into place. ')
+    : h === 'hana' ? TR('Tu noues les fils arrachés avec un bout de ton foulard de soie. ', 'You tie the torn wires together with a strip of your silk scarf. ')
+    : TR('La chaleur de tes poings ressoude les pièces brisées. ', 'The heat of your fists welds the broken pieces back together. ');
+  return a + TR('Un grincement… La lueur de ses yeux revient, faible. L’automate te regarde sans bouger.', 'A creak… The glow in its eyes returns, faintly. The automaton looks at you without moving.');
+}
+const AUTO_LINE = {
+  kaze: ['Quelqu’un que personne ne voit… Comme une ombre au-dessus des nuages.', 'Someone no one ever sees… Like a shadow above the clouds.'],
+  wawa: ['Volé quelque chose au Grand Arbre ? Rien n’appartient à l’Arbre. Tout vient de lui.', 'Stolen something from the Great Tree? Nothing belongs to the Tree. Everything comes from it.'],
+  hana: ['Là-haut… Parfois, quand je volais, j’ai senti un regard, très haut dans le ciel.', 'Up there… Sometimes, when I flew, I felt eyes on me, very high in the sky.'],
+  hiko: ['Une forge là-haut. Le feu ne ment pas : quelqu’un l’a allumé exprès.', 'A forge up there. Fire doesn’t lie: someone lit it on purpose.'] };
+function autoFixSub() {
+  const h = G.hero;
+  const ask = { label: TR('Lui demander d’où il vient', 'Ask where it came from'), desc: TR('Il te répond, et te donne les 20 graines cachées dans sa poitrine.', 'It answers you, and gives you the 20 seeds hidden in its chest.'), go: () => {
+    G.gold += 20; const L = AUTO_LINE[h] || AUTO_LINE.kaze;
+    return TR('D’une voix rouillée, il murmure : « Forgé… là-haut, au-dessus des nuages. Celui qui nous a faits voit tout, mais personne ne le voit jamais. Il dit que le Grand Arbre lui a volé quelque chose. »', 'In a rusty voice, it whispers: “Forged… up there, above the clouds. The one who made us sees everything, but no one ever sees him. He says the Great Tree stole something from him.”')
+      + `<br><br><i>${TR('« ' + L[0] + ' »', '“' + L[1] + '”')}</i><br><br>` + TR('L’automate te tend 20 graines, puis s’éteint doucement.', 'The automaton hands you 20 seeds, then slowly goes dark.'); } };
+  const common = () => { if (pure()) return null; const L = Object.keys(RELICS).filter(r => relicOk(r) && !has(r) && RTIER(r) === 1); return L.length ? L[rnd(0, L.length - 1)] : null; };
+  const take = pure()
+    ? { label: TR('Le démonter', 'Take it apart'), desc: TR('Impossible : ton Vœu de pureté t’interdit les talismans.', 'Impossible: your Vow of Purity forbids talismans.'), ok: false, go: () => '' }
+    : { label: TR('Le démonter', 'Take it apart'), desc: TR('Récupère une pièce utile : reçois un talisman commun.', 'Salvage a useful part: receive a common talisman.'), go: () => { const r = common(); if (r) gainRelic(r); return r ? TR(`Parmi les pièces, tu trouves : ${RELICS[r].name}.`, `Among the parts, you find: ${RELICS[r].name}.`) : TR('Il ne reste rien d’utile dans les pièces.', 'Nothing useful is left among the parts.'); } };
+  const go = { label: TR('Le laisser se reposer', 'Let it rest'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu laisses l’automate dans les fougères. Ses yeux te suivent longtemps.', 'You leave the automaton in the ferns. Its eyes follow you for a long time.') };
+  return [ask, take, go];
 }
 function leafSkip() {
   const M = G.map; let id = M.cur, hops = 0;
@@ -3991,6 +4046,7 @@ function startTurn() {
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (G.windSap || G.windElan) { G.energy += G.windSap || 0; G.elan += G.windElan || 0; fxQ.push({ k: 'pbuff', s: TR(`Rose des vents : +${G.windSap} Sève`, `Compass Rose: +${G.windSap} Sap`) }); G.windSap = 0; G.windElan = 0; } /* v177 */
   if (G.jizoElan) { G.elan += G.jizoElan; fxQ.push({ k: 'pbuff', s: TR(`Statue moussue : +${G.jizoElan} Élan`, `Mossy Statue: +${G.jizoElan} Momentum`) }); G.jizoElan = 0; } /* v189 */
+  if (G.autoGuard) { G.block += G.autoGuard; fxQ.push({ k: 'pbuff', s: TR(`Automate : +${G.autoGuard} Garde`, `Automaton: +${G.autoGuard} Guard`) }); G.autoGuard = 0; } /* v190 */
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
   MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
@@ -7631,6 +7687,16 @@ function lose() { G.phase = 'lose'; render(); }
 
 /* ---------------- run flow ---------------- */
 const pick = L => L[rnd(0, L.length - 1)];
+/* v190 : petite animation sur l'illustration d'un Mystère après certains choix */
+function evFxHTML(k) {
+  const P = [[50,46],[38,40],[62,42],[44,58],[58,60],[30,52],[70,54],[50,30],[36,68],[64,70],[24,38],[76,36],[48,72],[56,22],[28,64],[72,66]];
+  let h = ''; P.forEach(([x, y], i) => { h += `<i style="--i:${i};--x:${x}%;--y:${y}%;--s:${.7 + (i * 7 % 5) / 8}"></i>`; });
+  const tail = '<svg class="evtail" viewBox="0 0 300 300"><defs><linearGradient id="evtg" x1="0" x2="1"><stop offset="0" stop-color="#d89a3c"/><stop offset=".75" stop-color="#f1c26a"/><stop offset="1" stop-color="#fbeed0"/></linearGradient></defs>'
+    + '<path d="M122 300 C120 220 104 150 76 96 C62 68 56 44 64 26 C72 10 96 8 106 22 C114 34 108 52 112 74 C124 130 172 210 182 300 Z" fill="url(#evtg)" stroke="#5a3410" stroke-width="4"/>'
+    + '<path d="M64 26 C72 10 96 8 106 22 C110 30 108 38 108 44 C96 40 76 38 62 40 C60 34 61 30 64 26 Z" fill="#fbf3e0"/><path d="M62 46 C78 44 96 46 109 52 L110 62 C96 56 78 54 64 56 Z M68 70 C82 68 98 70 112 76 L115 86 C100 80 84 78 71 80 Z" fill="#1c0e04"/>'
+    + '<g fill="#2a1606"><ellipse cx="150" cy="262" rx="9" ry="6"/><ellipse cx="132" cy="212" rx="8" ry="6"/><ellipse cx="158" cy="230" rx="6" ry="5"/><ellipse cx="112" cy="160" rx="7" ry="5"/><ellipse cx="132" cy="178" rx="6" ry="4"/><ellipse cx="96" cy="120" rx="6" ry="4"/></g></svg>';
+  return `<div class="evfx ${k}">${k === 'sweep' ? tail : ''}${h}</div>`;
+}
 function goMap() { G.shift = G.seasonIdx || 0; G.phase = 'map'; G.event = null; G.shop = null; G.reward = null; G.genie = null; G.overlay = null; G.turn = 0; G.pending = null; const talk = G.heroTalk; G.heroTalk = 0; saveRun(); render(); if (talk) heroPickTalk(); }
 function continueRun(k) { const s = readSave(k); if (!s) return; G = s.G; (G.deck || []).forEach(id => { if (!CARDS[id]) upDef(id); }); /* v175 */ if (G.diff && DIFFS[G.diff] && !G.daily) setDiff(G.diff); const p = G.pending; G.pending = null; const ph = G.phase; G.phase = 'map'; if (p && G.map.nodes[p]) { G.map.cur = G.map.path.length ? G.map.path[G.map.path.length - 1] : null; enterNode(p); } else if (KZ_RESUME.includes(ph) && G[ph]) { G.phase = ph; render(); } else render(); }
 function enterNode(id) { return withSeed('n' + (G.act || 0) + '-' + id, () => enterNode0(id)); }
@@ -7981,7 +8047,7 @@ function render() {
   } else if (ph === 'event') {
     const ev = EVENTS.find(e => e.id === G.event.id);
     const ch = ev.choices();
-    html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
+    html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
       ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
   } else if (ph === 'shop') {
     const S = G.shop;
