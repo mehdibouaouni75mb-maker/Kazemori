@@ -3658,11 +3658,24 @@ const EVENTS = [
       ...autoHero(),
       { label: TR('Le réparer', 'Repair it'), desc: TR('Remettre ses engrenages en place. Ouvre un 2e choix.', 'Put its gears back in place. Opens a second choice.'), go: () => { G.event.sub = 'fix'; render(); return null; } },
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Mieux vaut ne pas réveiller ça.', 'Better not to wake that thing.') }] },
-  { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs : cinq silhouettes autour d’un grand arbre.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories: five silhouettes around a great tree.'); },
-    choices: () => [
-      { label: TR('Danser avec elles', 'Dance with them'), desc: TR('Choisis une carte parmi trois.', 'Choose one card out of three.'), go: () => { offerCards(3, 'event', TR('La danse des lucioles', 'The Firefly Dance')); return null; } },
-      { label: TR('Méditer en silence', 'Meditate in silence'), desc: TR('Retire une carte de ton deck.', 'Remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
-      { label: TR('Repartir', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Les lucioles s’éteignent une à une.', 'The fireflies go out one by one.') }] },
+  { id: 'lucioles', k: '蛍', get title() { return TR('Le cercle des lucioles', 'The Firefly Circle'); }, get text() { const sb = G.event && G.event.sub;
+      if (sb === 'count') return TR('Tu comptes les lucioles, une à une… Cent… cent une… Il y en a une de trop. Elle tourne à l’envers des autres.', 'You count the fireflies, one by one… A hundred… a hundred and one… There is one too many. It circles the opposite way from the others.');
+      if (sb === 'stray') return TR('Une luciole s’éloigne seule entre les arbres. Tu la suis… Au croisement, elle hésite entre un sentier caché et un vieux tronc creux.', 'A firefly drifts away alone between the trees. You follow it… At the crossroads, it hesitates between a hidden path and an old hollow trunk.');
+      return TR('Des centaines de lucioles tournent lentement dans une clairière. Leur danse forme des motifs qui ressemblent à des souvenirs : cinq silhouettes autour d’un grand arbre.', 'Hundreds of fireflies slowly circle a clearing. Their dance draws patterns that look like memories: five silhouettes around a great tree.'); },
+    /* v193 (demande de Mehdi, 23/12) : phrase du Gardien en méditant, « Compter les lucioles » (Hana), « Suivre une luciole égarée » (tous) */
+    choices: () => { const sb = G.event && G.event.sub;
+      if (sb === 'count') return [
+        { label: TR('La suivre', 'Follow it'), desc: TR('Choisis une carte rare.', 'Choose a rare card.'), go: () => { offerCards(1, 'rare', TR('La luciole de trop', 'The Extra Firefly')); return null; } },
+        { label: TR('La laisser', 'Let it go'), desc: TR('Soigne 10 PV.', 'Heal 10 HP.'), go: () => { heal(10); return TR('Tu la laisses tourner à sa façon. Sa lueur douce te réchauffe (+10 PV).', 'You let it circle its own way. Its soft glow warms you (+10 HP).'); } }];
+      if (sb === 'stray') return [
+        { label: TR('Le sentier caché', 'The hidden path'), desc: TR('Avance d’un étage sans combat.', 'Move one floor ahead without a fight.'), go: () => fireflySkip() },
+        { label: TR('Le tronc creux', 'The hollow trunk'), desc: TR('+30 graines.', '+30 seeds.'), go: () => { G.gold += 30; return TR('La luciole se pose sur le tronc. Dedans, quelqu’un a caché une poignée de graines (+30 graines).', 'The firefly lands on the trunk. Inside, someone has hidden a handful of seeds (+30 seeds).'); } }];
+      return [
+        { label: TR('Danser avec elles', 'Dance with them'), desc: TR('Choisis une carte parmi trois.', 'Choose one card out of three.'), go: () => { offerCards(3, 'event', TR('La danse des lucioles', 'The Firefly Dance')); return null; } },
+        { label: TR('Méditer en silence', 'Meditate in silence'), desc: TR('Retire une carte de ton deck.', 'Remove a card from your deck.'), go: () => { openDeck('remove', 'map'); fireflyMuse(); return null; } }]
+        .concat(G.hero === 'hana' ? [{ label: TR('Compter les lucioles', 'Count the fireflies'), desc: TR('Hana aime compter… Ouvre un 2e choix.', 'Hana loves counting… Opens a second choice.'), go: () => { G.event.sub = 'count'; render(); return null; } }] : [])
+        .concat([{ label: TR('Suivre une luciole égarée', 'Follow a stray firefly'), desc: TR('Ouvre un 2e choix.', 'Opens a second choice.'), go: () => { G.event.sub = 'stray'; render(); return null; } },
+        { label: TR('Repartir', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Les lucioles s’éteignent une à une.', 'The fireflies go out one by one.') }]); } },
   { id: 'forgeron', k: '鍛', get title() { return TR('Le forgeron repenti', 'The Repentant Smith'); }, get text() { return TR('Un vieux blaireau au tablier brûlé martèle une enclume. « J’ai forgé pour la Rouille autrefois, pour un maître qui ne se posait jamais à terre. Laisse-moi me racheter. »', 'An old badger in a scorched apron hammers at an anvil. “I once forged for the Rust, for a master who never set foot on the ground. Let me make amends.”'); },
     choices: () => [
       { label: TR('Accepter son aide', 'Accept his help'), desc: TR('Reçois un talisman, perds 6 PV maximum.', 'Receive a talisman, lose 6 max HP.'), go: () => { G.maxHp -= 6; G.hp = Math.min(G.hp, G.maxHp); const r = randomRelic(); gainRelic(r); return r ? TR(`Il te remet : ${RELICS[r].name}.`, `He hands you: ${RELICS[r].name}.`) : TR('Il hoche la tête.', 'He nods.'); } },
@@ -3885,6 +3898,19 @@ function leafSkip(n = 2) {
   if (!hops) return TR('La feuille hésite, puis retombe : il n’y a plus de raccourci ici.', 'The leaf hesitates, then falls: there is no shortcut left here.');
   M.cur = id; G.floor = Math.min(M.nodes[id].f, FLOORS - 1);
   return TR(`La feuille t’emporte dans un tourbillon : tu avances de ${hops} étage${hops > 1 ? 's' : ''} sans croiser personne.`, `The leaf carries you off in a whirlwind: you move ${hops} floor${hops > 1 ? 's' : ''} ahead without meeting anyone.`);
+}
+/* v193 : lucioles, la 5e silhouette vue par chaque Gardien (indice, sans jamais le nommer) */
+const FIREFLY_MUSE = {
+  kaze: ['« La cinquième silhouette… je l’ai déjà vue, très haut, plus vite que le vent. »', '“The fifth silhouette… I’ve seen it before, high above, faster than the wind.”'],
+  wawa: ['« Celle-là ne touche jamais le sol. Même la montagne ne la porte pas. »', '“That one never touches the ground. Not even the mountain carries it.”'],
+  hana: ['« Les quatre autres ont des racines. La cinquième n’a que des ailes. »', '“The other four have roots. The fifth has only wings.”'],
+  hiko: ['« Sa lueur ne chauffe pas. Elle brille comme du métal froid. »', '“Its glow gives no warmth. It shines like cold metal.”'] };
+function fireflyMuse() { const L = FIREFLY_MUSE[G.hero]; if (!L) return; setTimeout(() => { const H = HEROES[G.hero]; storyShow([{ name: H.name, text: TR(L[0], L[1]), pic: artHero(), col: H.color, hero: true }]); }, 400); }
+function fireflySkip() {
+  const M = G.map, nx = (M.cur ? M.nodes[M.cur].next : []).filter(m => m !== 'boss');
+  if (!nx.length) return TR('La luciole s’éteint au bout du sentier : il n’y a plus de raccourci ici.', 'The firefly goes out at the end of the path: there is no shortcut left here.');
+  const id = pick(nx); M.path.push(id); M.cur = id; G.floor = Math.min(M.nodes[id].f, FLOORS - 1);
+  return TR('La luciole t’ouvre un sentier que personne n’emprunte : tu avances d’un étage sans croiser personne.', 'The firefly lights a path no one takes: you move one floor ahead without meeting anyone.');
 }
 function moonTrade(r) {
   const t = RTIER(r); let L = Object.keys(RELICS).filter(x => relicOk(x) && !has(x) && RTIER(x) > t);
