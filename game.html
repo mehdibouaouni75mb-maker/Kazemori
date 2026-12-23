@@ -3726,7 +3726,9 @@ const EVENTS = [
   { id: 'reveur', act: 2, k: '夢', get title() { return TR('L’automate qui rêvait d’être un arbre', 'The Automaton Who Dreamed of Being a Tree'); }, get text() { return TR('Une machine de la Rouille s’est plantée au milieu de la mousse, les bras levés comme des branches. « Je voudrais pousser… Il me manque juste un peu de Sève. »', 'A Rust machine has planted itself in the moss, arms raised like branches. “I would like to grow… I just need a little Sap.”'); },
     choices: () => [
       { label: TR('Lui donner de ta Sève', 'Give it some of your Sap'), desc: TR('Au prochain combat seulement : −1 Sève à chaque tour. Reçois le talisman Cœur de mousse (+1 PV max après chaque combat).', 'Next fight only: −1 Sap every turn. Receive the Moss Heart talisman (+1 max HP after each fight).'), go: () => { G.nextFightSap = 1; gainRelic('mousse'); return TR('Des feuilles poussent sur ses épaules. Il te tend un cœur de mousse encore tiède. Tu te sens un peu vidé.', 'Leaves sprout on its shoulders. It hands you a still-warm heart of moss. You feel a little drained.'); } },
-      { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('« Un jour, peut-être… », murmure l’automate.', '“Someday, perhaps…” the automaton whispers.') }] },
+      /* v193 (Mehdi, 23/12) : partir laisse une Écharde temporaire, « La forêt n’oublie pas » */
+      { label: TR('Partir', 'Leave'), desc: TR('Une Écharde de rouille entre dans ton deck jusqu’à la fin du prochain combat.', 'A Rust Splinter enters your deck until the end of your next fight.'), extra: TR('Une Écharde de rouille entre dans ton deck jusqu’à la fin du prochain combat.', 'A Rust Splinter enters your deck until the end of your next fight.'),
+        go: () => { G.deck.push('echarde'); G.tempCurse = (G.tempCurse || 0) + 1; return TR('« Un jour, peut-être… », murmure l’automate en baissant les bras. Derrière toi, la mousse frissonne et des ronces s’accrochent à ta fourrure… La forêt n’oublie pas. (Écharde de rouille jusqu’à la fin du prochain combat)', '“Someday, perhaps…” the automaton whispers, lowering its arms. Behind you, the moss shivers and brambles cling to your fur… The forest does not forget. (Rust Splinter until the end of your next fight)'); } }] },
   { id: 'champignon', k: '茸', get title() { return TR('Le champignon qui murmure', 'The Whispering Mushroom'); }, get text() { return TR('Un champignon violet chuchote des choses incompréhensibles. Il sent bon. Très bon. Peut-être trop.', 'A purple mushroom whispers things you cannot understand. It smells good. Very good. Maybe too good.'); },
     /* v192 (demande de Mehdi, 23/12) : « Le manger » selon le Gardien (idées d’Hélène, Hiko le fait griller) + « Tendre l’oreille » */
     choices: () => [
@@ -3750,7 +3752,7 @@ EVENTS.forEach(ev => {
     const isLeave = c => c && (c.label === 'Partir' || c.label === 'Leave');
     if (dk === 'facile' || !L.some(isLeave)) return L;
     const others = L.filter(c => !isLeave(c) && c.ok !== false); if (!others.length && pure()) return L; /* v188 : rien d'autre à faire à cause du Vœu, on part gratuitement */
-    const pay = c => Object.assign({}, c, { desc: TR(`Tu laisses <b>${KZ_LEAVE_COST} graines</b> derrière toi pour t’éclipser${G.gold < KZ_LEAVE_COST ? ' (tu n’en as que ' + G.gold + ')' : ''}.`, `You leave <b>${KZ_LEAVE_COST} seeds</b> behind to slip away${G.gold < KZ_LEAVE_COST ? ' (you only have ' + G.gold + ')' : ''}.`), go: () => { const lost = Math.min(G.gold, KZ_LEAVE_COST); G.gold -= lost; const r = c.go(); return (r || '') + ' ' + TR(`(−${lost} graines)`, `(−${lost} seeds)`); } });
+    const pay = c => Object.assign({}, c, { desc: TR(`Tu laisses <b>${KZ_LEAVE_COST} graines</b> derrière toi pour t’éclipser${G.gold < KZ_LEAVE_COST ? ' (tu n’en as que ' + G.gold + ')' : ''}.`, `You leave <b>${KZ_LEAVE_COST} seeds</b> behind to slip away${G.gold < KZ_LEAVE_COST ? ' (you only have ' + G.gold + ')' : ''}.`) + (c.extra ? ' ' + c.extra : ''), go: () => { const lost = Math.min(G.gold, KZ_LEAVE_COST); G.gold -= lost; const r = c.go(); return (r || '') + ' ' + TR(`(−${lost} graines)`, `(−${lost} seeds)`); } });
     if ((dk === 'difficile' || dk === 'cauchemar') && others.length) return L.filter(c => !isLeave(c));
     return L.map(c => isLeave(c) ? pay(c) : c);
   };
@@ -3885,7 +3887,7 @@ function shroomListen() {
 }
 /* Après un combat gagné : l’Écharde temporaire de Kaze part, et le champignon de Wawa fait enfin effet */
 function shroomAfterFight() {
-  if (G.tempCurse) { for (let k = 0; k < G.tempCurse; k++) { const i = G.deck.indexOf('echarde'); if (i >= 0) G.deck.splice(i, 1); } G.tempCurse = 0; toast(TR('L’Écharde du champignon a disparu.', 'The mushroom’s Splinter is gone.')); }
+  if (G.tempCurse) { for (let k = 0; k < G.tempCurse; k++) { const i = G.deck.indexOf('echarde'); if (i >= 0) G.deck.splice(i, 1); } G.tempCurse = 0; toast(TR('L’Écharde temporaire a disparu.', 'The temporary Splinter is gone.')); }
   const o = G.shroomLater; if (!o) return; G.shroomLater = null; let t;
   if (o === 'heal') { heal(15); t = TR('Ton ventre gargouille… puis une douce chaleur t’envahit. Le champignon fait enfin effet : +15 PV.', 'Your belly rumbles… then a gentle warmth fills you. The mushroom finally kicks in: +15 HP.'); }
   else if (o === 'rare') { const c = rollCards(1, 'rare')[0]; if (c) G.deck.push(c); t = c ? TR(`Ton ventre gargouille… et une idée te vient d’un coup. Le champignon fait enfin effet : ${CARDS[c].name} rejoint ton deck.`, `Your belly rumbles… and an idea suddenly strikes you. The mushroom finally kicks in: ${CARDS[c].name} joins your deck.`) : null; }
