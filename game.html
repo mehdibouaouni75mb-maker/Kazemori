@@ -3677,7 +3677,11 @@ const EVENTS = [
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => { G.mirrorGrudge = 1; G.seen = (G.seen || []).filter(x => x !== 'miroir'); return TR('Ton reflet te crie : « Je ne t’oublierai pas ! » Puis l’eau se trouble.', 'Your reflection screams: “I will not forget you!” Then the water ripples.'); } }] },
   { id: 'feuille', act: 1, k: '葉', get title() { return TR('La feuille de vent', 'The Wind Leaf'); }, get text() { return TR('Une grande feuille d’érable tourbillonne autour de toi. Quelqu’un y a écrit à l’encre : « Suis-moi, je connais un raccourci. »', 'A large maple leaf swirls around you. Someone has written on it in ink: “Follow me, I know a shortcut.”'); },
     choices: () => [
-      { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Avance de 2 étages sur la carte, sans combat ni récompense.', 'Move 2 floors ahead on the map, with no fight and no reward.'), go: () => leafSkip() },
+      /* v191 (demande de Mehdi, 23/12) : Kaze la rattrape (3 étages), Hiko la brûle (1 étage + 20 graines), et l’idée d’Hélène pour « Lire le dos » */
+      G.hero === 'kaze' ? { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Kaze la rattrape au vol : avance de 3 étages sur la carte, sans combat ni récompense.', 'Kaze catches it mid-air: move 3 floors ahead on the map, with no fight and no reward.'), go: () => leafSkip(3) }
+      : G.hero === 'hiko' ? { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Hiko la brûle en l’attrapant : avance d’1 seul étage, mais gagne 20 graines.', 'Hiko burns it as he grabs it: move only 1 floor ahead, but gain 20 seeds.'), go: () => { G.gold += 20; return TR('La feuille s’enflamme entre tes doigts et retombe en cendres dorées (+20 graines). ', 'The leaf catches fire between your fingers and falls as golden ashes (+20 seeds). ') + leafSkip(1); } }
+      : { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Avance de 2 étages sur la carte, sans combat ni récompense.', 'Move 2 floors ahead on the map, with no fight and no reward.'), go: () => leafSkip() },
+      { label: TR('Lire ce qui est écrit au dos', 'Read the back of the leaf'), desc: TR('Soigne 5 PV.', 'Heal 5 HP.'), go: () => { heal(5); return TR('Un symbole s’illumine et t’aveugle. Tu te réveilles peu après, reposé (+5 PV).', 'A symbol lights up and blinds you. You wake up a little later, rested (+5 HP).'); } },
       { label: TR('La laisser filer', 'Let it go'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('La feuille s’envole vers les bambous.', 'The leaf flies off toward the bamboo.') }] },
   { id: 'cendres', act: 2, k: '灰', get title() { return TR('Le sanctuaire de cendres', 'The Ash Shrine'); }, get text() { return TR('Un petit autel noirci où brûle un feu sans bois. Les anciens y jetaient ce qu’ils voulaient oublier, et le feu leur rendait des graines.', 'A small blackened altar where a fire burns without wood. The elders threw in what they wanted to forget, and the fire gave them seeds in return.'); },
     choices: () => [
@@ -3810,9 +3814,9 @@ function mirrorRevenge() {
   const names = got.map(id => (CARDS[id] || upDef(id)).name).join(TR(' et ', ' and '));
   return TR(`Le reflet jaillit de l’eau et te frappe (−20 PV). Quand tu te relèves, ton sac est plus lourd : ${names} ${got.length > 1 ? 'ont été copiées' : 'a été copiée'}.`, `The reflection leaps out of the water and strikes you (−20 HP). When you get up, your bag feels heavier: ${names} ${got.length > 1 ? 'were' : 'was'} copied.`);
 }
-function leafSkip() {
+function leafSkip(n = 2) {
   const M = G.map; let id = M.cur, hops = 0;
-  for (let k = 0; k < 2; k++) { const nx = (id ? M.nodes[id].next : []).filter(m => m !== 'boss'); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
+  for (let k = 0; k < n; k++) { const nx = (id ? M.nodes[id].next : []).filter(m => m !== 'boss'); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
   if (!hops) return TR('La feuille hésite, puis retombe : il n’y a plus de raccourci ici.', 'The leaf hesitates, then falls: there is no shortcut left here.');
   M.cur = id; G.floor = Math.min(M.nodes[id].f, FLOORS - 1);
   return TR(`La feuille t’emporte dans un tourbillon : tu avances de ${hops} étage${hops > 1 ? 's' : ''} sans croiser personne.`, `The leaf carries you off in a whirlwind: you move ${hops} floor${hops > 1 ? 's' : ''} ahead without meeting anyone.`);
