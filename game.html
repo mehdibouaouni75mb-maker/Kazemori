@@ -3705,12 +3705,12 @@ function moonTrade(r) {
   return TR(`${RELICS[r].name} disparaît dans la lumière rousse. À sa place brille : ${RELICS[n].name}.`, `${RELICS[r].name} vanishes in the russet light. In its place shines: ${RELICS[n].name}.`);
 }
 /* v109 (choix de Mehdi) : les légendaires peuvent sortir partout mais rarement (4e valeur = reste à 100) ; après un boss d'acte, toujours des légendaires. */
-const RARW = { normal: [60, 34, 5.5, 0.5], elite: [40, 40, 17, 3], rare: [0, 0, 100, 0], legend: [0, 0, 0, 100], event: [45, 40, 13, 2], genie: [0, 75, 25, 0], shop: [50, 36, 11, 3] };
+const RARW = { normal: [60, 34, 5.5, 0.5], elite: [40, 40, 17, 3], rare: [0, 0, 100, 0], legend: [0, 0, 0, 100], event: [45, 40, 13, 2], shop: [50, 36, 11, 3] };
 const hasLegend = () => poolFor(G.hero).some(id => CARDS[id].rar === 'l');
 function rollCards(n, kind) {
   const pool = poolFor(G.hero); const out = [];
   for (let i = 0; i < n * 8 && out.length < n; i++) {
-    let [wc, wu, wr] = RARW[kind] || RARW.normal; if (CYC(11) && !['rare', 'legend', 'genie'].includes(kind)) { wc += wr * .4; wr *= .6; } const r = Math.random() * 100; const rar = r < wc ? 'c' : r < wc + wu ? 'u' : r < wc + wu + wr ? 'r' : 'l';
+    let [wc, wu, wr] = RARW[kind] || RARW.normal; if (CYC(11) && !['rare', 'legend'].includes(kind)) { wc += wr * .4; wr *= .6; } const r = Math.random() * 100; const rar = r < wc ? 'c' : r < wc + wu ? 'u' : r < wc + wu + wr ? 'r' : 'l';
     const L = pool.filter(id => CARDS[id].rar === rar && !out.includes(id) && !(id === 'ventsansfin' && G.deck.includes(id))); if (!L.length) continue; /* v139 : une seule copie de Vent sans fin */
     out.push(L[rnd(0, L.length - 1)]);
   }
@@ -6086,13 +6086,30 @@ const CURSE_HEAVY = ['grippe', 'chaine', 'talon', 'boulon'], CURSE_LIGHT = ['ech
 const curseText = L => L.map(id => TR(`Malédiction <b>${CARDS[id].name}</b> : `, `Curse <b>${CARDS[id].name}</b>: `) + CARDS[id].text({})).join('<br>');
 /* les deux pactes ne proposent jamais la même malédiction */
 const heavyCurse = N => pick(CURSE_HEAVY.filter(c => !(N.cCurse || []).includes(c) && !(N.rCurse || []).includes(c)));
-const swapOk = id => { const d = CARDS[id] || upDef(id); return !!d && ['b', 'c'].includes(d.rar) && d.type !== 'cur'; };
+/* « Tailler les branches » : 2 cartes de même valeur contre 1 carte de la valeur au-dessus, prise dans la réserve du Gardien (demande de Mehdi, 23/12).
+   Les cartes de départ comptent comme des communes. Aucune carte de la réserve n'est à débloquer par les niveaux. */
+const SWAP_POOL = {
+  kaze: { u: ['bond', 'brise', 'echovent', 'rafalelames'], r: ['oeil', 'predateur', 'coupures'] },
+  wawa: { u: ['faille', 'colosse', 'epines', 'chutepierres'], r: ['tambour', 'granit', 'fracas'] },
+  hana: { u: ['jardin', 'printaniere', 'sakura', 'tonnelle'], r: ['millefleurs', 'pluiefleurs', 'gruceleste'] },
+  hiko: { u: ['dragon', 'fourneau', 'sangfroid', 'lantvolante'], r: ['couve', 'braiseeter', 'poingmeteo'] },
+};
+/* valeur obtenue en échangeant cette carte ; null si elle ne s'échange pas */
+const swapUp = id => { const d = CARDS[id] || upDef(id); return !d || d.type === 'cur' ? null : { b: 'u', c: 'u', u: 'r' }[d.rar] || null; };
+const swapOk = id => { const v = swapUp(id); return !!v && G.deck.filter(x => swapUp(x) === v).length >= 2; };
+/* écrans où l'on coche 2 cartes : échange (swap2) et amélioration (up2) */
+const pick2 = O => O.mode === 'swap2' || O.mode === 'up2';
 const GENIE_OPTS = {
   /* bénédictions */
-  echange: { k: '換', kind: 'boon', ok: () => G.deck.filter(swapOk).length >= 2,
+  echange: { k: '換', kind: 'boon', ok: () => G.deck.some(swapOk),
     label: () => TR('Tailler les branches', 'Prune the branches'),
-    plus: () => TR('Échange <b>2 cartes communes ou de départ</b> contre <b>1 carte peu commune ou rare</b>, à choisir parmi 3.', 'Trade <b>2 common or starter cards</b> for <b>1 uncommon or rare card</b>, chosen from 3.'),
+    plus: () => { const L = SWAP_POOL[G.hero].u.map(id => CARDS[id].name).join(', ');
+      return TR(`Échange <b>2 cartes communes ou de départ</b> contre <b>1 peu commune</b> au choix : ${L}.`, `Trade <b>2 common or starter cards</b> for <b>1 uncommon</b> of your choice: ${L}.`); },
     go: () => { G.overlay = { mode: 'swap2', back: 'genie', sel: [] }; render(); return true; } },
+  aiguiser: { k: '磨', kind: 'boon', ok: () => G.deck.filter(canUpgrade).length >= 2,
+    label: () => TR('Bourgeons d’acier', 'Steel Buds'),
+    plus: () => TR('<b>Améliore 2 cartes</b> de ton deck de départ.', '<b>Upgrade 2 cards</b> from your starting deck.'),
+    go: () => { G.overlay = { mode: 'up2', back: 'genie', sel: [] }; render(); return true; } },
   vie: { k: '命', kind: 'boon', label: () => TR('Sève ancienne', 'Ancient Sap'),
     plus: () => TR('<b>+10 PV maximum</b>.', '<b>+10 max HP</b>.'), go: () => { G.maxHp += 10; G.hp += 10; } },
   /* Facile seulement (choix de Mehdi, 23/12) */
@@ -6118,7 +6135,7 @@ const GENIE_OPTS = {
 
 /* ---------- répliques ---------- */
 const GENIE_HELLO = {
-  first: ['« Hmm… Qui frotte ma lanterne ? Ah, un petit Gardien. Je suis <b>Shinroku</b>, et j’étais vieux quand le Grand Arbre n’était qu’une pousse. Fais un vœu. Un seul. »', '“Hmm… Who is rubbing my lantern? Ah, a little Guardian. I am <b>Shinroku</b>, and I was old when the Great Tree was but a sprout. Make a wish. Only one.”'],
+  first: ['« Hmm… Qui frotte ma lanterne ? Je me souviens de l’époque où le Grand Arbre était encore une jeune pousse. Pour t’aider dans ton combat, je vais t’accorder un vœu, un seul. »', '“Hmm… Who is rubbing my lantern? I remember the days when the Great Tree was still a young sprout. To help you in your fight, I will grant you one wish, and only one.”'],
   kaze: [['« Toujours pressé, Kaze ? Même le vent s’arrête pour écouter les arbres. Choisis. »', '“Always in a hurry, Kaze? Even the wind stops to listen to the trees. Choose.”'], ['« Le vent a tourné la page, et te revoilà. Que désires-tu ? »', '“The wind has turned the page, and here you are again. What do you wish for?”']],
   wawa: [['« Doucement, Wawa, tu fais trembler ma lanterne. Alors, ce vœu ? »', '“Gently, Wawa, you are shaking my lantern. So, what about that wish?”'], ['« Une montagne qui marche ! J’en ai connu qui avançaient moins vite. Choisis bien. »', '“A walking mountain! I have known slower ones. Choose well.”']],
   hana: [['« Hana… Mes bois refleurissent quand tu approches. Demande, prêtresse. »', '“Hana… My antlers bloom again when you come near. Ask, priestess.”'], ['« Une graine, un vœu : les deux demandent de la patience. Je t’écoute. »', '“A seed, a wish: both take patience. I am listening.”']],
@@ -6155,12 +6172,19 @@ function genieAct(act, i) {
     fxQ = []; N.done = N.opts[i]; N.line = rnd(0, 1); render();
   } else if (act === 'gn-go') { if (N && N.done) goMap(); }
   else if (act === 'gn-sel') {
-    const O = G.overlay; if (!O || O.mode !== 'swap2') return true;
-    O.sel = O.sel.includes(i) ? O.sel.filter(x => x !== i) : O.sel.concat([i]).slice(-2); render();
+    const O = G.overlay; if (!O || !pick2(O)) return true;
+    if (O.sel.includes(i)) O.sel = O.sel.filter(x => x !== i);
+    else O.sel = (O.mode === 'swap2' ? O.sel.filter(x => swapUp(G.deck[x]) === swapUp(G.deck[i])) : O.sel).concat([i]).slice(-2); /* échange : deux cartes de même valeur */
+    render();
   } else if (act === 'gn-swap') {
-    const O = G.overlay; if (!O || O.mode !== 'swap2' || O.sel.length !== 2) return true;
-    G.deck = G.deck.filter((_, k) => !O.sel.includes(k)); G.overlay = null;
-    genieCards(rollCards(3, 'genie'), TR('Une nouvelle branche', 'A New Branch'));
+    const O = G.overlay; if (!O || !pick2(O) || O.sel.length !== 2) return true;
+    G.overlay = null;
+    if (O.mode === 'up2') {
+      O.sel.forEach(k => { const nid = G.deck[k] + '+'; upDef(nid); G.deck[k] = nid; });
+      fxQ = []; N.done = 'aiguiser'; N.got = O.sel.map(k => G.deck[k]); N.line = rnd(0, 1); sfx('boom'); render(); return true;
+    }
+    const v = swapUp(G.deck[O.sel[0]]); G.deck = G.deck.filter((_, k) => !O.sel.includes(k));
+    genieCards(SWAP_POOL[G.hero][v].slice(), TR('Une nouvelle branche', 'A New Branch'));
   }
   return true;
 }
@@ -6172,7 +6196,7 @@ function genieHTML() {
   const got = N.done && GENIE_OPTS[N.done];
   return topbar(TR('Le vœu de Shinroku', 'Shinroku’s Wish')) + `<div class="veil genie${N.done ? ' granted' : Date.now() - N.t0 < 1500 ? ' arrive' : ''}"><div class="gnart">${genieArt()}</div>
     <div class="gnside"><div class="gnsay"><b>Shinroku<small>${TR('Le vieux cerf de la lanterne', 'The Old Deer of the Lantern')}</small></b><p>${line}</p></div>
-    ${got ? `<div class="gngot ${got.kind}"><i>${got.k}</i><span><b>${got.label(N)}</b><span class="gp">${got.plus(N)}</span>${got.minus ? `<span class="gm">${got.minus(N)}</span>` : ''}</span></div><button class="cta" data-act="gn-go">${TR('Se mettre en route', 'Set off')}</button>`
+    ${got ? `<div class="gngot ${got.kind}"><i>${got.k}</i><span><b>${got.label(N)}</b><span class="gp">${N.got ? TR('Améliorées : ', 'Upgraded: ') + N.got.map(id => `<b>${CARDS[id].name}</b>`).join(', ') : got.plus(N)}</span>${got.minus ? `<span class="gm">${got.minus(N)}</span>` : ''}</span></div><button class="cta" data-act="gn-go">${TR('Se mettre en route', 'Set off')}</button>`
       : `<div class="gnopts">${N.opts.map(row).join('')}</div><p class="gnkey"><span class="gk1">●</span> ${TR('Bénédiction, sans contrepartie', 'Blessing, no strings attached')} <span class="gk2">●</span> ${TR('Pacte, avec un prix à payer', 'Pact, with a price to pay')}</p>`}</div></div>`;
 }
 
@@ -7787,9 +7811,9 @@ function deckSortFn(a, b) {
 }
 function deckSortHTML() { return `<div class="dsort"><span>${TR('Trier', 'Sort')}</span>${[['type', TR('Type', 'Type')], ['cost', TR('Coût', 'Cost')], ['rar', TR('Rareté', 'Rarity')], ['name', TR('Nom', 'Name')], ['order', TR('Ajout', 'Added')]].map(([k, l]) => `<button class="${deckSort === k ? 'on' : ''}" data-act="deck-sort" data-k="${k}">${l}</button>`).join('')}</div>`; }
 function deckOverlayHTML() {
-  const O = G.overlay; const ids = G.deck.map((id, i) => [id, i]).filter(([id]) => O.mode === 'upgrade' ? canUpgrade(id) : O.mode === 'dup' || O.mode === 'sell' ? CARDS[id].type !== 'cur' : O.mode === 'swap2' ? swapOk(id) : O.gift ? giftOk(id) : true).sort(deckSortFn);
-  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : O.mode === 'sell' ? TR('Choisis une carte à vendre', 'Choose a card to sell') : O.mode === 'swap2' ? TR(`Choisis 2 cartes à échanger (${O.sel.length}/2)`, `Choose 2 cards to trade (${O.sel.length}/2)`) : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : O.mode === 'sell' ? TR('Ricanou rachète une carte par visite. +10 graines par amélioration.', 'Ricanou buys one card per visit. +10 seeds per upgrade.') : G.deck.length + TR(' cartes', ' cards')}</span>${deckSortHTML()}${O.mode === 'swap2' && O.sel.length === 2 ? `<button class="cta" style="font-size:19px;padding:10px 22px" data-act="gn-swap">${TR('Échanger', 'Trade')}</button>` : ''}<button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
-    <div class="dgrid">${ids.map(([id, i]) => O.mode === 'upgrade' ? `<button class="dcard upc" data-act="deck-up" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}<span class="uplbl">${TR('Niveau', 'Level')} ${upLvl(id)}/2</span></button>` : `<button class="dcard${O.mode === 'swap2' && O.sel.includes(i) ? ' gnsel' : ''}" data-act="${O.mode === 'swap2' ? 'gn-sel' : O.mode === 'sell' ? 'deck-sell' : O.mode === 'remove' ? 'deck-pick' : O.mode === 'dup' ? 'deck-dup' : O.mode === 'burn' ? 'deck-burn' : 'noop'}" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}${O.mode === 'sell' ? `<span class="uplbl sellp">+${sellPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}</button>`).join('')}</div>${O.mode === 'upgrade' && O.pick != null ? upConfirmHTML(O.pick) : ''}</div>`;
+  const O = G.overlay; const ids = G.deck.map((id, i) => [id, i]).filter(([id]) => O.mode === 'upgrade' || O.mode === 'up2' ? canUpgrade(id) : O.mode === 'dup' || O.mode === 'sell' ? CARDS[id].type !== 'cur' : O.mode === 'swap2' ? swapOk(id) : O.gift ? giftOk(id) : true).sort(deckSortFn);
+  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : O.mode === 'sell' ? TR('Choisis une carte à vendre', 'Choose a card to sell') : O.mode === 'swap2' ? TR(`Choisis 2 cartes à échanger (${O.sel.length}/2)`, `Choose 2 cards to trade (${O.sel.length}/2)`) : O.mode === 'up2' ? TR(`Choisis 2 cartes à améliorer (${O.sel.length}/2)`, `Choose 2 cards to upgrade (${O.sel.length}/2)`) : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : O.mode === 'sell' ? TR('Ricanou rachète une carte par visite. +10 graines par amélioration.', 'Ricanou buys one card per visit. +10 seeds per upgrade.') : G.deck.length + TR(' cartes', ' cards')}</span>${deckSortHTML()}${pick2(O) && O.sel.length === 2 ? `<button class="cta" style="font-size:19px;padding:10px 22px" data-act="gn-swap">${O.mode === 'up2' ? TR('Améliorer', 'Upgrade') : TR('Échanger', 'Trade')}</button>` : ''}<button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
+    <div class="dgrid">${ids.map(([id, i]) => O.mode === 'upgrade' ? `<button class="dcard upc" data-act="deck-up" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}<span class="uplbl">${TR('Niveau', 'Level')} ${upLvl(id)}/2</span></button>` : `<button class="dcard${pick2(O) && O.sel.includes(i) ? ' gnsel' : ''}" data-act="${pick2(O) ? 'gn-sel' : O.mode === 'sell' ? 'deck-sell' : O.mode === 'remove' ? 'deck-pick' : O.mode === 'dup' ? 'deck-dup' : O.mode === 'burn' ? 'deck-burn' : 'noop'}" data-i="${i}" data-cid="${id}">${cardHTML(O.mode === 'up2' && O.sel.includes(i) ? upDef(id + '+') && id + '+' : id, '', true)}${O.mode === 'sell' ? `<span class="uplbl sellp">+${sellPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}</button>`).join('')}</div>${O.mode === 'upgrade' && O.pick != null ? upConfirmHTML(O.pick) : ''}</div>`;
 }
 function upConfirmHTML(i) {
   const id = G.deck[i], nid = id + '+'; upDef(nid);
