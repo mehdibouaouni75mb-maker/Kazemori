@@ -1,31 +1,114 @@
 [
  {
   "versions": [
-   "v189",
-   "v190",
-   "v191",
    "v192"
   ],
   "date": "2026-12-23",
   "titre": {
-   "fr": "Des Mystères qui te répondent",
-   "en": "Mysteries that answer back"
+   "fr": "Le champignon, le marcassin et la source",
+   "en": "The mushroom, the piglet and the spring"
   },
   "points": [
    {
     "type": "nouveau",
-    "fr": "Sept Mystères ont été réécrits : la statue moussue, l’automate, le miroir, la feuille de vent, le champignon, le marcassin et la source.",
-    "en": "Seven Mysteries have been rewritten: the mossy statue, the automaton, the mirror, the wind leaf, the mushroom, the young boar and the spring."
+    "fr": "Le champignon qui murmure : nouveau choix « Tendre l’oreille », au résultat imprévisible.",
+    "en": "The whispering mushroom: new choice “Listen closely”, with an unpredictable result."
    },
    {
     "type": "nouveau",
-    "fr": "Ils réagissent au Gardien que tu joues. Refais-les avec un autre Gardien pour voir ce qui change.",
-    "en": "They now react to the Guardian you play. Try them again with another Guardian to see what changes."
+    "fr": "« Le manger » ne se passe plus pareil pour Kaze, Wawa, Hana et Hiko.",
+    "en": "“Eat it” now plays out differently for Kaze, Wawa, Hana and Hiko."
    },
    {
     "type": "nouveau",
-    "fr": "De nouveaux choix apparaissent, et certains ouvrent un deuxième choix.",
-    "en": "New choices appear, and some of them open a second choice."
+    "fr": "Le marcassin pris au piège : le libérer coûte plus ou moins de PV selon ton Gardien. Le nouveau choix « Appeler sa mère » est risqué et mène à un deuxième choix.",
+    "en": "The trapped piglet: freeing it costs more or less HP depending on your Guardian. The new choice “Call its mother” is risky and leads to a second choice."
+   },
+   {
+    "type": "nouveau",
+    "fr": "La source de sève : le nouveau choix « Remonter le filet » mène à une découverte, avec trois façons d’y réagir.",
+    "en": "The sap spring: the new choice “Follow the thread” leads to a discovery, with three ways to react."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v191"
+  ],
+  "date": "2026-12-23",
+  "titre": {
+   "fr": "Le miroir et la feuille de vent",
+   "en": "The mirror and the wind leaf"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Le miroir de la rivière : ton reflet te parle, avec une réplique propre à chaque Gardien.",
+    "en": "The river mirror: your reflection talks to you, with its own line for each Guardian."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Nouveau choix « Briser le reflet » : une chance sur deux que ça tourne bien. Et si tu pars, le miroir pourrait s’en souvenir.",
+    "en": "New choice “Shatter the reflection”: a one in two chance that it goes well. And if you leave, the mirror might remember."
+   },
+   {
+    "type": "nouveau",
+    "fr": "La feuille de vent : Kaze la rattrape et avance de 3 étages, Hiko la brûle en partie et avance d’un seul, avec des graines en échange.",
+    "en": "The wind leaf: Kaze catches it and moves 3 floors ahead. Hiko burns part of it and moves only one, with seeds in return."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Nouveau choix « Lire ce qui est écrit au dos ».",
+    "en": "New choice “Read the back of the leaf”."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v190"
+  ],
+  "date": "2026-12-23",
+  "titre": {
+   "fr": "L’automate éventré",
+   "en": "The broken automaton"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Kaze peut le nettoyer avec sa queue et Hana peut faire pousser des fleurs dedans, chacun avec son animation.",
+    "en": "Kaze can clean it with a tail sweep and Hana can grow flowers inside it, each with its own animation."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Avec tous les Gardiens, nouveau choix « Le réparer », qui ouvre un deuxième choix.",
+    "en": "With every Guardian, a new choice “Repair it”, which opens a second choice."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v189"
+  ],
+  "date": "2026-12-23",
+  "titre": {
+   "fr": "La statue moussue",
+   "en": "The mossy statue"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "« Prier » ne donne plus la même chose selon le Gardien : Wawa se soigne davantage, Kaze et Hiko gagnent un bonus pour le prochain combat.",
+    "en": "“Pray” now depends on the Guardian: Wawa heals more, while Kaze and Hiko gain a bonus for the next fight."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Nouveau choix « Nettoyer la statue » : il révèle une inscription et ouvre un deuxième choix.",
+    "en": "New choice “Clean the statue”: it reveals an inscription and opens a second choice."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "L’offrande coûte 50 graines au lieu de 30, et 35 pour Hana.",
+    "en": "The offering costs 50 seeds instead of 30, and 35 for Hana."
    }
   ]
  },
@@ -42,13 +125,23 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Shinroku, un vieux cerf sacré, t’attend au début de chaque run avec quatre propositions : deux bénédictions et deux pactes. Tu n’en choisis qu’une.",
-    "en": "Shinroku, an old sacred stag, awaits you at the start of each run with four offers: two blessings and two pacts. You can only pick one."
+    "fr": "Shinroku, un vieux cerf sacré, t’attend au début de chaque run avec quatre propositions tirées parmi huit. Tu n’en choisis qu’une.",
+    "en": "Shinroku, an old sacred stag, awaits you at the start of each run with four offers drawn from eight. You can only pick one."
    },
    {
     "type": "nouveau",
-    "fr": "Les bénédictions sont gratuites. Les pactes donnent plus, mais ils ont un prix.",
-    "en": "Blessings are free. Pacts give you more, but they come at a price."
+    "fr": "Deux bénédictions gratuites, par exemple améliorer 2 cartes de départ, échanger 2 cartes contre une meilleure, gagner 10 PV maximum ou 100 graines.",
+    "en": "Two free blessings, such as upgrading 2 starting cards, trading 2 cards for a better one, gaining 10 max HP or 100 seeds."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Deux pactes plus puissants, mais qui ont un prix : une carte rare ou un talisman rare contre une malédiction, ou le Vœu de pureté, qui bloque les effets négatifs des ennemis et t’interdit tout talisman.",
+    "en": "Two stronger pacts that come at a price: a rare card or a rare talisman in exchange for a curse, or the Vow of Purity, which blocks negative effects from enemies and forbids all talismans."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Shinroku n’apparaît ni à ta toute première run, ni dans le Défi du jour.",
+    "en": "Shinroku does not appear in your very first run or in the daily challenge."
    }
   ]
  },
@@ -64,41 +157,72 @@
   "points": [
    {
     "type": "correction",
-    "fr": "Sur l’accueil, tu peux toucher le nom d’un lieu ou l’objet du décor. Les zones à toucher sont plus grandes.",
-    "en": "On the home screen, you can tap either a place’s name or the object in the scene. Tap areas are larger."
+    "fr": "Tu peux toucher le nom d’un lieu ou l’objet du décor : les deux fonctionnent.",
+    "en": "You can tap a place’s name or the object in the scene: both work."
+   },
+   {
+    "type": "correction",
+    "fr": "Les zones du feu, de la lune, de la hutte, de la grotte et du nid sont plus grandes.",
+    "en": "The tap areas for the campfire, moon, hut, cave and nest are larger."
+   },
+   {
+    "type": "correction",
+    "fr": "Le logo ne bloque plus le haut de la lune.",
+    "en": "The logo no longer blocks the top of the moon."
    }
   ]
  },
  {
   "versions": [
-   "v185",
    "v186"
   ],
   "date": "2026-12-21",
   "titre": {
-   "fr": "Cartes plus claires, combos calmés",
-   "en": "Clearer cards, calmer combos"
+   "fr": "Poids de la montagne",
+   "en": "Weight of the Mountain"
   },
   "points": [
    {
     "type": "equilibrage",
-    "fr": "Poids de la montagne s’Épuise après usage, et ses améliorations ajoutent +3 puis +6 dégâts.",
-    "en": "Weight of the Mountain now Exhausts, and its upgrades add +3 then +6 damage."
+    "fr": "Cette carte de Wawa s’Épuise : tu ne la joues plus qu’une fois par combat.",
+    "en": "This Wawa card now Exhausts: you can only play it once per fight."
    },
    {
     "type": "equilibrage",
-    "fr": "Un seul talisman « +1 Sève » par run.",
-    "en": "Only one “+1 Sap” talisman per run."
+    "fr": "Ses améliorations ajoutent +3 puis +6 dégâts, au lieu d’un pourcentage de ta Garde.",
+    "en": "Its upgrades add +3 then +6 damage, instead of a percentage of your Guard."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v185"
+  ],
+  "date": "2026-12-21",
+  "titre": {
+   "fr": "Des cartes plus claires",
+   "en": "Clearer cards"
+  },
+  "points": [
+   {
+    "type": "correction",
+    "fr": "Pilon et Course éclair précisent que le bonus est déjà compté dans les dégâts affichés.",
+    "en": "Pestle and Lightning Dash now state that the bonus is already counted in the damage shown."
    },
    {
     "type": "correction",
-    "fr": "Pilon et Course éclair indiquent le bonus déjà compté dans leurs dégâts.",
-    "en": "Pestle and Lightning Dash now show the bonus already counted in their damage."
+    "fr": "Quatre Vents écrit le nom des saisons en toutes lettres.",
+    "en": "Four Winds now spells out the names of the seasons."
    },
    {
     "type": "correction",
-    "fr": "Quatre Vents nomme les saisons en toutes lettres.",
-    "en": "Four Winds now spells out the seasons."
+    "fr": "Le tanuki joueur n’accepte plus les malédictions quand tu lui donnes une carte.",
+    "en": "The gambling tanuki no longer accepts curses when you give it a card."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Un seul talisman « +1 Sève » par run. Si tu en as déjà un, le boss te propose des talismans rares.",
+    "en": "Only one “+1 Sap” talisman per run. If you already have one, the boss offers you rare talismans instead."
    }
   ]
  },
@@ -116,25 +240,24 @@
     "type": "correction",
     "fr": "Sur certains téléphones, le bouton « Nouvelle run » sortait de l’écran à la fin d’une partie. Il est de nouveau visible.",
     "en": "On some phones, the “New run” button fell off the screen at the end of a run. It is visible again."
+   },
+   {
+    "type": "correction",
+    "fr": "Le choix du Gardien s’adapte aussi à la hauteur de l’écran.",
+    "en": "The Guardian selection screen also adapts to the height of your screen."
    }
   ]
  },
  {
   "versions": [
-   "v182",
    "v183"
   ],
   "date": "2026-12-20",
   "titre": {
-   "fr": "Tutoriel et chemins",
-   "en": "Tutorial and paths"
+   "fr": "Chemins et décors",
+   "en": "Paths and backgrounds"
   },
   "points": [
-   {
-    "type": "nouveau",
-    "fr": "Le tutoriel t’apprend l’appui long : sur un ennemi pour voir ses prochaines attaques, sur ton Gardien pour voir ses effets en cours.",
-    "en": "The tutorial now teaches the long press: on an enemy to see its next attacks, on your Guardian to see its active effects."
-   },
    {
     "type": "equilibrage",
     "fr": "Sur la carte, deux Mystères ne se suivent plus jamais.",
@@ -142,8 +265,30 @@
    },
    {
     "type": "correction",
-    "fr": "Le décor des combats des actes II et III couvre tout l’écran.",
-    "en": "Fight backgrounds in acts II and III now fill the whole screen."
+    "fr": "Le décor des combats des actes II et III couvre tout l’écran, sans bande en bas.",
+    "en": "Fight backgrounds in acts II and III fill the whole screen, with no strip at the bottom."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v182"
+  ],
+  "date": "2026-12-20",
+  "titre": {
+   "fr": "Deux étapes de plus dans le tutoriel",
+   "en": "Two more tutorial steps"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Appui long sur un ennemi : tu vois ses effets et ses prochaines attaques.",
+    "en": "Long press on an enemy: see its effects and its next attacks."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Appui long sur ton Gardien : tu vois tous ses effets en cours.",
+    "en": "Long press on your Guardian: see all its active effects."
    }
   ]
  },
@@ -159,8 +304,13 @@
   "points": [
    {
     "type": "equilibrage",
-    "fr": "Chaque carte Attaque de Wawa donne +1 Grondement, et le Séisme se déclenche à 8 au lieu de 10.",
-    "en": "Each of Wawa’s Attack cards gives +1 Rumble, and the Quake triggers at 8 instead of 10."
+    "fr": "Chaque carte Attaque de Wawa donne +1 Grondement.",
+    "en": "Each of Wawa’s Attack cards gives +1 Rumble."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Le Séisme se déclenche à 8 Grondement au lieu de 10.",
+    "en": "The Quake triggers at 8 Rumble instead of 10."
    },
    {
     "type": "equilibrage",
@@ -181,20 +331,18 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Le menu Pause a deux réglages de volume : musique et bruitages.",
-    "en": "The Pause menu has two volume sliders: music and sound effects."
+    "fr": "Deux réglages de volume dans le menu Pause : musique et bruitages. Ils sont gardés d’une partie à l’autre.",
+    "en": "Two volume sliders in the Pause menu: music and sound effects. They are kept from one run to the next."
    },
    {
     "type": "correction",
-    "fr": "Les musiques ont toutes le même volume et ne montent plus toutes seules.",
-    "en": "All music tracks play at the same volume and no longer get louder on their own."
+    "fr": "Les 11 musiques ont le même volume et ne montent plus toutes seules.",
+    "en": "All 11 music tracks play at the same volume and no longer get louder on their own."
    }
   ]
  },
  {
   "versions": [
-   "v176",
-   "v177",
    "v178"
   ],
   "date": "2026-12-19",
@@ -205,38 +353,60 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Le décor de l’accueil sert de menu : le feu de camp lance la partie, la lune ouvre le Défi du jour.",
-    "en": "The home scene is now the menu: the campfire starts your run, the moon opens the daily challenge."
+    "fr": "Le décor sert de menu : feu de camp pour jouer, lune pour le Défi du jour, hutte pour l’Historique, grotte pour les Réglages, nid pour les Sauvegardes.",
+    "en": "The scene is now the menu: campfire to play, moon for the daily challenge, hut for your history, cave for settings, nest for saves."
    },
    {
     "type": "nouveau",
-    "fr": "Ricanou te rachète une carte à chaque visite.",
-    "en": "Ricanou buys one card back from you on each visit."
-   },
-   {
-    "type": "nouveau",
-    "fr": "Tu peux trier tes cartes par type, coût, rareté ou nom.",
-    "en": "You can sort your cards by type, cost, rarity or name."
-   },
-   {
-    "type": "equilibrage",
-    "fr": "Quitter un Mystère sans choisir coûte des graines en Normal. En Difficile et en Cauchemar, il faut en général choisir.",
-    "en": "Leaving a Mystery without choosing costs seeds in Normal. In Hard and Nightmare, you usually have to choose."
-   },
-   {
-    "type": "correction",
-    "fr": "Le texte des cartes est plus grand, et les effets des ennemis ne sont plus cachés.",
-    "en": "Card text is larger, and enemy effects are no longer hidden."
+    "fr": "Les Gardiens que tu as libérés s’installent autour du feu. Touche l’un d’eux pour le choisir.",
+    "en": "The Guardians you have freed gather around the fire. Tap one to choose it."
    }
   ]
  },
  {
   "versions": [
-   "v170",
-   "v171",
-   "v172",
-   "v173",
-   "v174",
+   "v177"
+  ],
+  "date": "2026-12-19",
+  "titre": {
+   "fr": "Vente, tri et lisibilité",
+   "en": "Selling, sorting and readability"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Ricanou te rachète une carte à chaque visite. Le prix dépend de sa rareté et de ses améliorations.",
+    "en": "Ricanou buys one card back from you on each visit. The price depends on its rarity and upgrades."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Tu peux trier tes cartes par type, coût, rareté, nom ou ordre d’ajout.",
+    "en": "You can sort your cards by type, cost, rarity, name or the order you got them."
+   },
+   {
+    "type": "nouveau",
+    "fr": "À la fin d’une run, la carte ou le talisman débloqué par ton niveau s’affiche en grand.",
+    "en": "At the end of a run, the card or talisman unlocked by your level is shown large."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Quitter un Mystère sans choisir : gratuit en Facile, jusqu’à 150 graines en Normal, en général impossible en Difficile et en Cauchemar.",
+    "en": "Leaving a Mystery without choosing: free in Easy, up to 150 seeds in Normal, usually impossible in Hard and Nightmare."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Rose des vents donne de la Sève et de l’Élan au tour suivant. Course éclair devient rare et Ouragan devient légendaire.",
+    "en": "Compass Rose gives Sap and Momentum on your next turn. Lightning Dash is now rare and Hurricane is now legendary."
+   },
+   {
+    "type": "correction",
+    "fr": "Le texte des cartes est plus grand, et le nom et les effets des ennemis ne se chevauchent plus.",
+    "en": "Card text is larger, and enemy names and effects no longer overlap."
+   }
+  ]
+ },
+ {
+  "versions": [
    "v175"
   ],
   "date": "2026-12-18",
@@ -247,18 +417,89 @@
   "points": [
    {
     "type": "correction",
-    "fr": "Un combat pouvait se bloquer après avoir relancé l’appli avec une carte améliorée. C’est réparé, même sur les sauvegardes déjà touchées.",
-    "en": "A fight could get stuck after restarting the app with an upgraded card. This is fixed, even on saves that were already affected."
+    "fr": "Un combat pouvait se bloquer si tu relançais l’appli avec une carte améliorée. C’est réparé, même sur les sauvegardes déjà touchées.",
+    "en": "A fight could get stuck if you restarted the app with an upgraded card. This is fixed, even on saves that were already affected."
    },
    {
     "type": "correction",
-    "fr": "Si tu quittes sur une récompense, chez le marchand ou dans un Mystère, tu reprends au même endroit.",
-    "en": "If you quit on a reward, at the merchant or in a Mystery, you pick up right where you left off."
+    "fr": "Si tu quittes sur une récompense, chez le marchand, dans un Mystère ou devant un trésor, tu reprends au même endroit.",
+    "en": "If you quit on a reward, at the merchant, in a Mystery or at a treasure, you pick up right where you left off."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v170",
+   "v171",
+   "v172",
+   "v173",
+   "v174"
+  ],
+  "date": "2026-12-17",
+  "titre": {
+   "fr": "Combats plus fluides",
+   "en": "Smoother fights"
+  },
+  "points": [
+   {
+    "type": "correction",
+    "fr": "Un combat pouvait aussi se bloquer après une longue série de cartes.",
+    "en": "A fight could also get stuck after a long chain of cards."
    },
    {
     "type": "nouveau",
-    "fr": "Toutes les cartes ont maintenant leur illustration.",
-    "en": "Every card now has its own artwork."
+    "fr": "Ton tour se termine tout seul quand tu n’as plus aucune carte jouable.",
+    "en": "Your turn ends on its own when you have no playable card left."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Les 4 dernières cartes sans image ont leur illustration : tout le jeu est illustré.",
+    "en": "The last 4 cards without art now have theirs: every card is illustrated."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Le numéro de version est affiché dans le menu Pause.",
+    "en": "The version number is shown in the Pause menu."
+   },
+   {
+    "type": "correction",
+    "fr": "Les marques du visage de Kaze sont présentes sur toutes ses images.",
+    "en": "Kaze’s face markings now appear in all of his pictures."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v166",
+   "v167",
+   "v168",
+   "v169"
+  ],
+  "date": "2026-12-15",
+  "titre": {
+   "fr": "Saisons, objets et animations",
+   "en": "Seasons, items and animations"
+  },
+  "points": [
+   {
+    "type": "equilibrage",
+    "fr": "La saison continue d’un combat à l’autre, au lieu de repartir de zéro.",
+    "en": "The season carries over from one fight to the next, instead of starting over."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Tu peux utiliser 3 objets par tour au lieu d’un seul.",
+    "en": "You can use 3 items per turn instead of one."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Pas de plume dure 2 tours au lieu de 3.",
+    "en": "Featherstep lasts 2 turns instead of 3."
+   },
+   {
+    "type": "nouveau",
+    "fr": "De nouvelles poses pour Kaze, Hana et Hiko, et une vidéo pour chacune des 15 cartes légendaires.",
+    "en": "New poses for Kaze, Hana and Hiko, and a video for each of the 15 legendary cards."
    }
   ]
  },
@@ -269,13 +510,9 @@
    "v162",
    "v163",
    "v164",
-   "v165",
-   "v166",
-   "v167",
-   "v168",
-   "v169"
+   "v165"
   ],
-  "date": "2026-12-15",
+  "date": "2026-12-13",
   "titre": {
    "fr": "L’histoire commence",
    "en": "The story begins"
@@ -283,33 +520,28 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Une introduction en cases de manga, des dialogues avant les boss et une fin pour chaque Gardien.",
-    "en": "A manga-panel intro, dialogue before bosses and an ending for each Guardian."
+    "fr": "Une introduction en 4 cases de manga, que tu peux revoir depuis le menu Pause.",
+    "en": "An intro in 4 manga panels, which you can replay from the Pause menu."
    },
    {
     "type": "nouveau",
-    "fr": "De nouvelles animations d’attaque, et une vidéo pour chaque carte légendaire.",
-    "en": "New attack animations, and a video for every legendary card."
+    "fr": "Les boss te parlent avant le combat, ton Gardien leur répond, et chaque Gardien a sa propre fin.",
+    "en": "Bosses speak to you before the fight, your Guardian answers, and each Guardian has their own ending."
    },
    {
-    "type": "equilibrage",
-    "fr": "Les saisons continuent d’un combat à l’autre, et tu peux utiliser 3 objets par tour.",
-    "en": "Seasons carry over from one fight to the next, and you can use 3 items per turn."
+    "type": "nouveau",
+    "fr": "Les Gardiens ont des répliques quand tu les choisis, avant un boss, après une victoire et quand ils tombent.",
+    "en": "Guardians have lines when you choose them, before a boss, after a victory and when they fall."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Des animations d’attaque propres à chaque Gardien.",
+    "en": "Attack animations unique to each Guardian."
    }
   ]
  },
  {
   "versions": [
-   "v139",
-   "v140",
-   "v141",
-   "v142",
-   "v143",
-   "v144",
-   "v145",
-   "v146",
-   "v147",
-   "v148",
    "v149",
    "v150",
    "v151",
@@ -321,30 +553,248 @@
   ],
   "date": "2026-12-12",
   "titre": {
-   "fr": "30 cartes et 6 ennemis de plus",
-   "en": "30 more cards and 6 more enemies"
+   "fr": "Grand réglage des cartes et talismans",
+   "en": "Big card and talisman tuning"
+  },
+  "points": [
+   {
+    "type": "equilibrage",
+    "fr": "Retirer une carte chez le marchand coûte 75 graines, puis 25 de plus à chaque fois.",
+    "en": "Removing a card at the merchant costs 75 seeds, then 25 more each time."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Danse des mille vents passe à 8 coups, Vent du changement pioche 2 cartes, Brise légère devient peu commune.",
+    "en": "Dance of a Thousand Winds now hits 8 times, Wind of Change draws 2 cards, Light Breeze becomes uncommon."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Œil du typhon et Racine assoiffée ont un vrai défaut en échange de leur Sève.",
+    "en": "Typhoon Eye and Thirsty Root now have a real drawback in exchange for their Sap."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Œil du cyclone, Croc du vent, Carillon de bambou et Éventail de braises se déclenchent 2 fois par tour au plus.",
+    "en": "Eye of the Storm, Wind Fang, Bamboo Chime and Ember Fan trigger at most twice per turn."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Un bouton « Passer le tuto » sur chaque bulle d’aide.",
+    "en": "A “Skip tutorial” button on every help bubble."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v145",
+   "v146",
+   "v147",
+   "v148"
+  ],
+  "date": "2026-12-12",
+  "titre": {
+   "fr": "6 nouveaux ennemis et 3 cartes de soin",
+   "en": "6 new enemies and 3 healing cards"
   },
   "points": [
    {
     "type": "nouveau",
-    "fr": "27 cartes pour Wawa, Hana et Hiko, et 3 cartes de soin.",
-    "en": "27 cards for Wawa, Hana and Hiko, plus 3 healing cards."
+    "fr": "Dans l’acte II : Tanuki-Tambour et Araignée-Filin. Dans l’acte III : Mukade-Convoyeur, Cigale-Sirène, Chauve-souris-Ventilo et Shiba-Bécane.",
+    "en": "In act II: Drum Tanuki and Wire Spider. In act III: Conveyor Centipede, Siren Cicada, Fan Bat and Motorbike Shiba."
    },
    {
     "type": "nouveau",
-    "fr": "6 nouveaux ennemis dans les actes II et III.",
-    "en": "6 new enemies in acts II and III."
+    "fr": "Trois cartes de soin communes : Brise apaisante, Miel sauvage et Thé de braise.",
+    "en": "Three common healing cards: Soothing Breeze, Wild Honey and Ember Tea."
    },
    {
     "type": "equilibrage",
-    "fr": "Les ennemis des actes II et III frappent un peu moins fort.",
-    "en": "Enemies in acts II and III hit a little less hard."
+    "fr": "Les élites de l’acte I ont été réajustées.",
+    "en": "The elites of act I have been retuned."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v141",
+   "v142",
+   "v143",
+   "v144"
+  ],
+  "date": "2026-12-12",
+  "titre": {
+   "fr": "Des actes II et III plus justes",
+   "en": "Fairer acts II and III"
+  },
+  "points": [
+   {
+    "type": "equilibrage",
+    "fr": "Les ennemis des actes II et III frappent un peu moins fort, et les boss de l’acte II ont moins de PV.",
+    "en": "Enemies in acts II and III hit a little less hard, and the bosses of act II have less HP."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Dans l’acte III, quand un groupe compte 3 ennemis, le troisième n’arrive qu’au tour 3.",
+    "en": "In act III, when a group has 3 enemies, the third one only arrives on turn 3."
+   },
+   {
+    "type": "correction",
+    "fr": "Hiko : Éruption, Fournaise et Jet de vapeur éteignent bien la Surchauffe, au lieu de pouvoir être rejouées sans fin.",
+    "en": "Hiko: Eruption, Furnace and Steam Burst now properly end Overheat, instead of being playable over and over."
    },
    {
     "type": "nouveau",
-    "fr": "Un bouton pour passer le tutoriel.",
-    "en": "A button to skip the tutorial."
+    "fr": "L’Historique affiche ton taux de victoire par Gardien et garde 200 parties.",
+    "en": "Your history shows your win rate for each Guardian and keeps 200 runs."
    }
   ]
+ },
+ {
+  "versions": [
+   "v139",
+   "v140"
+  ],
+  "date": "2026-12-12",
+  "titre": {
+   "fr": "27 nouvelles cartes",
+   "en": "27 new cards"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "11 cartes pour Wawa, 9 pour Hana et 7 pour Hiko, toutes illustrées.",
+    "en": "11 cards for Wawa, 9 for Hana and 7 for Hiko, all illustrated."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Éventail doré pioche 3 cartes par tour au plus, pour éviter une boucle sans fin.",
+    "en": "Golden Fan draws at most 3 cards per turn, to prevent an endless loop."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v132",
+   "v133",
+   "v134",
+   "v135",
+   "v136",
+   "v137",
+   "v138"
+  ],
+  "date": "2026-12-11",
+  "titre": {
+   "fr": "Des coups qui se sentent",
+   "en": "Hits you can feel"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "13 attaques spéciales pour les boss, annoncées par une étoile dorée.",
+    "en": "13 special attacks for bosses, announced by a golden star."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Chaque ennemi a sa façon d’attaquer et prend de l’élan avant de frapper.",
+    "en": "Each enemy has its own way of attacking and winds up before striking."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Plus un coup est fort, plus l’écran tremble. Ton Gardien réagit aussi quand il est touché.",
+    "en": "The harder the hit, the more the screen shakes. Your Guardian also reacts when struck."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v124",
+   "v125",
+   "v126",
+   "v127",
+   "v128",
+   "v129",
+   "v130",
+   "v131"
+  ],
+  "date": "2026-12-10",
+  "titre": {
+   "fr": "Rouille, Sève et gros coûts",
+   "en": "Rust, Sap and big costs"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "8 cartes à coût X, qui dépensent toute ta Sève, et 7 cartes à 3 Sève.",
+    "en": "8 X-cost cards, which spend all your Sap, and 7 cards that cost 3 Sap."
+   },
+   {
+    "type": "nouveau",
+    "fr": "8 talismans qui donnent +1 Sève avec un défaut, et la Boussole du renard pour changer de chemin une fois par acte.",
+    "en": "8 talismans that give +1 Sap with a drawback, and the Fox Compass to switch paths once per act."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Certains ennemis glissent des cartes Rouille dans ton deck.",
+    "en": "Some enemies slip Rust cards into your deck."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Plus de soin automatique après un combat en Normal et en Difficile.",
+    "en": "No more automatic healing after a fight in Normal and Hard."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v122",
+   "v123"
+  ],
+  "date": "2026-12-10",
+  "titre": {
+   "fr": "Le bestiaire s’agrandit",
+   "en": "The bestiary grows"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "12 nouveaux ennemis, dont des élites et des boss, plus un autre boss possible dans l’acte I : le Gorille-Gatling.",
+    "en": "12 new enemies, including elites and bosses, plus another possible boss in act I: the Gatling Gorilla."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Les ennemis n’attaquent plus toujours dans le même ordre.",
+    "en": "Enemies no longer always attack in the same order."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v120",
+   "v121"
+  ],
+  "date": "2026-12-08",
+  "titre": {
+   "fr": "3 sauvegardes et le feu de Hiko",
+   "en": "3 saves and Hiko’s fire"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Trois emplacements de sauvegarde, chacun avec ses Gardiens et sa progression.",
+    "en": "Three save slots, each with its own Guardians and progress."
+   },
+   {
+    "type": "nouveau",
+    "fr": "De nouvelles animations de feu pour Hiko, surtout en Surchauffe.",
+    "en": "New fire animations for Hiko, especially in Overheat."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v176",
+   "v179"
+  ],
+  "interne": true
  }
 ]
