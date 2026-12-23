@@ -6057,8 +6057,10 @@ const boonDmg = () => (has('boiscerf') ? (G.act || 0) + 1 : 0);
 
 /* ---------- Vœu de pureté ---------- */
 const pure = () => !!(G && G.relics && has('voeupur'));
-const PURE_IT = ['weak', 'vuln', 'dizzy', 'surge', 'slime', 'rust', 'rustP', 'pburn', 'blind', 'wire'];
-const PURE_G = ['weak', 'vuln', 'dizzy', 'pburn', 'blind', 'drawMinus', 'smoke', 'suppress', 'firefloor', 'elec', 'chainZap'];
+/* « assomme » : réservé au futur coup qui assomme le joueur (pas encore codé). Utiliser it.assomme (intention) et G.assomme (état)
+   pour que le Vœu le bloque sans rien changer ici (demande de Mehdi, 23/12). */
+const PURE_IT = ['weak', 'vuln', 'dizzy', 'surge', 'slime', 'rust', 'rustP', 'pburn', 'blind', 'wire', 'assomme'];
+const PURE_G = ['weak', 'vuln', 'dizzy', 'pburn', 'blind', 'drawMinus', 'smoke', 'suppress', 'firefloor', 'elec', 'chainZap', 'assomme'];
 /* avant l'action d'un ennemi : la même action, sans ses effets négatifs */
 function pureIntent(it) {
   if (!pure() || !PURE_IT.some(k => it[k])) return it;
@@ -6095,7 +6097,8 @@ const GENIE_OPTS = {
     go: () => { G.overlay = { mode: 'swap2', back: 'genie', sel: [] }; render(); return true; } },
   vie: { k: '命', kind: 'boon', label: () => TR('Sève ancienne', 'Ancient Sap'),
     plus: () => TR('<b>+10 PV maximum</b>.', '<b>+10 max HP</b>.'), go: () => { G.maxHp += 10; G.hp += 10; } },
-  bois: { k: '角', kind: 'boon', label: () => TR('Bois de Shinroku', 'Shinroku’s Antler'),
+  /* Facile seulement (choix de Mehdi, 23/12) */
+  bois: { k: '角', kind: 'boon', ok: () => (G.diff || DIFF) === 'facile', label: () => TR('Bois de Shinroku', 'Shinroku’s Antler'),
     plus: () => TR('Tes attaques infligent <b>+1 dégât</b> par coup à l’acte I, <b>+2</b> à l’acte II, <b>+3</b> à l’acte III.', 'Your attacks deal <b>+1 damage</b> per hit in Act I, <b>+2</b> in Act II, <b>+3</b> in Act III.'), go: () => gainRelic('boiscerf', true) },
   graines: { k: '種', kind: 'boon', label: () => TR('Récolte du Grand Arbre', 'Harvest of the Great Tree'),
     plus: () => TR('<b>+100 graines</b>.', '<b>+100 seeds</b>.'), go: () => { G.gold += 100; } },
