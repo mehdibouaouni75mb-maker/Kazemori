@@ -1,6 +1,38 @@
 [
  {
   "versions": [
+   "v193"
+  ],
+  "date": "2026-12-23",
+  "titre": {
+   "fr": "Les lucioles, l’automate rêveur et les cendres",
+   "en": "The fireflies, the dreaming automaton and the ashes"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Le cercle des lucioles : en méditant, chaque Gardien a maintenant sa propre pensée.",
+    "en": "The Firefly Circle: when meditating, each Guardian now has their own thought."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Nouveau choix pour tous, « Suivre une luciole égarée ». Hana peut aussi « Compter les lucioles ». Les deux ouvrent un deuxième choix.",
+    "en": "New choice for everyone, “Follow a stray firefly”. Hana can also “Count the fireflies”. Both open a second choice."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Le sanctuaire de cendres : le nouveau choix « Prier les anciens » soigne 5 PV et montre un souvenir propre à chaque Gardien.",
+    "en": "The Ash Shrine: the new choice “Pray to the elders” heals 5 HP and shows a memory unique to each Guardian."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "L’automate qui rêvait d’être un arbre : si tu pars, une Écharde de rouille reste dans ton deck jusqu’à la fin du prochain combat.",
+    "en": "The Automaton Who Dreamed of Being a Tree: if you leave, a Rust Splinter stays in your deck until the end of the next fight."
+   }
+  ]
+ },
+ {
+  "versions": [
    "v192"
   ],
   "date": "2026-12-23",
