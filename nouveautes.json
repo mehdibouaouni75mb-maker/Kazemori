@@ -11,22 +11,22 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Le champignon qui murmure : nouveau choix « Tendre l’oreille », au résultat imprévisible.",
+    "fr": "Le champignon qui murmure : nouveau choix « Tendre l’oreille », au résultat imprévisible.",
     "en": "The whispering mushroom: new choice “Listen closely”, with an unpredictable result."
    },
    {
     "type": "nouveau",
-    "fr": "« Le manger » ne se passe plus pareil pour Kaze, Wawa, Hana et Hiko.",
+    "fr": "« Le manger » ne se passe plus pareil pour Kaze, Wawa, Hana et Hiko.",
     "en": "“Eat it” now plays out differently for Kaze, Wawa, Hana and Hiko."
    },
    {
     "type": "nouveau",
-    "fr": "Le marcassin pris au piège : le libérer coûte plus ou moins de PV selon ton Gardien. Le nouveau choix « Appeler sa mère » est risqué et mène à un deuxième choix.",
+    "fr": "Le marcassin pris au piège : le libérer coûte plus ou moins de PV selon ton Gardien. Le nouveau choix « Appeler sa mère » est risqué et mène à un deuxième choix.",
     "en": "The trapped piglet: freeing it costs more or less HP depending on your Guardian. The new choice “Call its mother” is risky and leads to a second choice."
    },
    {
     "type": "nouveau",
-    "fr": "La source de sève : le nouveau choix « Remonter le filet » mène à une découverte, avec trois façons d’y réagir.",
+    "fr": "La source de sève : le nouveau choix « Remonter le filet » mène à une découverte, avec trois façons d’y réagir.",
     "en": "The sap spring: the new choice “Follow the thread” leads to a discovery, with three ways to react."
    }
   ]
@@ -43,22 +43,22 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Le miroir de la rivière : ton reflet te parle, avec une réplique propre à chaque Gardien.",
+    "fr": "Le miroir de la rivière : ton reflet te parle, avec une réplique propre à chaque Gardien.",
     "en": "The river mirror: your reflection talks to you, with its own line for each Guardian."
    },
    {
     "type": "nouveau",
-    "fr": "Nouveau choix « Briser le reflet » : une chance sur deux que ça tourne bien. Et si tu pars, le miroir pourrait s’en souvenir.",
+    "fr": "Nouveau choix « Briser le reflet » : une chance sur deux que ça tourne bien. Et si tu pars, le miroir pourrait s’en souvenir.",
     "en": "New choice “Shatter the reflection”: a one in two chance that it goes well. And if you leave, the mirror might remember."
    },
    {
     "type": "nouveau",
-    "fr": "La feuille de vent : Kaze la rattrape et avance de 3 étages, Hiko la brûle en partie et avance d’un seul, avec des graines en échange.",
+    "fr": "La feuille de vent : Kaze la rattrape et avance de 3 étages, Hiko la brûle en partie et avance d’un seul, avec des graines en échange.",
     "en": "The wind leaf: Kaze catches it and moves 3 floors ahead. Hiko burns part of it and moves only one, with seeds in return."
    },
    {
     "type": "nouveau",
-    "fr": "Nouveau choix « Lire ce qui est écrit au dos ».",
+    "fr": "Nouveau choix « Lire ce qui est écrit au dos ».",
     "en": "New choice “Read the back of the leaf”."
    }
   ]
@@ -80,7 +80,7 @@
    },
    {
     "type": "nouveau",
-    "fr": "Avec tous les Gardiens, nouveau choix « Le réparer », qui ouvre un deuxième choix.",
+    "fr": "Avec tous les Gardiens, nouveau choix « Le réparer », qui ouvre un deuxième choix.",
     "en": "With every Guardian, a new choice “Repair it”, which opens a second choice."
    }
   ]
@@ -97,12 +97,12 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "« Prier » ne donne plus la même chose selon le Gardien : Wawa se soigne davantage, Kaze et Hiko gagnent un bonus pour le prochain combat.",
+    "fr": "« Prier » ne donne plus la même chose selon le Gardien : Wawa se soigne davantage, Kaze et Hiko gagnent un bonus pour le prochain combat.",
     "en": "“Pray” now depends on the Guardian: Wawa heals more, while Kaze and Hiko gain a bonus for the next fight."
    },
    {
     "type": "nouveau",
-    "fr": "Nouveau choix « Nettoyer la statue » : il révèle une inscription et ouvre un deuxième choix.",
+    "fr": "Nouveau choix « Nettoyer la statue » : il révèle une inscription et ouvre un deuxième choix.",
     "en": "New choice “Clean the statue”: it reveals an inscription and opens a second choice."
    },
    {
@@ -135,7 +135,7 @@
    },
    {
     "type": "nouveau",
-    "fr": "Deux pactes plus puissants, mais qui ont un prix : une carte rare ou un talisman rare contre une malédiction, ou le Vœu de pureté, qui bloque les effets négatifs des ennemis et t’interdit tout talisman.",
+    "fr": "Deux pactes plus puissants, mais qui ont un prix : une carte rare ou un talisman rare contre une malédiction, ou le Vœu de pureté, qui bloque les effets négatifs des ennemis et t’interdit tout talisman.",
     "en": "Two stronger pacts that come at a price: a rare card or a rare talisman in exchange for a curse, or the Vow of Purity, which blocks negative effects from enemies and forbids all talismans."
    },
    {
@@ -157,7 +157,7 @@
   "points": [
    {
     "type": "correction",
-    "fr": "Tu peux toucher le nom d’un lieu ou l’objet du décor : les deux fonctionnent.",
+    "fr": "Tu peux toucher le nom d’un lieu ou l’objet du décor : les deux fonctionnent.",
     "en": "You can tap a place’s name or the object in the scene: both work."
    },
    {
@@ -184,7 +184,7 @@
   "points": [
    {
     "type": "equilibrage",
-    "fr": "Cette carte de Wawa s’Épuise : tu ne la joues plus qu’une fois par combat.",
+    "fr": "Cette carte de Wawa s’Épuise : tu ne la joues plus qu’une fois par combat.",
     "en": "This Wawa card now Exhausts: you can only play it once per fight."
    },
    {
@@ -221,7 +221,7 @@
    },
    {
     "type": "equilibrage",
-    "fr": "Un seul talisman « +1 Sève » par run. Si tu en as déjà un, le boss te propose des talismans rares.",
+    "fr": "Un seul talisman « +1 Sève » par run. Si tu en as déjà un, le boss te propose des talismans rares.",
     "en": "Only one “+1 Sap” talisman per run. If you already have one, the boss offers you rare talismans instead."
    }
   ]
@@ -238,7 +238,7 @@
   "points": [
    {
     "type": "correction",
-    "fr": "Sur certains téléphones, le bouton « Nouvelle run » sortait de l’écran à la fin d’une partie. Il est de nouveau visible.",
+    "fr": "Sur certains téléphones, le bouton « Nouvelle run » sortait de l’écran à la fin d’une partie. Il est de nouveau visible.",
     "en": "On some phones, the “New run” button fell off the screen at the end of a run. It is visible again."
    },
    {
@@ -282,12 +282,12 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Appui long sur un ennemi : tu vois ses effets et ses prochaines attaques.",
+    "fr": "Appui long sur un ennemi : tu vois ses effets et ses prochaines attaques.",
     "en": "Long press on an enemy: see its effects and its next attacks."
    },
    {
     "type": "nouveau",
-    "fr": "Appui long sur ton Gardien : tu vois tous ses effets en cours.",
+    "fr": "Appui long sur ton Gardien : tu vois tous ses effets en cours.",
     "en": "Long press on your Guardian: see all its active effects."
    }
   ]
@@ -331,7 +331,7 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Deux réglages de volume dans le menu Pause : musique et bruitages. Ils sont gardés d’une partie à l’autre.",
+    "fr": "Deux réglages de volume dans le menu Pause : musique et bruitages. Ils sont gardés d’une partie à l’autre.",
     "en": "Two volume sliders in the Pause menu: music and sound effects. They are kept from one run to the next."
    },
    {
@@ -353,7 +353,7 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Le décor sert de menu : feu de camp pour jouer, lune pour le Défi du jour, hutte pour l’Historique, grotte pour les Réglages, nid pour les Sauvegardes.",
+    "fr": "Le décor sert de menu : feu de camp pour jouer, lune pour le Défi du jour, hutte pour l’Historique, grotte pour les Réglages, nid pour les Sauvegardes.",
     "en": "The scene is now the menu: campfire to play, moon for the daily challenge, hut for your history, cave for settings, nest for saves."
    },
    {
@@ -390,7 +390,7 @@
    },
    {
     "type": "equilibrage",
-    "fr": "Quitter un Mystère sans choisir : gratuit en Facile, jusqu’à 150 graines en Normal, en général impossible en Difficile et en Cauchemar.",
+    "fr": "Quitter un Mystère sans choisir : gratuit en Facile, jusqu’à 150 graines en Normal, en général impossible en Difficile et en Cauchemar.",
     "en": "Leaving a Mystery without choosing: free in Easy, up to 150 seeds in Normal, usually impossible in Hard and Nightmare."
    },
    {
@@ -453,7 +453,7 @@
    },
    {
     "type": "nouveau",
-    "fr": "Les 4 dernières cartes sans image ont leur illustration : tout le jeu est illustré.",
+    "fr": "Les 4 dernières cartes sans image ont leur illustration : tout le jeu est illustré.",
     "en": "The last 4 cards without art now have theirs: every card is illustrated."
    },
    {
@@ -579,7 +579,7 @@
    },
    {
     "type": "nouveau",
-    "fr": "Un bouton « Passer le tuto » sur chaque bulle d’aide.",
+    "fr": "Un bouton « Passer le tuto » sur chaque bulle d’aide.",
     "en": "A “Skip tutorial” button on every help bubble."
    }
   ]
@@ -599,12 +599,12 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "Dans l’acte II : Tanuki-Tambour et Araignée-Filin. Dans l’acte III : Mukade-Convoyeur, Cigale-Sirène, Chauve-souris-Ventilo et Shiba-Bécane.",
+    "fr": "Dans l’acte II : Tanuki-Tambour et Araignée-Filin. Dans l’acte III : Mukade-Convoyeur, Cigale-Sirène, Chauve-souris-Ventilo et Shiba-Bécane.",
     "en": "In act II: Drum Tanuki and Wire Spider. In act III: Conveyor Centipede, Siren Cicada, Fan Bat and Motorbike Shiba."
    },
    {
     "type": "nouveau",
-    "fr": "Trois cartes de soin communes : Brise apaisante, Miel sauvage et Thé de braise.",
+    "fr": "Trois cartes de soin communes : Brise apaisante, Miel sauvage et Thé de braise.",
     "en": "Three common healing cards: Soothing Breeze, Wild Honey and Ember Tea."
    },
    {
@@ -639,7 +639,7 @@
    },
    {
     "type": "correction",
-    "fr": "Hiko : Éruption, Fournaise et Jet de vapeur éteignent bien la Surchauffe, au lieu de pouvoir être rejouées sans fin.",
+    "fr": "Hiko : Éruption, Fournaise et Jet de vapeur éteignent bien la Surchauffe, au lieu de pouvoir être rejouées sans fin.",
     "en": "Hiko: Eruption, Furnace and Steam Burst now properly end Overheat, instead of being playable over and over."
    },
    {
@@ -757,7 +757,7 @@
   "points": [
    {
     "type": "nouveau",
-    "fr": "12 nouveaux ennemis, dont des élites et des boss, plus un autre boss possible dans l’acte I : le Gorille-Gatling.",
+    "fr": "12 nouveaux ennemis, dont des élites et des boss, plus un autre boss possible dans l’acte I : le Gorille-Gatling.",
     "en": "12 new enemies, including elites and bosses, plus another possible boss in act I: the Gatling Gorilla."
    },
    {
