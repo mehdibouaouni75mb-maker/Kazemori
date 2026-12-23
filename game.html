@@ -3596,7 +3596,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v188';
+const BUILD_TAG = 'v189';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
@@ -3608,11 +3608,9 @@ const foxJumps = () => { if (!foxReady()) return []; const M = G.map, c = M.node
 
 /* ---------------- ÉVÉNEMENTS ---------------- */
 const EVENTS = [
-  { id: 'jizo', k: '地蔵', get title() { return TR('La statue moussue', 'The Mossy Statue'); }, get text() { return TR('Au bord du sentier, une petite statue de pierre couverte de mousse. Un bol d’offrandes vide repose à ses pieds. Elle semble te regarder avec bienveillance.', 'By the side of the path stands a small stone statue covered in moss. An empty offering bowl rests at its feet. It seems to watch you kindly.'); },
-    choices: () => [
-      { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${Math.round(G.maxHp * .25)} PV.`, `Heal ${Math.round(G.maxHp * .25)} HP.`), go: () => { heal(Math.round(G.maxHp * .25)); return TR('Une chaleur douce t’envahit.', 'A gentle warmth fills you.'); } },
-      { label: TR('Offrir 30 graines', 'Offer 30 seeds'), desc: TR('Reçois un talisman.', 'Receive a talisman.'), ok: G.gold >= 30, go: () => { G.gold -= 30; const r = randomRelic(); gainRelic(r); return r ? TR(`La statue te confie : ${RELICS[r].name}.`, `The statue entrusts you with: ${RELICS[r].name}.`) : TR('La statue sourit.', 'The statue smiles.'); } },
-      { label: TR('Passer ton chemin', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu reprends la route.', 'You head back on your way.') }] },
+  { id: 'jizo', k: '地蔵', get title() { return TR('La statue moussue', 'The Mossy Statue'); }, get text() { return G.event && G.event.sub ? jizoCleanText() : TR('Au bord du sentier, une petite statue de pierre couverte de mousse. Un bol d’offrandes vide repose à ses pieds. Elle semble te regarder avec bienveillance.', 'By the side of the path stands a small stone statue covered in moss. An empty offering bowl rests at its feet. It seems to watch you kindly.'); },
+    /* v189 (validé par Mehdi le 23/12) : réactions selon le Gardien + 2e choix « Nettoyer la statue » */
+    choices: () => G.event && G.event.sub ? jizoSub() : jizoMain() },
   { id: 'source', k: '泉', get title() { return TR('La source de sève', 'The Sap Spring'); }, get text() { return TR('Une eau dorée jaillit entre deux racines. Elle sent la résine et le printemps, mais un filet de Rouille coule au fond du bassin.', 'Golden water bubbles up between two roots. It smells of resin and spring, but a thread of Rust runs along the bottom of the pool.'); },
     choices: () => [
       { label: TR('Boire une gorgée', 'Take a sip'), desc: TR('+6 PV maximum.', '+6 max HP.'), go: () => { G.maxHp += 6; G.hp += 6; return TR('Tu te sens plus solide.', 'You feel sturdier.'); } },
@@ -3690,6 +3688,51 @@ EVENTS.forEach(ev => {
     return L.map(c => isLeave(c) ? pay(c) : c);
   };
 });
+/* v189 : la statue moussue (jizo) réagit au Gardien joué. Le 2e choix vient de « Nettoyer la statue » (G.event.sub = 'clean'). */
+const JIZO_COST = () => G.hero === 'hana' ? 35 : 50;
+function jizoMain() {
+  const h = G.hero, base = Math.round(G.maxHp * .25), big = Math.round(G.maxHp * .35), c = JIZO_COST();
+  const pray = h === 'wawa'
+    ? { label: TR('Prier', 'Pray'), desc: TR(`Wawa nettoie d’abord la mousse de ses grosses pattes : soigne ${big} PV.`, `Wawa first clears the moss with his big paws: heal ${big} HP.`), go: () => { heal(big); return TR('Tu dégages doucement le visage de pierre avant de t’incliner. Une chaleur profonde t’envahit.', 'You gently clear the stone face before bowing. A deep warmth fills you.'); } }
+    : h === 'kaze'
+    ? { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV, et <b>+2 Élan</b> au 1er tour du prochain combat.`, `Heal ${base} HP, and <b>+2 Momentum</b> on the first turn of your next fight.`), go: () => { heal(base); G.jizoBoon = { elan: 2 }; return TR('Tu t’inclines vite, déjà prêt à repartir. La statue semble bénir ta vitesse.', 'You bow quickly, already eager to leave. The statue seems to bless your speed.'); } }
+    : h === 'hiko'
+    ? { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV, et <b>+2 Chaleur</b> au début du prochain combat.`, `Heal ${base} HP, and <b>+2 Heat</b> at the start of your next fight.`), go: () => { heal(base); G.jizoBoon = { heat: 2 }; return TR('Tu allumes une petite flamme d’encens au creux de ta paume. La fumée monte, et un feu tranquille brûle en toi.', 'You light a small flame of incense in your palm. The smoke rises, and a quiet fire burns inside you.'); } }
+    : { label: TR('Prier', 'Pray'), desc: TR(`Soigne ${base} PV.`, `Heal ${base} HP.`), go: () => { heal(base); return TR('Une chaleur douce t’envahit.', 'A gentle warmth fills you.'); } };
+  const offer = { label: TR(`Offrir ${c} graines`, `Offer ${c} seeds`), desc: h === 'hana' ? TR('Hana dépose aussi un pétale dans le bol : l’offrande coûte moins cher. Reçois un talisman.', 'Hana also lays a petal in the bowl: the offering costs less. Receive a talisman.') : TR('Reçois un talisman.', 'Receive a talisman.'), ok: G.gold >= c, go: () => { G.gold -= c; const r = randomRelic(); gainRelic(r); return r ? TR(`La statue te confie : ${RELICS[r].name}.`, `The statue entrusts you with: ${RELICS[r].name}.`) : TR('La statue sourit.', 'The statue smiles.'); } };
+  const clean = { label: TR('Nettoyer la statue', 'Clean the statue'), desc: h === 'kaze' ? TR('Des ronces se cachent peut-être sous la mousse… Ouvre un 2e choix.', 'Brambles may be hiding under the moss… Opens a second choice.') : TR('Gratter la mousse pour voir ce qu’elle cache. Ouvre un 2e choix.', 'Scrape off the moss to see what it hides. Opens a second choice.'), go: () => { if (h === 'kaze') G.hp = Math.max(1, G.hp - 3); G.event.sub = 'clean'; render(); return null; } };
+  const leave = { label: TR('Passer ton chemin', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu reprends la route.', 'You head back on your way.') };
+  return [pray, offer, clean, leave];
+}
+function jizoCleanText() {
+  const h = G.hero;
+  const a = h === 'kaze' ? TR('Des ronces cachées sous la mousse t’écorchent les pattes (−3 PV). ', 'Brambles hidden under the moss scratch your paws (−3 HP). ')
+    : h === 'wawa' ? TR('De tes grosses pattes, tu dégages la mousse sans peine. ', 'With your big paws, you clear the moss with ease. ')
+    : h === 'hana' ? TR('La mousse murmure sous ton bec, comme si elle voulait te suivre. ', 'The moss murmurs under your beak, as if it wanted to follow you. ')
+    : TR('La mousse grésille et part en fumée au contact de tes poings. ', 'The moss sizzles and goes up in smoke at the touch of your fists. ');
+  const b = h === 'hiko' ? TR('Dessous apparaissent des signes gravés, à moitié effacés. De la mousse dorée, il ne reste que des cendres.', 'Beneath it, carved signs appear, half worn away. Of the golden moss, only ashes remain.')
+    : TR('Dessous apparaissent des signes gravés, à moitié effacés, et une poignée de mousse dorée qui brille doucement.', 'Beneath it, carved signs appear, half worn away, and a handful of golden moss glowing softly.');
+  return a + b;
+}
+const JIZO_LINE = {
+  kaze: ['Du fer qui vole ? J’ai déjà vu une ombre trop rapide pour un oiseau…', 'Flying iron? I once saw a shadow too fast for a bird…'],
+  wawa: ['Les anciens parlaient d’un Gardien qui ne se posait jamais. Je croyais que c’était une légende.', 'The elders spoke of a Guardian who never landed. I thought it was a legend.'],
+  hana: ['Le ciel… c’était le domaine de quelqu’un, autrefois. Je ne me souviens plus de son nom.', 'The sky… it belonged to someone, once. I can’t remember their name.'],
+  hiko: ['Le métal ne vole pas. Sauf s’il a des ailes… et une raison de haïr.', 'Metal doesn’t fly. Unless it has wings… and a reason to hate.'] };
+function jizoSub() {
+  const h = G.hero, curse = G.deck.findIndex(id => { const d = CARDS[baseId(id)]; return d && d.type === 'cur'; });
+  const read = { label: TR('Lire l’inscription', 'Read the inscription'), desc: curse >= 0 ? TR('Retire une malédiction de ton deck.', 'Remove a curse from your deck.') : TR('Tu n’as pas de malédiction : <b>+3 PV max</b>.', 'You have no curse: <b>+3 max HP</b>.'), go: () => {
+    let fx;
+    if (curse >= 0) { const id = G.deck.splice(curse, 1)[0]; fx = TR(`La pierre tiédit : ${CARDS[baseId(id)].name} quitte ton deck.`, `The stone grows warm: ${CARDS[baseId(id)].name} leaves your deck.`); }
+    else { G.maxHp += 3; G.hp += 3; fx = TR('La pierre tiédit : +3 PV max.', 'The stone grows warm: +3 max HP.'); }
+    const L = JIZO_LINE[h] || JIZO_LINE.kaze;
+    return TR('« Quand le fer apprit à voler, le ciel cessa de chanter. »', '“When iron learned to fly, the sky stopped singing.”') + `<br><br><i>« ${TR(L[0], L[1])} »</i><br><br>` + fx; } };
+  const keep = h === 'hiko'
+    ? { label: TR('Garder la mousse dorée', 'Keep the golden moss'), desc: TR('Impossible : Hiko l’a brûlée en nettoyant.', 'Impossible: Hiko burned it while cleaning.'), ok: false, go: () => '' }
+    : { label: TR('Garder la mousse dorée', 'Keep the golden moss'), desc: h === 'hana' ? TR('Ajoute une carte <b>Pousse améliorée</b> à ton deck : la mousse t’a reconnue.', 'Add an <b>upgraded Sprout</b> card to your deck: the moss recognized you.') : TR('Ajoute une carte <b>Pousse</b> à ton deck : elle grandit après chaque combat gagné.', 'Add a <b>Sprout</b> card to your deck: it grows after every fight you win.'), go: () => { const id = h === 'hana' ? 'pousse+' : 'pousse'; if (id.endsWith('+')) upDef(id); G.deck.push(id); G.pousse = G.pousse || 0; return h === 'hana' ? TR('La mousse dorée se love dans tes plumes et germe aussitôt. Une Pousse vigoureuse rejoint ton deck.', 'The golden moss nestles in your feathers and sprouts at once. A vigorous Sprout joins your deck.') : TR('La mousse dorée germe dans ton sac. Une petite Pousse rejoint ton deck.', 'The golden moss sprouts in your bag. A little Sprout joins your deck.'); } };
+  const back = { label: TR('La remettre en place', 'Put it back'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu replaces la mousse avec soin. La statue semble te remercier.', 'You carefully put the moss back. The statue seems to thank you.') };
+  return [read, keep, back];
+}
 function leafSkip() {
   const M = G.map; let id = M.cur, hops = 0;
   for (let k = 0; k < 2; k++) { const nx = (id ? M.nodes[id].next : []).filter(m => m !== 'boss'); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
@@ -3934,6 +3977,7 @@ function startFight(keys, name, kind) {
   if (has('dragon')) G.heat += 5;
   if (G.mods && G.mods.includes('sonne')) G.enemies.forEach(e => e.stun = (e.stun || 0) + 1);
   G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.windSap = 0; G.windElan = 0; G.halfCost = 0; G.extraTurn = false; G.keepIntents = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
+  if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * .85); }
   G.phase = 'player';
   if (!G.fights && localStorage.getItem('sylvaria_tuto_off') !== '1') hint(TR('Glisse une carte vers un ennemi, ou touche-la deux fois pour la jouer.<span class="kw">Appui long sur une carte, un ennemi ou un talisman : explications.</span>', 'Drag a card onto an enemy, or tap it twice to play it.<span class="kw">Long press on a card, an enemy or a talisman: details.</span>'));
@@ -3946,6 +3990,7 @@ function startTurn() {
   if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.rafN = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (G.windSap || G.windElan) { G.energy += G.windSap || 0; G.elan += G.windElan || 0; fxQ.push({ k: 'pbuff', s: TR(`Rose des vents : +${G.windSap} Sève`, `Compass Rose: +${G.windSap} Sap`) }); G.windSap = 0; G.windElan = 0; } /* v177 */
+  if (G.jizoElan) { G.elan += G.jizoElan; fxQ.push({ k: 'pbuff', s: TR(`Statue moussue : +${G.jizoElan} Élan`, `Mossy Statue: +${G.jizoElan} Momentum`) }); G.jizoElan = 0; } /* v189 */
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
   MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
@@ -6076,6 +6121,7 @@ function pureFx() { fxQ.push({ k: 'pbuff', s: TR('Immunisé', 'Immune') }); }
 /* Mystères : un choix qui donne un talisman est grisé avec le Vœu de pureté */
 const PURE_EV = { jizo: [1], forgeron: [0, 1], reveur: [0], lune: 'all' };
 function pureChoices(ev, L) {
+  if (G.event && G.event.sub) return L; /* v189 : 2e choix d'un Mystère, pas de talisman */
   const P = pure() && PURE_EV[ev.id]; if (!P) return L;
   return L.map((c, i) => (P === 'all' ? i < L.length - 1 : P.includes(i)) ? Object.assign({}, c, { ok: false, desc: TR('Impossible : ton <b>Vœu de pureté</b> t’interdit les talismans.', 'Impossible: your <b>Vow of Purity</b> forbids talismans.') }) : c);
 }
