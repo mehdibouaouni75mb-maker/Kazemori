@@ -1,0 +1,350 @@
+[
+ {
+  "versions": [
+   "v189",
+   "v190",
+   "v191",
+   "v192"
+  ],
+  "date": "2026-12-23",
+  "titre": {
+   "fr": "Des Mystères qui te répondent",
+   "en": "Mysteries that answer back"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Sept Mystères ont été réécrits : la statue moussue, l’automate, le miroir, la feuille de vent, le champignon, le marcassin et la source.",
+    "en": "Seven Mysteries have been rewritten: the mossy statue, the automaton, the mirror, the wind leaf, the mushroom, the young boar and the spring."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Ils réagissent au Gardien que tu joues. Refais-les avec un autre Gardien pour voir ce qui change.",
+    "en": "They now react to the Guardian you play. Try them again with another Guardian to see what changes."
+   },
+   {
+    "type": "nouveau",
+    "fr": "De nouveaux choix apparaissent, et certains ouvrent un deuxième choix.",
+    "en": "New choices appear, and some of them open a second choice."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v188"
+  ],
+  "date": "2026-12-23",
+  "titre": {
+   "fr": "Un vœu avant de partir",
+   "en": "One wish before you set out"
+  },
+  "image": "shinroku.webp",
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Shinroku, un vieux cerf sacré, t’attend au début de chaque run avec quatre propositions : deux bénédictions et deux pactes. Tu n’en choisis qu’une.",
+    "en": "Shinroku, an old sacred stag, awaits you at the start of each run with four offers: two blessings and two pacts. You can only pick one."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Les bénédictions sont gratuites. Les pactes donnent plus, mais ils ont un prix.",
+    "en": "Blessings are free. Pacts give you more, but they come at a price."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v187"
+  ],
+  "date": "2026-12-21",
+  "titre": {
+   "fr": "Accueil plus facile à toucher",
+   "en": "An easier home screen to tap"
+  },
+  "points": [
+   {
+    "type": "correction",
+    "fr": "Sur l’accueil, tu peux toucher le nom d’un lieu ou l’objet du décor. Les zones à toucher sont plus grandes.",
+    "en": "On the home screen, you can tap either a place’s name or the object in the scene. Tap areas are larger."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v185",
+   "v186"
+  ],
+  "date": "2026-12-21",
+  "titre": {
+   "fr": "Cartes plus claires, combos calmés",
+   "en": "Clearer cards, calmer combos"
+  },
+  "points": [
+   {
+    "type": "equilibrage",
+    "fr": "Poids de la montagne s’Épuise après usage, et ses améliorations ajoutent +3 puis +6 dégâts.",
+    "en": "Weight of the Mountain now Exhausts, and its upgrades add +3 then +6 damage."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Un seul talisman « +1 Sève » par run.",
+    "en": "Only one “+1 Sap” talisman per run."
+   },
+   {
+    "type": "correction",
+    "fr": "Pilon et Course éclair indiquent le bonus déjà compté dans leurs dégâts.",
+    "en": "Pestle and Lightning Dash now show the bonus already counted in their damage."
+   },
+   {
+    "type": "correction",
+    "fr": "Quatre Vents nomme les saisons en toutes lettres.",
+    "en": "Four Winds now spells out the seasons."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v184"
+  ],
+  "date": "2026-12-21",
+  "titre": {
+   "fr": "Bas de l’écran coupé",
+   "en": "Bottom of the screen cut off"
+  },
+  "points": [
+   {
+    "type": "correction",
+    "fr": "Sur certains téléphones, le bouton « Nouvelle run » sortait de l’écran à la fin d’une partie. Il est de nouveau visible.",
+    "en": "On some phones, the “New run” button fell off the screen at the end of a run. It is visible again."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v182",
+   "v183"
+  ],
+  "date": "2026-12-20",
+  "titre": {
+   "fr": "Tutoriel et chemins",
+   "en": "Tutorial and paths"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Le tutoriel t’apprend l’appui long : sur un ennemi pour voir ses prochaines attaques, sur ton Gardien pour voir ses effets en cours.",
+    "en": "The tutorial now teaches the long press: on an enemy to see its next attacks, on your Guardian to see its active effects."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Sur la carte, deux Mystères ne se suivent plus jamais.",
+    "en": "On the map, two Mysteries never follow each other any more."
+   },
+   {
+    "type": "correction",
+    "fr": "Le décor des combats des actes II et III couvre tout l’écran.",
+    "en": "Fight backgrounds in acts II and III now fill the whole screen."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v181"
+  ],
+  "date": "2026-12-19",
+  "titre": {
+   "fr": "Wawa passe à l’attaque",
+   "en": "Wawa goes on the attack"
+  },
+  "points": [
+   {
+    "type": "equilibrage",
+    "fr": "Chaque carte Attaque de Wawa donne +1 Grondement, et le Séisme se déclenche à 8 au lieu de 10.",
+    "en": "Each of Wawa’s Attack cards gives +1 Rumble, and the Quake triggers at 8 instead of 10."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Lancer de galet remplace Prendre racine dans son deck de départ.",
+    "en": "Pebble Throw replaces Take Root in his starting deck."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v180"
+  ],
+  "date": "2026-12-19",
+  "titre": {
+   "fr": "Le son à ton goût",
+   "en": "Sound your way"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Le menu Pause a deux réglages de volume : musique et bruitages.",
+    "en": "The Pause menu has two volume sliders: music and sound effects."
+   },
+   {
+    "type": "correction",
+    "fr": "Les musiques ont toutes le même volume et ne montent plus toutes seules.",
+    "en": "All music tracks play at the same volume and no longer get louder on their own."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v176",
+   "v177",
+   "v178"
+  ],
+  "date": "2026-12-19",
+  "titre": {
+   "fr": "Un accueil vivant",
+   "en": "A living home screen"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Le décor de l’accueil sert de menu : le feu de camp lance la partie, la lune ouvre le Défi du jour.",
+    "en": "The home scene is now the menu: the campfire starts your run, the moon opens the daily challenge."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Ricanou te rachète une carte à chaque visite.",
+    "en": "Ricanou buys one card back from you on each visit."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Tu peux trier tes cartes par type, coût, rareté ou nom.",
+    "en": "You can sort your cards by type, cost, rarity or name."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Quitter un Mystère sans choisir coûte des graines en Normal. En Difficile et en Cauchemar, il faut en général choisir.",
+    "en": "Leaving a Mystery without choosing costs seeds in Normal. In Hard and Nightmare, you usually have to choose."
+   },
+   {
+    "type": "correction",
+    "fr": "Le texte des cartes est plus grand, et les effets des ennemis ne sont plus cachés.",
+    "en": "Card text is larger, and enemy effects are no longer hidden."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v170",
+   "v171",
+   "v172",
+   "v173",
+   "v174",
+   "v175"
+  ],
+  "date": "2026-12-18",
+  "titre": {
+   "fr": "Fini les combats bloqués",
+   "en": "No more stuck fights"
+  },
+  "points": [
+   {
+    "type": "correction",
+    "fr": "Un combat pouvait se bloquer après avoir relancé l’appli avec une carte améliorée. C’est réparé, même sur les sauvegardes déjà touchées.",
+    "en": "A fight could get stuck after restarting the app with an upgraded card. This is fixed, even on saves that were already affected."
+   },
+   {
+    "type": "correction",
+    "fr": "Si tu quittes sur une récompense, chez le marchand ou dans un Mystère, tu reprends au même endroit.",
+    "en": "If you quit on a reward, at the merchant or in a Mystery, you pick up right where you left off."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Toutes les cartes ont maintenant leur illustration.",
+    "en": "Every card now has its own artwork."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v160",
+   "v161",
+   "v162",
+   "v163",
+   "v164",
+   "v165",
+   "v166",
+   "v167",
+   "v168",
+   "v169"
+  ],
+  "date": "2026-12-15",
+  "titre": {
+   "fr": "L’histoire commence",
+   "en": "The story begins"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "Une introduction en cases de manga, des dialogues avant les boss et une fin pour chaque Gardien.",
+    "en": "A manga-panel intro, dialogue before bosses and an ending for each Guardian."
+   },
+   {
+    "type": "nouveau",
+    "fr": "De nouvelles animations d’attaque, et une vidéo pour chaque carte légendaire.",
+    "en": "New attack animations, and a video for every legendary card."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Les saisons continuent d’un combat à l’autre, et tu peux utiliser 3 objets par tour.",
+    "en": "Seasons carry over from one fight to the next, and you can use 3 items per turn."
+   }
+  ]
+ },
+ {
+  "versions": [
+   "v139",
+   "v140",
+   "v141",
+   "v142",
+   "v143",
+   "v144",
+   "v145",
+   "v146",
+   "v147",
+   "v148",
+   "v149",
+   "v150",
+   "v151",
+   "v152",
+   "v153",
+   "v154",
+   "v155",
+   "v156"
+  ],
+  "date": "2026-12-12",
+  "titre": {
+   "fr": "30 cartes et 6 ennemis de plus",
+   "en": "30 more cards and 6 more enemies"
+  },
+  "points": [
+   {
+    "type": "nouveau",
+    "fr": "27 cartes pour Wawa, Hana et Hiko, et 3 cartes de soin.",
+    "en": "27 cards for Wawa, Hana and Hiko, plus 3 healing cards."
+   },
+   {
+    "type": "nouveau",
+    "fr": "6 nouveaux ennemis dans les actes II et III.",
+    "en": "6 new enemies in acts II and III."
+   },
+   {
+    "type": "equilibrage",
+    "fr": "Les ennemis des actes II et III frappent un peu moins fort.",
+    "en": "Enemies in acts II and III hit a little less hard."
+   },
+   {
+    "type": "nouveau",
+    "fr": "Un bouton pour passer le tutoriel.",
+    "en": "A button to skip the tutorial."
+   }
+  ]
+ }
+]
