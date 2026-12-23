@@ -3614,7 +3614,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v191';
+const BUILD_TAG = 'v192';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 let DEV = false; try { DEV = localStorage.getItem('sylvaria_dev') === '1'; } catch (e) {}
 const DEV_CODE = 'SEVE-DEV';
@@ -3625,14 +3625,26 @@ const foxReady = () => !!(G && G.map && G.map.cur && has('boussole') && G.foxAct
 const foxJumps = () => { if (!foxReady()) return []; const M = G.map, c = M.nodes[M.cur]; return Object.values(M.nodes).filter(n => n.f === c.f + 1 && n.type !== 'boss' && !c.next.includes(n.id)).map(n => n.id); };
 
 /* ---------------- ÉVÉNEMENTS ---------------- */
+/* v192 : source de sève, 2e choix de « Remonter le filet » */
+function srcBoltChoices() {
+  const h = G.hero, lose = h === 'wawa' ? 0 : h === 'kaze' ? 4 : 8, gain = h === 'hana' ? 15 : 10, curses = G.deck.filter(k => CARDS[k] && CARDS[k].type === 'cur');
+  const how = h === 'kaze' ? TR('d’un coup de dents (−4 PV)', 'with one bite (−4 HP)') : h === 'wawa' ? TR('à mains nues, sans une égratignure', 'bare-handed, without a scratch') : h === 'hana' ? TR('en faisant pousser des racines qui le chassent du bois (−8 PV)', 'by growing roots that push it out of the wood (−8 HP)') : TR('en chauffant le métal pour le décoller (−8 PV)', 'by heating the metal to loosen it (−8 HP)');
+  return [
+    { label: TR('Arracher le boulon', 'Pull out the bolt'), ok: curses.length > 0, desc: (lose ? TR(`Perds ${lose} PV. `, `Lose ${lose} HP. `) : '') + TR(`Retire 1 malédiction de ton deck, puis bois une gorgée de la source pure : +${gain} PV.`, `Remove 1 curse from your deck, then drink a sip from the pure spring: +${gain} HP.`) + (h === 'hiko' ? TR(' +2 Chaleur au début du prochain combat.', ' +2 Heat at the start of your next fight.') : '') + (curses.length ? '' : TR(' (Aucune malédiction dans ton deck.)', ' (No curse in your deck.)')),
+      go: () => { G.hp = Math.max(1, G.hp - lose); const k = curses[Math.floor(Math.random() * curses.length)]; G.deck.splice(G.deck.indexOf(k), 1); heal(gain); if (h === 'hiko') G.jizoBoon = { heat: 2, src: 1 };
+        return TR(`Tu arraches le boulon ${how}. La Rouille quitte l’eau, et une malédiction quitte ton deck avec elle. Tu bois une gorgée de la source redevenue pure : +${gain} PV.`, `You pull out the bolt ${how}. The Rust leaves the water, and a curse leaves your deck with it. You drink a sip from the spring, pure again: +${gain} HP.`) + (h === 'hiko' ? ' ' + TR('La chaleur du métal reste au creux de tes paumes.', 'The heat of the metal lingers in your palms.') : ''); } },
+    { label: TR('Le garder', 'Keep it'), desc: TR('+40 graines, mais ajoute une Écharde de rouille à ton deck.', '+40 seeds, but add a Rust Splinter to your deck.'), go: () => { G.gold += 40; G.deck.push('echarde'); return TR('Tu glisses le boulon dans ta sacoche. Il se revendra bien (+40 graines)… mais sa Rouille te laisse une écharde.', 'You slip the bolt into your satchel. It will sell well (+40 seeds)… but its Rust leaves you a splinter.'); } },
+    { label: TR('Le laisser', 'Leave it'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu laisses le boulon là où il est. Le filet de Rouille continue de couler.', 'You leave the bolt where it is. The thread of Rust keeps flowing.') }];
+}
 const EVENTS = [
   { id: 'jizo', k: '地蔵', get title() { return TR('La statue moussue', 'The Mossy Statue'); }, get text() { return G.event && G.event.sub ? jizoCleanText() : TR('Au bord du sentier, une petite statue de pierre couverte de mousse. Un bol d’offrandes vide repose à ses pieds. Elle semble te regarder avec bienveillance.', 'By the side of the path stands a small stone statue covered in moss. An empty offering bowl rests at its feet. It seems to watch you kindly.'); },
     /* v189 (validé par Mehdi le 23/12) : réactions selon le Gardien + 2e choix « Nettoyer la statue » */
     choices: () => G.event && G.event.sub ? jizoSub() : jizoMain() },
-  { id: 'source', k: '泉', get title() { return TR('La source de sève', 'The Sap Spring'); }, get text() { return TR('Une eau dorée jaillit entre deux racines. Elle sent la résine et le printemps, mais un filet de Rouille coule au fond du bassin.', 'Golden water bubbles up between two roots. It smells of resin and spring, but a thread of Rust runs along the bottom of the pool.'); },
-    choices: () => [
+  { id: 'source', k: '泉', get title() { return TR('La source de sève', 'The Sap Spring'); }, get text() { return G.event && G.event.sub ? TR('Tu remontes le filet de Rouille entre les racines. Il sort d’un vieux boulon rouillé, planté dans une racine, qui saigne dans l’eau. Sur sa tête, quelqu’un a gravé une plume de fer noire.', 'You follow the thread of Rust between the roots. It flows from an old rusty bolt, driven into a root, bleeding into the water. On its head, someone has engraved a black iron feather.') : TR('Une eau dorée jaillit entre deux racines. Elle sent la résine et le printemps, mais un filet de Rouille coule au fond du bassin.', 'Golden water bubbles up between two roots. It smells of resin and spring, but a thread of Rust runs along the bottom of the pool.'); },
+    choices: () => G.event && G.event.sub ? srcBoltChoices() : [
       { label: TR('Boire une gorgée', 'Take a sip'), desc: TR('+6 PV maximum.', '+6 max HP.'), go: () => { G.maxHp += 6; G.hp += 6; return TR('Tu te sens plus solide.', 'You feel sturdier.'); } },
       { label: TR('S’y plonger', 'Dive in'), desc: TR('Soigne tous tes PV, mais ajoute une Écharde de rouille à ton deck.', 'Heal all your HP, but add a Rust Splinter to your deck.'), go: () => { G.hp = G.maxHp; G.deck.push('echarde'); return TR('Revigoré… mais une écharde de Rouille s’est plantée dans ta fourrure.', 'Refreshed… but a splinter of Rust got stuck in your fur.'); } },
+      { label: TR('Remonter le filet', 'Follow the thread'), desc: TR('Tu suis la Rouille vers l’amont… Ouvre un 2e choix.', 'You follow the Rust upstream… Opens a second choice.'), go: () => { G.event.sub = 'bolt'; render(); return null; } }, /* v192 (demande de Mehdi, 23/12) */
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu laisses la source derrière toi.', 'You leave the spring behind.') }] },
   { id: 'tanuki', k: '狸', get title() { return TR('Le tanuki joueur', 'The Gambling Tanuki'); }, get text() { return TR('Un tanuki ventru te barre la route, trois coupelles retournées devant lui. « Une graine sous l’une d’elles… Tu paries ? »', 'A pot-bellied tanuki blocks your path, three cups upside down in front of him. “One seed under one of them… Care to bet?”'); },
     choices: () => [
@@ -3661,9 +3673,19 @@ const EVENTS = [
       { label: TR('La planter dans ton deck', 'Plant it in your deck'), desc: TR('Ajoute la carte Pousse : 5 dégâts et 3 Garde, elle grandit après chaque combat gagné et fleurit à 8.', 'Add the Sprout card: 5 damage and 3 Guard, it grows after every fight you win and blooms at 8.'), go: () => { G.deck.push('pousse'); G.pousse = G.pousse || 0; return TR('La graine s’enfonce dans ton sac et germe aussitôt. Une petite Pousse rejoint ton deck.', 'The seed sinks into your bag and sprouts at once. A little Sprout joins your deck.'); } },
       { label: TR('La croquer', 'Eat it'), desc: TR('Soigne 12 PV.', 'Heal 12 HP.'), go: () => { heal(12); return TR('Elle a un goût de noisette et de soleil.', 'It tastes of hazelnut and sunshine.'); } },
       { label: TR('La laisser', 'Leave it'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('La graine se tait quand tu t’éloignes.', 'The seed falls silent as you walk away.') }] },
-  { id: 'marcassin', act: 0, boss: 'sanglier', k: '仔', get title() { return TR('Le marcassin pris au piège', 'The Trapped Piglet'); }, get text() { return TR('Un marcassin couvert de rouille couine, la patte coincée dans un piège à mâchoires. Au loin, un sifflement de chaudière : sa mère, le Sanglier-Locomotive, n’est pas loin.', 'A rust-covered piglet squeals, its leg caught in a jaw trap. In the distance, a boiler whistles: its mother, the Locomotive Boar, is not far away.'); },
-    choices: () => [
-      { label: TR('Le libérer', 'Free it'), desc: TR('Perds 6 PV. Le petit te fixe longuement avant de disparaître… La forêt n’oublie jamais un tel geste.', 'Lose 6 HP. The little one stares at you for a long moment before vanishing… The forest never forgets such a deed.'), go: () => { G.hp = Math.max(1, G.hp - 6); G.boarFreed = true; return TR('Le piège te mord la patte, mais le marcassin file vers les racines. Au loin, la chaudière gronde… puis se calme.', 'The trap bites your paw, but the piglet dashes off toward the roots. In the distance, the boiler rumbles… then quiets down.'); } },
+  { id: 'marcassin', act: 0, boss: 'sanglier', k: '仔', get title() { return TR('Le marcassin pris au piège', 'The Trapped Piglet'); }, get text() { return G.event && G.event.sub ? TR('Tu pousses un grand cri. Au loin, la chaudière siffle de plus en plus fort et le sol se met à trembler… Elle arrive.', 'You let out a loud cry. In the distance, the boiler whistles louder and louder and the ground starts to shake… She is coming.') : TR('Un marcassin couvert de rouille couine, la patte coincée dans un piège à mâchoires. Au loin, un sifflement de chaudière : sa mère, le Sanglier-Locomotive, n’est pas loin.', 'A rust-covered piglet squeals, its leg caught in a jaw trap. In the distance, a boiler whistles: its mother, the Locomotive Boar, is not far away.'); },
+    /* v192 (demande de Mehdi, 23/12) : texte et coût selon le Gardien + « Appeler sa mère » qui ouvre un 2e choix */
+    choices: () => G.event && G.event.sub ? [
+      { label: TR('Fuir', 'Run away'), desc: TR('Rien ne se passe. Le marcassin reste coincé.', 'Nothing happens. The piglet stays trapped.'), go: () => TR('Tu détales avant que la locomotive n’arrive. Derrière toi, le petit couine de plus belle.', 'You bolt before the locomotive arrives. Behind you, the little one squeals even louder.') },
+      { label: TR('L’attendre', 'Wait for her'), desc: TR('Perds 10 PV. Au boss, le Sanglier-Locomotive commencera avec 30 % de PV en moins.', 'Lose 10 HP. At the boss, the Locomotive Boar will start with 30% less HP.'), go: () => { G.hp = Math.max(1, G.hp - 10); G.boarFreed = true; G.boarWait = true; return TR('Le Sanglier-Locomotive surgit dans un nuage de vapeur et te bouscule au passage (−10 PV). D’un coup de défense, il brise le piège, puis te fixe longtemps. Sa chaudière tousse et crache de la Rouille : ce face-à-face l’a épuisé.', 'The Locomotive Boar bursts out in a cloud of steam and knocks you aside (−10 HP). With one blow of its tusk, it breaks the trap, then stares at you for a long time. Its boiler coughs and spits Rust: this face-off has worn it out.'); } }] : [
+      { label: TR('Le libérer', 'Free it'), desc: G.hero === 'wawa' ? TR('Wawa écarte les mâchoires sans une égratignure. Le petit te fixe longuement avant de disparaître… La forêt n’oublie jamais un tel geste.', 'Wawa pries the jaws apart without a scratch. The little one stares at you for a long moment before vanishing… The forest never forgets such a deed.') : TR(`Perds ${G.hero === 'kaze' ? 3 : 6} PV. Le petit te fixe longuement avant de disparaître… La forêt n’oublie jamais un tel geste.`, `Lose ${G.hero === 'kaze' ? 3 : 6} HP. The little one stares at you for a long moment before vanishing… The forest never forgets such a deed.`), go: () => {
+        const h = G.hero, lose = h === 'wawa' ? 0 : h === 'kaze' ? 3 : 6; G.hp = Math.max(1, G.hp - lose); G.boarFreed = true;
+        const a = h === 'wawa' ? TR('De tes grosses pattes, tu écartes les mâchoires d’acier sans une égratignure.', 'With your big paws, you pry the steel jaws apart without a scratch.')
+          : h === 'kaze' ? TR('D’un geste éclair, tu bloques le ressort : le piège ne t’effleure qu’à peine (−3 PV).', 'In a lightning-fast move, you jam the spring: the trap barely grazes you (−3 HP).')
+          : h === 'hana' ? TR('Tu coinces le ressort avec ton bec, mais les mâchoires te pincent l’aile (−6 PV).', 'You wedge the spring with your beak, but the jaws pinch your wing (−6 HP).')
+          : TR('Tu chauffes le métal jusqu’à ce qu’il plie, et te brûles les paumes au passage (−6 PV).', 'You heat the metal until it bends, burning your palms in the process (−6 HP).');
+        return a + ' ' + TR('Le marcassin file vers les racines. Au loin, la chaudière gronde… puis se calme.', 'The piglet dashes off toward the roots. In the distance, the boiler rumbles… then quiets down.'); } },
+      { label: TR('Appeler sa mère', 'Call its mother'), desc: TR('Risqué… Ouvre un 2e choix.', 'Risky… Opens a second choice.'), go: () => { G.event.sub = 'call'; render(); return null; } },
       { label: TR('L’ignorer', 'Ignore it'), desc: TR('Rien ne se passe… pour l’instant.', 'Nothing happens… for now.'), go: () => { G.boarLeft = true; return TR('Tu passes ton chemin. Derrière toi, la Rouille gagne le petit animal. Tu le reverras peut-être aux côtés de sa mère.', 'You move on. Behind you, the Rust takes over the little animal. You may see it again at its mother’s side.'); } }] },
   { id: 'miroir', k: '鏡', get title() { return TR('Le miroir de la rivière', 'The River Mirror'); }, get text() { return G.mirrorGrudge ? TR('L’eau se fige d’un coup. Ton reflet te reconnaît et ses yeux brûlent : « Tu m’as tourné le dos. Je t’avais dit que je ne t’oublierais pas ! »', 'The water freezes all at once. Your reflection recognizes you, and its eyes burn: “You turned your back on me. I told you I would not forget you!”') : TR('L’eau est si calme que ton reflet te regarde sans bouger. Il tend la patte : « Donne-moi un peu de toi, et je te rendrai deux de tes techniques. »', 'The water is so still that your reflection stares back without moving. It reaches out a paw: “Give me a little of yourself, and I will give you back two of your techniques.”') + mirrorLine(); },
     /* v191 (demande de Mehdi, 23/12) : réplique du reflet selon le Gardien, « Briser le reflet », et l’idée d’Hélène : si on part, le miroir revient plus tard et se venge */
@@ -3693,8 +3715,10 @@ const EVENTS = [
       { label: TR('Lui donner de ta Sève', 'Give it some of your Sap'), desc: TR('Au prochain combat seulement : −1 Sève à chaque tour. Reçois le talisman Cœur de mousse (+1 PV max après chaque combat).', 'Next fight only: −1 Sap every turn. Receive the Moss Heart talisman (+1 max HP after each fight).'), go: () => { G.nextFightSap = 1; gainRelic('mousse'); return TR('Des feuilles poussent sur ses épaules. Il te tend un cœur de mousse encore tiède. Tu te sens un peu vidé.', 'Leaves sprout on its shoulders. It hands you a still-warm heart of moss. You feel a little drained.'); } },
       { label: TR('Partir', 'Leave'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('« Un jour, peut-être… », murmure l’automate.', '“Someday, perhaps…” the automaton whispers.') }] },
   { id: 'champignon', k: '茸', get title() { return TR('Le champignon qui murmure', 'The Whispering Mushroom'); }, get text() { return TR('Un champignon violet chuchote des choses incompréhensibles. Il sent bon. Très bon. Peut-être trop.', 'A purple mushroom whispers things you cannot understand. It smells good. Very good. Maybe too good.'); },
+    /* v192 (demande de Mehdi, 23/12) : « Le manger » selon le Gardien (idées d’Hélène, Hiko le fait griller) + « Tendre l’oreille » */
     choices: () => [
-      { label: TR('Le manger', 'Eat it'), desc: TR('Au hasard : un grand soin, une carte rare… ou une malédiction.', 'At random: a big heal, a rare card… or a curse.'), go: () => { const r = Math.random(); if (r < .4) { heal(15); return TR('Délicieux ! Une vague de chaleur referme tes blessures (+15 PV).', 'Delicious! A wave of warmth closes your wounds (+15 HP).'); } if (r < .75) { offerCards(3, 'rare', TR('Le murmure du champignon', 'The Mushroom’s Whisper')); return null; } G.deck.push('echarde'); G.hp = Math.max(1, G.hp - 5); return TR('Beurk ! Tu perds 5 PV et une Écharde de rouille se glisse dans ton deck.', 'Yuck! You lose 5 HP and a Rust Splinter slips into your deck.'); } },
+      { label: TR('Le manger', 'Eat it'), desc: G.hero === 'hiko' ? TR('Hiko le fait griller d’abord : un grand soin ou une carte rare, jamais de malédiction.', 'Hiko grills it first: a big heal or a rare card, never a curse.') : TR('Au hasard : un grand soin, une carte rare… ou une malédiction.', 'At random: a big heal, a rare card… or a curse.'), go: shroomEat },
+      { label: TR('Tendre l’oreille', 'Listen closely'), desc: TR('Qu’est-ce qu’il peut bien murmurer ?', 'What could it possibly be whispering?'), go: shroomListen },
       { label: TR('Le laisser', 'Leave it'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Le murmure s’éteint dans ton dos.', 'The whisper fades behind you.') }] },
   { id: 'lune', k: '月', get title() { return TR('La lune rousse', 'The Russet Moon'); }, get text() { return TR('Le ciel s’assombrit : la lune devient rousse. Les esprits disent qu’à cet instant, on peut lui offrir un talisman et en recevoir un plus précieux.', 'The sky darkens: the moon turns russet. The spirits say that at this moment, you can offer it a talisman and receive a more precious one.'); },
     choices: () => { const T = G.relics.filter(r => !RELICS[r].hero && !RELICS[r].vow).sort((a, b) => RTIER(a) - RTIER(b)).slice(0, 2);
@@ -3813,6 +3837,47 @@ function mirrorRevenge() {
   got.forEach(id => G.deck.push(id));
   const names = got.map(id => (CARDS[id] || upDef(id)).name).join(TR(' et ', ' and '));
   return TR(`Le reflet jaillit de l’eau et te frappe (−20 PV). Quand tu te relèves, ton sac est plus lourd : ${names} ${got.length > 1 ? 'ont été copiées' : 'a été copiée'}.`, `The reflection leaps out of the water and strikes you (−20 HP). When you get up, your bag feels heavier: ${names} ${got.length > 1 ? 'were' : 'was'} copied.`);
+}
+/* v192 : le champignon qui murmure */
+const SHROOM_JOKES = [
+  ['Pourquoi les champignons ne se disputent jamais ? Parce qu’ils ont tous les pieds sur terre.', 'Why do mushrooms never argue? They keep their feet on the ground.'],
+  ['Pourquoi le bouleau est-il toujours fatigué ? Parce qu’il a trop de boulot !', 'Why did the mushroom get invited to every party? Because he’s a fun-gi!'],
+  ['Pourquoi les arbres ne jouent jamais aux cartes ? Ils ont peur de perdre leurs feuilles.', 'Why don’t trees play cards? They’re afraid of losing their leaves.'],
+  ['Comment appelle-t-on un champignon qui fait la fête toute la nuit ? Un champi-non-stop !', 'What room has no doors and no windows? A mushroom!'],
+  ['Qui est le plus costaud de la forêt ? Le champignon : il soulève la terre avec sa tête !', 'Who’s the strongest in the forest? The mushroom: it lifts the whole earth with its head!'],
+  ['Pourquoi les escargots adorent les champignons ? Ils ont enfin trouvé un parapluie à leur taille !', 'Why do snails love mushrooms? They finally found an umbrella their size!']];
+const SHROOM_HINTS = [
+  ['Quand chaque Gardien aura vu tomber le dernier Ancien, quelqu’un descendra des nuages. Il attend… Il compte.', 'When every Guardian has seen the last Elder fall, someone will come down from the clouds. He waits… He counts.'],
+  ['Les racines le disent : il faudra quatre fins pour qu’un seul ciel s’ouvre.', 'The roots say so: it will take four endings for one sky to open.']];
+function shroomRoll() { const r = Math.random(); const o = r < .4 ? 'heal' : r < .75 ? 'rare' : 'curse'; return G.hero === 'hiko' && o === 'curse' ? pick(['heal', 'rare']) : o; }
+function shroomEat() {
+  const h = G.hero, o = shroomRoll();
+  if (h === 'wawa') { G.shroomLater = o; return TR('Tu l’avales d’un coup. Tu ne sens rien… Enfin, pour l’instant.', 'You swallow it in one gulp. You feel nothing… For now, at least.'); }
+  const pre = h === 'kaze' ? TR('Beurk ! Tu le recraches aussitôt, dégoûté. ', 'Yuck! You spit it out at once, disgusted. ')
+    : h === 'hana' ? TR('Tu le picores en salade, avec quelques feuilles. Un goût… original. ', 'You peck at it as a salad, with a few leaves. An… original taste. ')
+    : h === 'hiko' ? TR('Tu le fais griller au creux de ta paume avant de le croquer. ', 'You grill it in your palm before biting into it. ') : '';
+  if (o === 'heal') { heal(15); return pre + TR('Une vague de chaleur referme tes blessures (+15 PV).', 'A wave of warmth closes your wounds (+15 HP).'); }
+  if (o === 'rare') { offerCards(3, 'rare', TR('Le murmure du champignon', 'The Mushroom’s Whisper')); return null; }
+  G.deck.push('echarde');
+  if (h === 'kaze') { G.tempCurse = (G.tempCurse || 0) + 1; return pre + TR('Un peu de Rouille est restée sur ta langue : une Écharde de rouille entre dans ton deck, mais elle partira après le prochain combat.', 'A bit of Rust stuck to your tongue: a Rust Splinter enters your deck, but it will leave after your next fight.'); }
+  G.hp = Math.max(1, G.hp - 5); return pre + TR('Tu perds 5 PV et une Écharde de rouille se glisse dans ton deck.', 'You lose 5 HP and a Rust Splinter slips into your deck.');
+}
+function shroomListen() {
+  const r = Math.random();
+  if (r < 1 / 3) { const J = pick(SHROOM_JOKES); return TR('Tu approches l’oreille. Le champignon pouffe : ', 'You lean in. The mushroom giggles: ') + `<i>${TR('« ' + J[0] + ' »', '“' + J[1] + '”')}</i>`; }
+  if (r < 2 / 3) { const H = pick(SHROOM_HINTS); return TR('Le murmure devient soudain très clair : ', 'The whisper suddenly becomes very clear: ') + `<i>${TR('« ' + H[0] + ' »', '“' + H[1] + '”')}</i>`; }
+  if (pure()) return TR('Pfffuit ! Un nuage de spores jaillit de son chapeau… mais ton Vœu de pureté te protège.', 'Pfffft! A cloud of spores bursts from its cap… but your Vow of Purity protects you.');
+  G.sporeWeak = 2;
+  return TR('Pfffuit ! Un nuage de spores jaillit de son chapeau, en plein dans ton nez. Au prochain combat, tu seras Engourdi pendant 2 tours (−25 % de dégâts).', 'Pfffft! A cloud of spores bursts from its cap, right up your nose. In your next fight, you will be Numb for 2 turns (−25% damage).');
+}
+/* Après un combat gagné : l’Écharde temporaire de Kaze part, et le champignon de Wawa fait enfin effet */
+function shroomAfterFight() {
+  if (G.tempCurse) { for (let k = 0; k < G.tempCurse; k++) { const i = G.deck.indexOf('echarde'); if (i >= 0) G.deck.splice(i, 1); } G.tempCurse = 0; toast(TR('L’Écharde du champignon a disparu.', 'The mushroom’s Splinter is gone.')); }
+  const o = G.shroomLater; if (!o) return; G.shroomLater = null; let t;
+  if (o === 'heal') { heal(15); t = TR('Ton ventre gargouille… puis une douce chaleur t’envahit. Le champignon fait enfin effet : +15 PV.', 'Your belly rumbles… then a gentle warmth fills you. The mushroom finally kicks in: +15 HP.'); }
+  else if (o === 'rare') { const c = rollCards(1, 'rare')[0]; if (c) G.deck.push(c); t = c ? TR(`Ton ventre gargouille… et une idée te vient d’un coup. Le champignon fait enfin effet : ${CARDS[c].name} rejoint ton deck.`, `Your belly rumbles… and an idea suddenly strikes you. The mushroom finally kicks in: ${CARDS[c].name} joins your deck.`) : null; }
+  else { G.deck.push('echarde'); G.hp = Math.max(1, G.hp - 5); t = TR('Ton ventre gargouille très fort… Le champignon fait enfin effet : −5 PV et une Écharde de rouille dans ton deck.', 'Your belly rumbles very loudly… The mushroom finally kicks in: −5 HP and a Rust Splinter in your deck.'); }
+  if (t) setTimeout(() => { const H = HEROES[G.hero]; storyShow([{ name: H.name, text: t, pic: artHero(), col: H.color, hero: true }]); }, 700);
 }
 function leafSkip(n = 2) {
   const M = G.map; let id = M.cur, hops = 0;
@@ -4058,8 +4123,9 @@ function startFight(keys, name, kind) {
   if (has('dragon')) G.heat += 5;
   if (G.mods && G.mods.includes('sonne')) G.enemies.forEach(e => e.stun = (e.stun || 0) + 1);
   G.sapDebt = G.nextFightSap || 0; G.nextFightSap = 0; G.windSap = 0; G.windElan = 0; G.halfCost = 0; G.extraTurn = false; G.keepIntents = false; G.freeNext = 0; G.nettle = 0; G.resin = 0; G.rustOil = 0; G.itemUsed = false; G.itemPop = null; G.lock = null; G.lockTurn = null; G.dizzy = 0; G.dizzyNow = false; G.pburn = 0; G.blind = 0;
-  if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
-  if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * .85); }
+  if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: b.src ? TR(`Source de sève : +${b.heat} Chaleur`, `Sap Spring: +${b.heat} Heat`) : TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
+  if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
+  if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * (G.boarWait ? .7 : .85)); } /* v192 : .7 si on a attendu la mère */
   G.phase = 'player';
   if (!G.fights && localStorage.getItem('sylvaria_tuto_off') !== '1') hint(TR('Glisse une carte vers un ennemi, ou touche-la deux fois pour la jouer.<span class="kw">Appui long sur une carte, un ennemi ou un talisman : explications.</span>', 'Drag a card onto an enemy, or tap it twice to play it.<span class="kw">Long press on a card, an enemy or a talisman: details.</span>'));
   startTurn();
@@ -7690,6 +7756,7 @@ function winFight0() {
   if (has('mousse')) { G.maxHp += 1; G.hp += 1; }
   if (G.deck.some(id => baseId(id) === 'pousse')) G.pousse = (G.pousse || 0) + (G.fightKind === 'combat' ? 1 : 2);
   const healed = Math.min(Math.floor((DF().heal + (has('omamori') ? 6 : 0)) ), G.maxHp - G.hp); G.hp += healed;
+  shroomAfterFight(); /* v192 */
   if (G.fightKind === 'boss') {
     bossDown();
     if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); if (!G.daily) purifyTalk(); return; }
