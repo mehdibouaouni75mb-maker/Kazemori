@@ -3025,6 +3025,8 @@ const SFX = (() => {
     faisceau(t) { tone('sine', 900, 1400, t, .05, .18, .7); tone('triangle', 1350, 2100, t, .08, .08, .7); noise(t, .6, 'highpass', 5000, 7000, .5, .1, .12, .5); },
     croc(t) { const d = dist(14, bus(.15)); noise(t, .08, 'bandpass', 1400, 600, 2, .001, .9, .08, d); tone('square', 140, 60, t, .001, .5, .12, d); noise(t + .09, .1, 'bandpass', 900, 400, 2, .001, .8, .1, d); },
     graines(t) { for (let i = 0; i < 7; i++) { const f = R(2400, 3600); tone('sine', f, f * 1.02, t + i * R(.04, .065), .002, .13, .18); } },
+    cloche(t) { const e = echo(.28, .45, .5); /* v208 : cloche du temple */
+      [[98, .9, 3], [196, .5, 2.4], [235, .35, 2], [294, .25, 1.6], [588, .1, .9]].forEach(([f, v, dec]) => tone('sine', f, f * .995, t, .004, v, dec, e)); },
     talisman(t) { const e = echo(.18, .35, .4);
       tone('triangle', 392, 390, t, .003, .35, .9, e); tone('triangle', 784, 780, t, .003, .08, .6, e);
       [1047, 1319, 1568, 2093].forEach((f, i) => tone('sine', f, f, t + .15 + i * .08, .003, .12, .8, e)); },
@@ -3295,6 +3297,7 @@ const CARDS = {
 
   /* ---------------- MALÉDICTION ---------------- */
   mazout:      { hero: 'any', rar: 's', name: 'Mazout', cost: 1, type: 'tec', k: '油', exhaust: true, kw: ['Épuisée'], text: () => `Une flaque collante qui encombre ta main. Joue-la pour <b>t’en débarrasser</b>. Épuisée.`, play: () => {}, tip: 'Laissée par la Limace-Mazout et l’Éléphant-Pétrolier. Elle ne dure que le temps du combat. Quand l’Éléphant est en Furie, chaque Mazout gardé en main à la fin du tour s’enflamme : 3 dégâts.' },
+  griffacier:  { hero: 'wawa', rar: 's', name: 'Griffes acérées', cost: 1, type: 'atk', anim: 'bearclaws', k: '爪', text: c => `Arrache jusqu’à ${c.R(CLAW_TEAR)} Garde à la cible pour <b>te la donner</b>, puis inflige ${c.D(7)} dégâts.`, play: c => { tearGuard(c); hit(c, 7); }, tip: 'Wawa a arraché la Rouille du temple à pleines griffes. Elles en sont ressorties affûtées : les armures ne tiennent plus.' }, /* v208 : temple rouillé, idée d'Hélène */
   plumefer:    { hero: 'any', rar: 's', name: 'Plume sans maître', cost: 1, type: 'atk', anim: 'skyup', k: '羽', sky: true, small: true, text: c => `<b>S’envole.</b> Au début de ton prochain tour, retombe sur la cible : ${c.D(5)} dégâts, <b>+${SKY_UP}</b> par carte jouée après elle. Revient <b>toujours</b> dans ta main.`, play: c => skyThrow(c), tip: 'Une plume de fer, sans une trace de Rouille. Joue-la tôt : chaque carte jouée ensuite dans le tour la fait monter plus haut, et elle retombe plus fort. Elle ne porte la marque d’aucun Gardien que tu connais. Pourtant, elle revient toujours vers toi.' }, /* v207 : La plume noire */
   pousse:      { hero: 'any', rar: 's', name: 'Pousse', cost: 1, type: 'atk', k: '芽', text: c => { const p = G && G.pousse || 0; return `Inflige ${c.D(5 + p)} dégâts et gagne ${c.B(3 + Math.floor(p / 2))} Garde.${p >= 8 ? ' Pioche 1 carte.' : ' Grandit à chaque victoire.'}`; }, play: c => { const p = G.pousse || 0; hit(c, 5 + p); guard(c, 3 + Math.floor(p / 2)); if (p >= 8) draw(1); }, tip: 'La graine qui écoute a germé dans ton deck. Chaque combat gagné la fait grandir : plus de dégâts, plus de Garde, et une fois en fleur (croissance 8), elle pioche aussi une carte.' },
   /* v125 : cartes Rouille (malédictions) */
@@ -3752,7 +3755,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v207';
+const BUILD_TAG = 'v208';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3935,6 +3938,27 @@ const EVENTS = [
       { label: TR('Méditer sur le tatami', 'Meditate on the tatami'), desc: TR('Laisse partir une mauvaise habitude : retire une carte de ton deck.', 'Let go of a bad habit: remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
       { label: h === 'hiko' ? TR('Défier ton maître', 'Challenge your master') : TR('Défier le vieux maître', 'Challenge the old master'), desc: (h === 'hiko' ? TR('Combat d’élite contre Maître Enkō. Il te reconnaît : +2 Chaleur au début du combat. ', 'Elite fight against Master Enkō. He recognizes you: +2 Heat at the start of the fight. ') : TR('Combat d’élite contre l’esprit du maître. ', 'Elite fight against the master’s spirit. ')) + TR('Victoire : plus de chances de cartes rares et légendaires.', 'Victory: better odds of rare and legendary cards.'),
         go: () => { G.masterFight = 1; if (h === 'hiko') G.jizoBoon = { heat: 2, dojo: 1 }; storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: h === 'hiko' ? TR('Il se lève, salue, le poing dans la paume. « Montre-moi ce que la forêt t’a appris depuis que tu es parti. Et ne retiens pas tes coups : moi, je ne retiendrai pas les miens. »', 'He rises and bows, fist in palm. “Show me what the forest has taught you since you left. And don’t hold back your blows: I won’t hold back mine.”') : TR('Le vieux moine saisit son bâton. « Un visiteur… Voyons si tes coups valent mieux que tes manières. »', 'The old monk grabs his staff. “A visitor… Let us see if your blows are better than your manners.”'), pic: '<span class="stk">師</span>', col: '#9fc7d9' }]); startFight(['maitre'], TR('Le dojo abandonné', 'The Abandoned Dojo'), 'elite'); return null; } }]; } }, /* v196 (Mehdi, 24/12) */
+  /* v208 (idée d'Hélène, validée par Mehdi le 24/12) : le temple rouillé, tous actes */
+  { id: 'temple', k: '寺', get title() { return TR('Le temple rouillé', 'The Rusted Temple'); }, get text() { const s = G.event && G.event.sub;
+      if (s === 'malus') return TR('Tu déplies le papier : « Grande malchance ». Autour de toi, des dizaines de vœux noués aux branches frémissent sans vent. C’est ici que les visiteurs laissaient leur mauvais sort.', 'You unfold the paper: “Great misfortune”. Around you, dozens of wishes tied to the branches tremble without any wind. This is where visitors used to leave their bad luck.');
+      if (s) return G.event.bell >= 2 ? TR('Le deuxième coup fait trembler les marches. La Rouille tombe par plaques et tes poings te brûlent. Très loin, quelque chose a cessé de grincer.', 'The second strike shakes the steps. The Rust falls off in slabs and your fists burn. Far away, something has stopped creaking.') : TR('La Rouille fond sous tes paumes. Le premier coup roule sur toute la forêt, grave et long. La cloche tremble encore : elle attend la suite.', 'The Rust melts under your palms. The first strike rolls over the whole forest, deep and long. The bell is still trembling: it is waiting for more.');
+      return TR('La Rouille a envahi un lieu sacré. Elle coule sur les marches, ronge les lanternes et tient la grande cloche muette. Sur un arbre mort, des dizaines de vœux en papier attendent encore. Plus personne n’ose venir prier.', 'The Rust has overrun a sacred place. It runs down the steps, gnaws at the lanterns and keeps the great bell silent. On a dead tree, dozens of paper wishes are still waiting. No one dares come to pray anymore.'); },
+    choices: () => { const h = G.hero, E = G.event || {}, easy = ((G && G.diff) || DIFF) === 'facile';
+      if (E.sub === 'malus') return [
+        { label: TR('Le nouer à l’arbre', 'Tie it to the tree'), desc: TR('−5 PV. La malchance reste au temple.', '−5 HP. The bad luck stays at the temple.'), go: () => { G.hp = Math.max(1, G.hp - 5); return TR('Une branche rouillée te griffe pendant que tu serres le nœud (−5 PV). Le papier s’agite, puis se tait. La malchance ne te suivra pas.', 'A rusted branch scratches you as you tighten the knot (−5 HP). The paper flutters, then falls silent. The bad luck will not follow you.'); } },
+        { label: TR('Le garder', 'Keep it'), desc: TR('+70 graines, mais une Écharde de rouille entre dans ton deck.', '+70 seeds, but a Rust Splinter enters your deck.'), go: () => { G.gold += 70; G.deck.push('echarde'); return TR('Une bourse de graines était cachée au dos du papier (+70). Tu la prends… et une Écharde de rouille se glisse sous ta peau.', 'A pouch of seeds was hidden behind the paper (+70). You take it… and a Rust Splinter slips under your skin.'); } }];
+      if (E.sub) { const n = E.bell, cost = n === 1 ? 5 : 8; return [
+        { label: TR('Sonner encore', 'Ring again'), desc: n === 1 ? TR('−5 PV. 2 Sonné sur chaque ennemi au début du prochain combat.', '−5 HP. 2 Dazed on each enemy at the start of your next fight.') : TR('−8 PV. 3 Sonné sur chaque ennemi : ils sautent leur 1er tour (il en faut 5 pour un boss).', '−8 HP. 3 Dazed on each enemy: they skip their first turn (a boss needs 5).'), ok: G.hp > cost, go: () => { G.hp -= cost; bellRing(n + 1); return n + 1 >= 3 ? TR('Le troisième coup fend la dernière plaque de Rouille. Le son traverse la forêt comme une vague, et tout ce qui porte un boulon chancelle. (3 Sonné sur chaque ennemi au prochain combat.)', 'The third strike cracks the last slab of Rust. The sound crosses the forest like a wave, and everything that carries a bolt staggers. (3 Dazed on each enemy in your next fight.)') : null; } },
+        { label: TR('S’arrêter là', 'Stop here'), desc: TR(`${n} Sonné sur chaque ennemi au début du prochain combat.`, `${n} Dazed on each enemy at the start of your next fight.`), go: () => TR(`Tu poses la paume sur le bronze pour le calmer. Le temple a retrouvé sa voix. (${n} Sonné sur chaque ennemi au prochain combat.)`, `You lay your palm on the bronze to calm it. The temple has found its voice again. (${n} Dazed on each enemy in your next fight.)`) }]; }
+      const own = {
+        kaze: () => ({ label: TR('Chasser la Rouille au sabre', 'Drive off the Rust with your blade'), desc: TR('Lame dentelée au prochain combat : −1 dégât par coup, mais chaque Attaque pose 1 Entaille en plus.', 'Jagged blade in your next fight: −1 damage per hit, but each Attack also applies 1 Cut.'), go: () => { G.templeBlade = 1; heroSay('« Émoussée ? Non. Elle a des dents, maintenant. »', '“Dull? No. It has teeth now.”'); return TR('Tu tranches la Rouille, encore et encore, jusqu’à revoir le bois des marches. Ta lame est émoussée et toute dentelée : elle coupera moins fort, mais elle déchirera.', 'You slash at the Rust, again and again, until the wood of the steps shows. Your blade is dull and jagged: it will cut less deep, but it will tear.'); } }),
+        wawa: () => ({ label: TR('Arracher la Rouille à pleines griffes', 'Tear the Rust off with your claws'), desc: TR('Ajoute la carte Griffes acérées à ton deck : elle arrache la Garde d’un ennemi et te la donne.', 'Add the Sharpened Claws card to your deck: it tears off an enemy’s Guard and gives it to you.'), go: () => { G.deck.push('griffacier'); heroSay('« Ça grattait, là-dessous. »', '“It was itching, under there.”'); return TR('Tu plantes tes griffes dans la croûte et tu tires. Des plaques entières tombent dans un fracas de ferraille. Tes griffes en ressortent brillantes et coupantes. (Griffes acérées rejoint ton deck.)', 'You sink your claws into the crust and pull. Whole slabs fall in a clatter of scrap. Your claws come out shining and sharp. (Sharpened Claws joins your deck.)'); } }),
+        hana: () => ({ label: TR('Plier un vœu en grue', 'Fold a wish into a crane'), desc: G.crane ? TR('Impossible : ta première grue n’est pas encore revenue.', 'Impossible: your first crane has not come back yet.') : TR('Choisis une carte de ton deck : elle s’envole, te manque au prochain combat, puis revient améliorée.', 'Choose a card from your deck: it flies away, is missing in your next fight, then comes back upgraded.'), ok: !G.crane && G.deck.some(canUpgrade), go: () => { G.overlay = { mode: 'upgrade', back: null, crane: 1 }; render(); return null; } }),
+        hiko: () => ({ label: TR('Sonner la cloche', 'Ring the bell'), desc: TR('1 Sonné sur chaque ennemi au début du prochain combat. Ouvre un 2e choix : sonner plus fort, contre des PV.', '1 Dazed on each enemy at the start of your next fight. Opens a second choice: ring harder, at the cost of HP.'), go: () => { bellRing(1); return null; } }) }[h];
+      return [
+        ...(own ? [own()] : []),
+        { label: TR('Tirer un vœu', 'Draw a fortune'), desc: TR('20 graines. 20 % : un talisman. 50 % : +18 PV. 30 % : malchance, qui ouvre un 2e choix.', '20 seeds. 20%: a talisman. 50%: +18 HP. 30%: misfortune, which opens a second choice.'), ok: G.gold >= 20, go: () => omikuji() },
+        { label: TR('Passer ton chemin', 'Go on your way'), desc: easy ? TR('Rien ne se passe.', 'Nothing happens.') : TR('Rien ne se passe. La forêt n’oublie pas.', 'Nothing happens. The forest does not forget.'), go: () => { if (!easy) G.forestBleed = 1; return TR('Tu baisses les yeux et tu passes. Derrière toi, un vœu se détache de l’arbre et tombe dans la Rouille.', 'You lower your eyes and walk past. Behind you, a wish comes loose from the tree and falls into the Rust.'); } }]; } },
   /* v207 (Mehdi, 24/12) : la plume noire (e8), acte III ; indice discret sur un cinquième Gardien, jamais nommé */
   { id: 'plumenoire', act: 2, k: '羽', get title() { return TR('La plume noire', 'The Black Feather'); }, get text() { return G.event && G.event.sub ? TR('La plume est lourde, froide, et parfaitement lisse. Dans le trou qu’elle laisse, quelque chose brille. Juste à côté, la terre garde l’empreinte d’une serre.', 'The feather is heavy, cold, and perfectly smooth. In the hole it leaves, something glints. Right beside it, the ground still holds the print of a talon.') : TR('Dans une clairière, quatre pierres moussues forment un cercle. Chacune porte une marque : une griffe, une patte, une fleur, une flamme. Il y a la place pour une cinquième. À cet endroit, une plume de fer est plantée dans la terre. Tout ce qui est en fer rouille, ici. Pas elle.', 'In a clearing, four mossy stones form a circle. Each bears a mark: a claw, a paw, a flower, a flame. There is room for a fifth. In that spot, an iron feather stands in the ground. Everything made of iron rusts here. Not this.') + featherMarks(); },
     choices: () => { const h = G.hero;
@@ -4225,6 +4249,36 @@ const FEATHER_SIT = {
   hana: ['« La mousse pousse partout, sauf là. Quelqu’un s’y pose encore, certains soirs. »', '“Moss grows everywhere but there. Someone still lands there, some evenings.”'],
   hiko: ['« Maître Enkō posait toujours un bol de plus sur la table. Pour celui qui n’ose pas rentrer, disait-il. »', '“Master Enkō always set one extra bowl on the table. For the one who dares not come home, he said.”'],
 };
+/* v208 : le temple rouillé */
+const CLAW_TEAR = 7;
+function tearGuard(c) { /* carte Griffes acérées : la Garde arrachée passe à Wawa */
+  const e = c.target; if (!e || e.hp <= 0 || c.miss) return;
+  const n = Math.min(e.block || 0, upB(CLAW_TEAR, c.d)); if (n <= 0) return;
+  e.block -= n; G.block += n; fxQ.push({ k: 'pblock', n });
+}
+const heroSay = (fr, en) => featherTalk(fr, en);
+function bellRing(n) { G.templeBell = n; G.event.bell = n; G.event.sub = 'bell' + n; sfx('cloche'); render(); }
+function omikuji() {
+  G.gold -= 20; const x = Math.random();
+  if (x < .2) {
+    const r = randomRelic();
+    if (!r) { G.gold += 70; return TR('« Grande chance » ! Une bourse oubliée tombe de la branche. (+70 graines.)', '“Great fortune”! A forgotten pouch falls from the branch. (+70 seeds.)'); }
+    gainRelic(r); return TR(`« Grande chance » ! Un petit objet était enveloppé dans le papier : ${RELICS[r].name}.`, `“Great fortune”! A small object was wrapped in the paper: ${RELICS[r].name}.`);
+  }
+  if (x < .7) { heal(18); return TR('« Chance ». L’encre est presque effacée, mais les mots te réchauffent. (+18 PV.)', '“Good fortune”. The ink has almost faded, but the words warm you. (+18 HP.)'); }
+  G.event.sub = 'malus'; render(); return null;
+}
+/* la carte pliée en grue par Hana revient améliorée après le combat */
+function craneAfterFight() {
+  if (!G.crane) return; const id = G.crane; G.crane = null; upDef(id); G.deck.push(id);
+  toast(TR(`La grue de papier est revenue : ${CARDS[id].name}, améliorée !`, `The paper crane has come back: ${CARDS[id].name}, upgraded!`));
+}
+function templeStart(kind) {
+  G.bladeNow = 0; G.pbleed = 0;
+  if (G.templeBlade) { G.templeBlade = 0; G.bladeNow = 1; fxQ.push({ k: 'pbuff', s: TR('Lame dentelée', 'Jagged blade') }); }
+  if (G.templeBell) { const n = G.templeBell; G.templeBell = 0; sfx('cloche'); fxQ.push({ k: 'pbuff', s: TR(`La cloche résonne : ${n} Sonné`, `The bell resounds: ${n} Dazed`) }); alive().forEach(e => stun(e, n)); }
+  if (G.forestBleed && (kind === 'elite' || kind === 'boss')) { G.forestBleed = 0; G.pbleed = 1; }
+}
 function featherTalk(fr, en) { setTimeout(() => { const H = HEROES[G.hero]; storyShow([{ name: H.name, text: TR(fr, en), pic: artHero(), col: H.color, hero: true }]); }, 500); }
 function heroDone(h) { return cycWon(h) >= 0 || lsGet(HIST_KEY, []).some(e => e.hero === h && e.res === 'win' && !e.daily); }
 function featherMarks() {
@@ -4472,7 +4526,7 @@ function makeEnemy(key, scale = 1) { const d = ENEMIES[key]; const hp = Math.rou
 /* --- amélioration des cartes (2 niveaux max) --- */
 const baseId = id => id.replace(/\++$/, '');
 const upLvl = id => (id.match(/\++$/) || [''])[0].length;
-function probeNums(d) { let n = 0; const f = () => { n++; return ''; }; try { d.text({ D: f, B: f, sid: null, before: 0, last: false, low: false, buds: 0, burnT: 0, cutT: 0, stunT: 0 }); } catch (e) {} return n; }
+function probeNums(d) { let n = 0; const f = () => { n++; return ''; }; try { d.text({ D: f, B: f, R: f, sid: null, before: 0, last: false, low: false, buds: 0, burnT: 0, cutT: 0, stunT: 0 }); } catch (e) {} return n; }
 const upB = (base, d) => d && d.up ? (d.upDmg ? base + d.upDmg[d.up] : base + Math.max(2, Math.round(base * .3)) * d.up) : base;
 function upDef(id) {
   if (CARDS[id]) return CARDS[id];
@@ -4488,7 +4542,7 @@ function upDef(id) {
 function maxUpId(id) { let n = id; while (canUpgrade(n)) { n = n + '+'; upDef(n); } return n; }
 function canUpgrade(id) { const L = upLvl(id), d = CARDS[baseId(id)]; if (L >= 2 || !d || d.cost < 0 || d.rar === 'x') return false; return !!d.x || probeNums(d) > 0 || d.cost - L > 0; }
 function dmgCalc(base, e, raf, d) {
-  let x = base + G.vig + G.elan + (season().id === 'ete' ? 2 : 0) + (e && e.mark > 0 ? 3 : 0) + (has('oni') ? 1 : 0) + boonDmg() + (G.onsenNow || 0) + (d && d.fire ? Math.floor((G.over ? 10 : G.heat) / 2) : 0);
+  let x = base + G.vig + G.elan + (season().id === 'ete' ? 2 : 0) + (e && e.mark > 0 ? 3 : 0) + (has('oni') ? 1 : 0) + boonDmg() + (G.onsenNow || 0) - (G.bladeNow || 0) + (d && d.fire ? Math.floor((G.over ? 10 : G.heat) / 2) : 0);
   if (G.weak > 0) x = Math.floor(x * .75);
   if (raf) x = Math.ceil(x * 1.5);
   if (G.over > 0) x *= 2;
@@ -4603,6 +4657,7 @@ function textCtx(plain, d) {
     x: d && d.x && !plain ? Math.floor(G.energy) + (d.up || 0) : null, xu: d && d.x ? d.up || 0 : 0,
     sid: s && s.id, before: plain ? 0 : G.played, last: !plain && G.hand.length === 1, low: !!(tgt && tgt.hp < tgt.maxHp / 2), buds: tgt ? tgt.buds : 0, burnT: tgt ? tgt.burn || 0 : 0, cutT: tgt ? tgt.cut || 0 : 0, stunT: !!(tgt && tgt.stunned), dazT: isDazed(tgt),
     D: (b0, all) => { const base = upB(b0, d); return plain ? `<b class="${base > b0 ? 'up' : ''}">${base}</b>` : wrap(dmgCalc(base, all ? null : tgt, raf, d), b0); },
+    R: b0 => { const base = upB(b0, d); return `<b class="${base > b0 ? 'up' : ''}">${base}</b>`; }, /* v208 : nombre brut, seule l'amélioration compte */
     B: b0 => { const base = upB(b0, d); if (plain) return `<b class="${base > b0 ? 'up' : ''}">${base}</b>`; let b = base + (s.id === 'automne' ? 2 : 0) + (G && G.gb || 0); if (raf) b = Math.ceil(b * 1.5); return wrap(b, base); },
   };
 }
@@ -4644,6 +4699,7 @@ function startFight(keys, name, kind) {
   G.sky = []; G.raceNow = 0; if (G.featherRace > 0) { G.featherRace--; G.raceNow = 1; } /* v207 */
   if (G.featherBuds > 0) { G.featherBuds--; alive().forEach(e => plant(e, 1)); fxQ.push({ k: 'pbuff', s: TR('Fleur du cercle : 1 Bourgeon', 'Circle flower: 1 Bud') }); } /* v207 */
   if (G.mask) { G.mask.on = 1; G.mask.last = null; } /* v205 : jeu des masques */
+  templeStart(kind); /* v208 */
   G.lanternNow = 0; if (G.lanternDance) { G.lanternDance = 0; const h = G.hero; if (h === 'kaze') G.lanternNow = 1; else if (h === 'wawa') G.rumble = Math.max(G.rumble, 6); else if (h === 'hana') alive().forEach(e => plant(e, 3)); else if (h === 'hiko') G.heat += 5; fxQ.push({ k: 'pbuff', s: TR('Danse des lanternes', 'Lantern dance') }); } /* v204 */
   if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * (G.boarWait ? .7 : .85)); } /* v192 : .7 si on a attendu la mère */
@@ -4661,6 +4717,7 @@ function startTurn() {
   if (G.turn === 1 && G.crowCall) { G.crowCall = 0; hint(TR('<b>La forêt n’oublie pas</b> : un Corbeau-Rouage a suivi ta trace depuis le camp et rejoint l’élite !', '<b>The forest does not forget</b>: a Cog Crow has followed your trail from the camp and joins the elite!')); }
   if (G.turn === 1 && G.monkeyCall) { G.monkeyCall = 0; hint(TR('<b>La forêt n’oublie pas</b> : les macaques à qui tu as volé les kakis viennent prêter main-forte à l’élite !', '<b>The forest does not forget</b>: the macaques whose persimmons you stole have come to help the elite!')); }
   if (G.turn === 1 && G.lanternNow) hint(TR('La danse des lanternes : tes <b>3 premières cartes</b> de ce tour sont des <b>Rafales</b>.', 'The lantern dance: your <b>first 3 cards</b> this turn are <b>Gusts</b>.'));
+  if (G.turn === 1 && G.pbleed) hint(TR('<b>La forêt n’oublie pas</b> : tu as laissé le temple à la Rouille. Tu <b>saignes</b> pendant ce combat : à chaque tour, −1 PV par ennemi en vie.', '<b>The forest does not forget</b>: you left the temple to the Rust. You <b>bleed</b> during this fight: each turn, −1 HP per living enemy.'));
   if (G.turn === 1 && G.onsenNow) hint(TR(`Les macaques de l’onsen veillent sur toi : <b>+${G.onsenNow} dégât${G.onsenNow > 1 ? 's' : ''}</b> par coup pendant ce combat.`, `The hot-spring macaques watch over you: <b>+${G.onsenNow} damage</b> per hit during this fight.`));
   if (G.turn === 1 && G.assomme) { G.assomme = 0; G.energy = Math.max(0, G.energy - 1); G.drawMinus = (G.drawMinus || 0) + 2; fxQ.push({ k: 'pbuff', s: TR('Une branche te tombe dessus : assommé ! −1 Sève, −2 cartes', 'A branch falls on you: stunned! −1 Sap, −2 cards') }); hint(TR('<b>La forêt n’oublie pas</b> : une branche est tombée sur toi. Tu es <b>assommé</b> ce tour-ci (−1 Sève, 2 cartes de moins).', '<b>The forest does not forget</b>: a branch fell on you. You are <b>stunned</b> this turn (−1 Sap, 2 fewer cards).')); }
   if (G.turn === 1 && G.raceNow) { G.raceNow = 0; G.energy += 1; fxQ.push({ k: 'pbuff', s: TR('Course avec la plume : +1 Sève', 'Feather race: +1 Sap') }); } /* v207 */
@@ -4945,6 +5002,7 @@ const CARDS_EN = {
   phenixren: { name: 'Rising Phoenix', text: () => `Enter <b>Overheat</b> at once. Heal <b>10</b> HP. Exhaust.` },
   soleilnoir: { name: 'Black Sun', text: c => `Deal ${c.D(10, true)} damage to all, then each enemy loses <b>3×</b> its Burn at once. Exhaust.` },
   /* ---- SPECIAL / CURSE ---- */
+  griffacier: { name: 'Sharpened Claws', text: c => `Tear up to ${c.R(CLAW_TEAR)} Guard off the target and <b>keep it</b>, then deal ${c.D(7)} damage.`, tip: 'Wawa tore the Rust off the temple with his bare claws. They came out sharpened: armor no longer holds.' },
   plumefer: { name: 'Masterless Feather', text: c => `<b>Takes flight.</b> At the start of your next turn, falls on the target: ${c.D(5)} damage, <b>+${SKY_UP}</b> per card played after it. <b>Always</b> returns.`, tip: 'An iron feather without a trace of Rust. Play it early: each card you play afterwards this turn lifts it higher, and it falls back harder. It bears the mark of no Guardian you know. And yet, it always comes back to you.' },
   pousse: { name: 'Sprout', text: c => { const p = G && G.pousse || 0; return `Deal ${c.D(5 + p)} damage and gain ${c.B(3 + Math.floor(p / 2))} Guard.${p >= 8 ? ' Draw 1 card.' : ' Grows with each victory.'}`; }, tip: 'The listening seed has sprouted in your deck. Every fight you win makes it grow: more damage, more Guard, and once in bloom (growth 8), it also draws a card.' },
   mazout: { name: 'Oil', text: () => `A sticky puddle cluttering your hand. Play it to <b>get rid of it</b>. Exhausted.`, tip: 'Left by the Oil Slug and the Oil Tanker Elephant. It only lasts for the fight. When the Elephant is in Fury, each Oil kept in hand at the end of the turn catches fire: 3 damage.' },
@@ -5721,6 +5779,7 @@ Object.assign(MECH, {
       if (leak) { loseHp(leak); msg.push(TR(`La fuite toxique te ronge : −${leak} PV.`, `The toxic leak eats at you: −${leak} HP.`)); if (pc) vBurst(pc.x, pc.y + 60, { n: 14, color: '#b06ae8', speed: 80, size: 7, dir: -Math.PI / 2, spread: .9, grav: -60, dur: 900, glow: true }); }
     }
     if (G.pburn > 0) { const n = G.pburn; loseHp(n); G.pburn--; msg.push(TR(`Tu brûles : −${n} PV.`, `You burn: −${n} HP.`)); if (pc) vEmbers(pc.x, pc.y, 18, 800); }
+    if (G.pbleed) { const n = alive().length; if (n) { loseHp(n); msg.push(TR(`<b>La forêt n’oublie pas</b> : tu saignes, −${n} PV (1 par ennemi en vie).`, `<b>The forest does not forget</b>: you bleed, −${n} HP (1 per living enemy).`)); if (pc) vBurst(pc.x, pc.y + 20, { n: 12, color: '#d8283a', speed: 110, size: 7, dir: Math.PI / 2, spread: 1.2, grav: 300, dur: 800 }); } } /* v208 : temple rouillé */
     if (G.blind > 0) {
       const L = shuffle(G.hand.slice()).slice(0, G.blind); L.forEach(c => { c.blind = true; }); G.blind = 0;
       if (L.length) { msg.push(TR(`<b>Ébloui</b> : ${L.length} carte${L.length > 1 ? 's' : ''} de ta main ${L.length > 1 ? 'sont cachées' : 'est cachée'} ce tour-ci.`, `<b>Dazzled</b>: ${L.length} card${L.length > 1 ? 's' : ''} in your hand ${L.length > 1 ? 'are' : 'is'} hidden this turn.`)); vFlash('#fffbe0', .45, 380); }
@@ -5842,6 +5901,8 @@ Object.assign(MECH, {
   MECH.chips = o => {
     let s = chips0(o);
     if (o === G) {
+      if (G.pbleed) s += `<span class="chip bl">${TR('Saignement', 'Bleed')} ${alive().length}</span>`;
+      if (G.bladeNow) s += `<span class="chip">${TR('Lame dentelée', 'Jagged blade')}</span>`;
       if (G.pburn > 0) s += `<span class="chip bu">${TR('Brûlure', 'Burn')} ${G.pburn}</span>`;
       if (G.blind > 0) s += `<span class="chip dz">${TR('Ébloui au prochain tour', 'Dazzled next turn')}</span>`;
       return s;
@@ -8210,6 +8271,7 @@ async function playCardInner(i, targetUid) {
     const anc0 = G.anchor;
     d.play(ctx);
     if (G.kata > 0 && d.type === 'atk' && G.phase === 'player' && alive().length) { G.kata--; const t2 = ctx.target && ctx.target.hp > 0 ? ctx.target : alive()[0]; fxQ.push({ k: 'pbuff', s: TR('Kata ×2', 'Kata ×2') }); d.play(Object.assign({}, ctx, { target: t2 })); }
+    if (G.bladeNow && d.type === 'atk' && !ctx.miss) cut(ctx.target, 1); /* v208 : lame dentelée */
     if (G.hero === 'wawa' && d.type === 'atk') rumble(1); /* v181 : chaque Attaque de Wawa fait gronder la terre */
     if (G.powers.veille && G.anchor > anc0) { const g = (G.anchor - anc0) * G.powers.veille; G.block += g; fxQ.push({ k: 'pblock', n: g }); }
     if (d.fire) heat(d.fire + (G.powers.volcan || 0));
@@ -8346,6 +8408,7 @@ function winFight0() {
   shadowAfterFight(); /* v195 */
   masterAfterFight(); /* v196 */
   maskAfterFight(); /* v205 */
+  craneAfterFight(); /* v208 */
   const campWin = G.campFight === 'camp' || G.campFight === 'duel'; campAfterFight(); /* v206 */
   if (G.fightKind === 'boss') {
     bossDown();
@@ -8614,12 +8677,12 @@ function deckSortFn(a, b) {
 function deckSortHTML() { return `<div class="dsort"><span>${TR('Trier', 'Sort')}</span>${[['type', TR('Type', 'Type')], ['cost', TR('Coût', 'Cost')], ['rar', TR('Rareté', 'Rarity')], ['name', TR('Nom', 'Name')], ['order', TR('Ajout', 'Added')]].map(([k, l]) => `<button class="${deckSort === k ? 'on' : ''}" data-act="deck-sort" data-k="${k}">${l}</button>`).join('')}</div>`; }
 function deckOverlayHTML() {
   const O = G.overlay; const ids = G.deck.map((id, i) => [id, i]).filter(([id]) => O.mode === 'upgrade' || O.mode === 'up2' ? canUpgrade(id) : O.mode === 'dup' || O.mode === 'sell' ? CARDS[id].type !== 'cur' : O.mode === 'swap2' ? swapOk(id) : O.gift ? giftOk(id) : O.mode === 'yokai' ? ykOk(id) : O.mode === 'burn' && G.hero === 'hana' ? !isFlowerCard(id) : true).sort(deckSortFn);
-  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'yokai' ? TR('Choisis la carte que tu donnes', 'Choose the card you give away') : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : O.mode === 'sell' ? TR('Choisis une carte à vendre', 'Choose a card to sell') : O.mode === 'swap2' ? TR(`Choisis 2 cartes à échanger (${O.sel.length}/2)`, `Choose 2 cards to trade (${O.sel.length}/2)`) : O.mode === 'up2' ? TR(`Choisis 2 cartes à améliorer (${O.sel.length}/2)`, `Choose 2 cards to upgrade (${O.sel.length}/2)`) : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'yokai' ? TR('Tu choisiras ensuite une carte de la rareté au-dessus.', 'You will then choose a card of the next rarity.') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : O.mode === 'sell' ? TR('Ricanou rachète une carte par visite. +10 graines par amélioration.', 'Ricanou buys one card per visit. +10 seeds per upgrade.') : G.deck.length + TR(' cartes', ' cards')}</span>${deckSortHTML()}${pick2(O) && O.sel.length === 2 ? `<button class="cta" style="font-size:19px;padding:10px 22px" data-act="gn-swap">${O.mode === 'up2' ? TR('Améliorer', 'Upgrade') : TR('Échanger', 'Trade')}</button>` : ''}<button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
+  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.crane ? TR('Choisis la carte à plier en grue', 'Choose the card to fold into a crane') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'yokai' ? TR('Choisis la carte que tu donnes', 'Choose the card you give away') : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : O.mode === 'sell' ? TR('Choisis une carte à vendre', 'Choose a card to sell') : O.mode === 'swap2' ? TR(`Choisis 2 cartes à échanger (${O.sel.length}/2)`, `Choose 2 cards to trade (${O.sel.length}/2)`) : O.mode === 'up2' ? TR(`Choisis 2 cartes à améliorer (${O.sel.length}/2)`, `Choose 2 cards to upgrade (${O.sel.length}/2)`) : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'yokai' ? TR('Tu choisiras ensuite une carte de la rareté au-dessus.', 'You will then choose a card of the next rarity.') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : O.mode === 'sell' ? TR('Ricanou rachète une carte par visite. +10 graines par amélioration.', 'Ricanou buys one card per visit. +10 seeds per upgrade.') : G.deck.length + TR(' cartes', ' cards')}</span>${deckSortHTML()}${pick2(O) && O.sel.length === 2 ? `<button class="cta" style="font-size:19px;padding:10px 22px" data-act="gn-swap">${O.mode === 'up2' ? TR('Améliorer', 'Upgrade') : TR('Échanger', 'Trade')}</button>` : ''}<button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
     <div class="dgrid">${ids.map(([id, i]) => O.mode === 'upgrade' ? `<button class="dcard upc" data-act="deck-up" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}<span class="uplbl">${TR('Niveau', 'Level')} ${upLvl(id)}/2</span></button>` : `<button class="dcard${pick2(O) && O.sel.includes(i) ? ' gnsel' : ''}" data-act="${pick2(O) ? 'gn-sel' : O.mode === 'sell' ? 'deck-sell' : O.mode === 'remove' ? 'deck-pick' : O.mode === 'dup' ? 'deck-dup' : O.mode === 'yokai' ? 'deck-yokai' : O.mode === 'burn' ? 'deck-burn' : 'noop'}" data-i="${i}" data-cid="${id}">${cardHTML(O.mode === 'up2' && O.sel.includes(i) ? upDef(id + '+') && id + '+' : id, '', true)}${O.mode === 'yokai' ? `<span class="uplbl sellp">${ykPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}${O.mode === 'sell' ? `<span class="uplbl sellp">+${sellPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}</button>`).join('')}</div>${O.mode === 'upgrade' && O.pick != null ? upConfirmHTML(O.pick) : ''}</div>`;
 }
 function upConfirmHTML(i) {
   const id = G.deck[i], nid = G.overlay && G.overlay.max ? maxUpId(id) : id + '+'; upDef(nid); /* v196 : niveau max au forgeron */
-  return `<div class="upconfirm"><div class="upbox"><h3>${TR(`Forger ${CARDS[id].name} ?`, `Forge ${CARDS[id].name}?`)}</h3><p>${G.overlay && G.overlay.cost ? TR(`${G.overlay.cost} graines · `, `${G.overlay.cost} seeds · `) : ''}${TR('Niveau', 'Level')} ${upLvl(id)}/2 → ${upLvl(nid)}/2${CARDS[nid].cost < CARDS[id].cost ? TR(' · coût −1', ' · cost −1') : ''}. ${TR('En vert : ce qui change.', 'In green: what changes.')}</p>
+  return `<div class="upconfirm"><div class="upbox"><h3>${G.overlay && G.overlay.crane ? TR(`Plier ${CARDS[id].name} en grue ?`, `Fold ${CARDS[id].name} into a crane?`) : TR(`Forger ${CARDS[id].name} ?`, `Forge ${CARDS[id].name}?`)}</h3><p>${G.overlay && G.overlay.cost ? TR(`${G.overlay.cost} graines · `, `${G.overlay.cost} seeds · `) : ''}${TR('Niveau', 'Level')} ${upLvl(id)}/2 → ${upLvl(nid)}/2${CARDS[nid].cost < CARDS[id].cost ? TR(' · coût −1', ' · cost −1') : ''}. ${TR('En vert : ce qui change.', 'In green: what changes.')}</p>
     <div class="uppair"><div class="upcol"><small>${TR('Avant', 'Before')}</small><div class="upcard">${cardHTML(id, '', true)}</div></div><div class="uparrow">➜</div><div class="upcol after"><small>${TR('Après', 'After')}</small><div class="upcard">${cardHTML(nid, '', true)}</div></div></div>
     <div class="upbtns"><button class="cta ghost" data-act="up-back">${TR('Changer de carte', 'Pick another card')}</button><button class="cta" data-act="up-ok">${TR('Valider', 'Confirm')}</button></div></div></div>`;
 }
@@ -9064,6 +9127,8 @@ function playerEffects() {
   if (G.halfCost > 0) add(`Sève ÷2 · ${G.halfCost} t.`, `Sap ÷2 · ${G.halfCost} t.`, `Tes cartes coûtent moitié moins de Sève pendant encore ${G.halfCost} tour${G.halfCost > 1 ? 's' : ''}.`, `Your cards cost half as much Sap for ${G.halfCost} more turn${G.halfCost > 1 ? 's' : ''}.`);
   if (G.weak > 0) kw('Engourdi', G.weak);
   if (G.vuln > 0) kw('Flétri', G.vuln);
+  if (G.pbleed) add(`Saignement ${alive().length}`, `Bleed ${alive().length}`, 'La forêt n’oublie pas : au début de ton tour, tu perds 1 PV par ennemi encore en vie, jusqu’à la fin du combat. Ta Garde ne te protège pas.', 'The forest does not forget: at the start of your turn, you lose 1 HP per living enemy, until the end of the fight. Your Guard does not protect you.');
+  if (G.bladeNow) add('Lame dentelée', 'Jagged blade', 'Pendant ce combat : −1 dégât par coup, et chaque carte d’Attaque pose 1 Entaille sur sa cible.', 'During this fight: −1 damage per hit, and each Attack card applies 1 Cut to its target.');
   if (G.pburn > 0) add(`Brûlure ${G.pburn}`, `Burn ${G.pburn}`, `Au début de ton tour, tu perds ${G.pburn} PV (ta Garde ne te protège pas), puis la Brûlure baisse de 1.`, `At the start of your turn, you lose ${G.pburn} HP (your Guard does not protect you), then Burn goes down by 1.`);
   if (G.hero === 'hiko') { if (G.over > 0) kw('Surchauffe'); else kw('Chaleur', `${G.heat || 0}/10`); }
   if (G.hero === 'wawa') kw('Grondement', `${G.rumble || 0}/${RUMBLE_MAX}`);
@@ -9202,6 +9267,8 @@ document.addEventListener('click', ev => {
   else if (act === 'up-ok') { const O = G.overlay, i = O.pick; const id = G.deck[i]; if (!canUpgrade(id)) return;
     if (O.max) { if (G.gold < (O.cost || 0)) return; G.gold -= O.cost || 0; const nid = maxUpId(id); G.deck[i] = nid; G.overlay = null; goMap(); /* v196 : forgeron repenti */
       storyShow([{ name: TR('Le forgeron repenti', 'The Repentant Smith'), text: TR(`Le vieux blaireau pose ${CARDS[id].name} sur l’enclume et frappe trois coups, lents et précis. Des étincelles dorées jaillissent. « Voilà. C’est la plus belle chose que j’aie forgée depuis longtemps… et cette fois, pour la bonne cause. »`, `The old badger lays ${CARDS[id].name} on the anvil and strikes three slow, precise blows. Golden sparks fly. “There. That’s the finest thing I’ve forged in a long time… and this time, for a good cause.”`), pic: '<span class="stk">鍛</span>', col: '#d9a35a' }]); return; }
+    if (O.crane) { const cid = id + '+'; upDef(cid); G.deck.splice(i, 1); G.crane = cid; G.overlay = null; goMap(); /* v208 : grue de papier */
+      heroSay('« Vole, petite. Et reviens-moi plus belle. »', '“Fly, little one. And come back to me more beautiful.”'); toast(TR(`${CARDS[id].name} s’envole : de retour, améliorée, après le prochain combat.`, `${CARDS[id].name} flies away: back, upgraded, after your next fight.`)); return; }
     const nid = id + '+'; upDef(nid); G.deck[i] = nid; G.overlay = null; toast(TR(`${CARDS[nid].name} : carte améliorée !`, `${CARDS[nid].name}: card upgraded!`)); goMap(); }
   else if (act === 'ev') { const ev2 = EVENTS.find(e => e.id === G.event.id); const jl0 = jrnPre(ev2, i); const r = ev2.choices()[i].go(); jrnChoice(ev2, jl0, r); fxQ = []; if (r !== null && G.phase === 'event') { G.event.result = r; render(); } }
   else if (act === 'ev-next') goMap();
