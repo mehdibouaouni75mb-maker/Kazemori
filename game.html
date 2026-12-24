@@ -3066,8 +3066,8 @@ const KW = {
   'Épuisée': 'Retirée jusqu\'à la fin du combat.',
   'Saignement': 'Perd des PV à chaque tour, sans tenir compte de la Garde, jusqu\'à sa mort.',
   'Vertige': 'Au début de ton prochain tour, le coût de chaque carte en main devient aléatoire (de 0 à 3) pour ce tour.',
-  'En vol': 'Il vole : 3 coups le font tomber à terre.',
-  'À terre': 'Tombé au sol : il frappe 2 fois moins fort et subit ×1,5 dégâts, jusqu\'à la fin de sa prochaine action. Puis il reprend son envol.',
+  'En vol': 'Il vole : il subit 2 fois moins de dégâts. 3 coups, même sur plusieurs tours, le font tomber à terre pendant 3 tours.',
+  'À terre': 'Tombé au sol pendant 3 tours : il subit les dégâts normaux et frappe 2 fois moins fort. Puis il reprend son envol.',
   'Surtension': 'À ton prochain tour, seules les cartes d\'un type (Attaque ou Garde, selon la run) sont jouables. Sous 50 % PV, le type s\'inverse.',
   'Contre': 'Posture annoncée dans son intention : chaque carte d\'Attaque jouée contre lui ce tour-ci te renvoie des dégâts.',
   'Engourdi': 'Inflige 25 % de dégâts en moins.',
@@ -3512,9 +3512,9 @@ const ENEMIES = {
   louveteau: { name: 'Louveteau rouillé', desc: 'Un jeune loup à moitié rouillé, appelé à l’aide par le Loup de Fer.', hp: [12, 14], ai: () => ({ atk: 5 }) },
   crapaud: { name: 'Crapaud-Boulon', desc: 'Un crapaud-chaudière qui crache une bave rouillée. Elle te rend Flétri : tu subis 50 % de dégâts en plus.', hp: [30, 34], atkStyle: 'tongue', passive: 'Sa bave te rend Flétri',
     ai: e => wpick(e, [[30, 'v', { atk: 6, vuln: 2 }, 1], [25, 'd', { block: 10, atk: 5 }], [30, 'a', { atk: 11 }], [15, 'r', { atk: 5, rust: 'boulon' }, 1]]) },
-  corbeau: { name: 'Corbeau-Rouage', desc: 'Des corbeaux aux ailes d’engrenages. Ils attaquent en groupe, par petits coups rapides. Personne ne sait à qui ils rapportent ce qu’ils voient.', hp: [11, 14], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre',
+  corbeau: { name: 'Corbeau-Rouage', desc: 'Des corbeaux aux ailes d’engrenages. Ils attaquent en groupe, par petits coups rapides. Personne ne sait à qui ils rapportent ce qu’ils voient.', hp: [11, 14], atkStyle: 'peck', fly: 3, passive: 'En vol : subit 2 fois moins de dégâts, 3 coups le font tomber à terre pendant 3 tours',
     ai: e => wpick(e, [[55, 'm', { atk: 3, times: 2 }], [45, 'a', { atk: 6 }]]) },
-  corbeauchef: { name: 'Chef des Corbeaux', desc: 'Le plus gros corbeau du camp. Il compte les engrenages, donne les ordres, et lève les yeux au ciel dès qu’une ombre passe.', hp: [40, 40], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre',
+  corbeauchef: { name: 'Chef des Corbeaux', desc: 'Le plus gros corbeau du camp. Il compte les engrenages, donne les ordres, et lève les yeux au ciel dès qu’une ombre passe.', hp: [40, 40], atkStyle: 'peck', fly: 3, passive: 'En vol : subit 2 fois moins de dégâts, 3 coups le font tomber à terre pendant 3 tours',
     ai: e => wpick(e, [[40, 'm', { atk: 4, times: 3 }], [35, 'a', { atk: 11 }, 1], [25, 'o', { block: 8, vig: 2 }]]) }, /* v206 */
   taupe: { name: 'Taupe-Foreuse', desc: 'Une taupe dont les griffes ont été remplacées par une foreuse rouillée. Elle creuse pour se protéger, puis surgit.', hp: [22, 26], atkStyle: 'charge', passive: 'Creuse : Garde un tour sur deux',
     ai: e => wpick(e, [[50, 'd', { block: 7, atk: 4 }], [50, 'a', { atk: 9 }]]) },
@@ -3523,7 +3523,7 @@ const ENEMIES = {
     ai: e => [{ block: 10, vig: 2 }, { atk: 19 }, { atk: 5, times: 3 }][e.step % 3] },
   kappa: { name: 'Kappa-Pompe', desc: 'Un kappa dont la coupelle est devenue une pompe à vapeur. Il t’asperge d’huile qui t’engourdit.', hp: [28, 32], atkStyle: 'tongue', passive: 'Son huile t’Engourdit',
     ai: e => wpick(e, [[35, 'w', { atk: 7, weak: 1 }, 1], [25, 'd', { block: 12 }], [40, 'a', { atk: 12 }]]) },
-  tengu: { name: 'Tengu-Rouage', desc: 'Un tengu aux ailes de lames d’engrenage. Très rapide, il frappe en rafales.', elite: true, hp: [70, 76], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre. Frappe en rafales de 4 coups',
+  tengu: { name: 'Tengu-Rouage', desc: 'Un tengu aux ailes de lames d’engrenage. Très rapide, il frappe en rafales.', elite: true, hp: [70, 76], atkStyle: 'peck', fly: 3, passive: 'En vol : subit 2 fois moins de dégâts, 3 coups le font tomber à terre pendant 3 tours. Frappe en rafales de 4 coups',
     ai: e => [{ atk: 4, times: 4 }, { vig: 3, block: 10 }, { atk: 8, times: 2 }][e.step % 3] },
   naja: { name: 'Naja-Dynamo', desc: 'L’Ancien de la Bambouseraie, un serpent géant enroulé de câbles électriques. Il t’engourdit puis frappe.', boss: true, hp: [128, 134], atkStyle: 'tongue', passive: 'Surtension tous les 3 tours : à ton tour suivant, un seul type de carte jouable. Sous 50 % PV : surintensité (+4 Vigueur, le type s’inverse)',
     ai: e => (!e.enraged && e.hp <= e.maxHp / 2) ? { enrage: true, flip: true, vig: 4, block: 18 } : [{ atk: 8, times: 2, surge: true }, { block: 16, vig: 2, weak: 1 }, { atk: 20 }][e.step % 3] },
@@ -3587,7 +3587,7 @@ const ENEMIES = {
     passive: 'Alarme : +1 à chaque tour. À 3, tous les ennemis gagnent +3 Vigueur, puis l’alarme repart à 0',
     ai: e => wpick(e, [[60, 's', { atk: 4, times: 2 }], [40, 'd', { block: 6 }]]) },
   chauvesouris: { name: 'Chauve-souris-Ventilo', atkStyle: 'peck', desc: 'Une chauve-souris dont les ailes sont deux ventilateurs industriels. Son souffle aspire tout, même ta protection.', hp: [20, 24], fly: 3,
-    passive: 'En vol : 3 coups la font tomber à terre. Aspiration : elle te prend la moitié de ta Garde et la garde pour elle',
+    passive: 'En vol : subit 2 fois moins de dégâts, 3 coups la font tomber à terre pendant 3 tours. Aspiration : elle te prend la moitié de ta Garde et la garde pour elle',
     ai: e => wpick(e, [[35, 's', { atk: 4, suck: 1 }, 1], [35, 'r', { atk: 3, times: 3 }], [30, 'b', { atk: 7 }]]) },
   shiba: { name: 'Shiba-Bécane', atkStyle: 'charge', desc: 'Un shiba inu soudé à une moto rouillée : une roue à la place des pattes arrière, un pot d’échappement à la place de la queue. Il démarre au quart de tour.', hp: [26, 30], first: 8,
     passive: 'Démarrage : il te mord (8) dès le début du combat. Vrombir : +1 Vigueur. Son dérapage donne 3 Garde à ses alliés',
@@ -3596,7 +3596,7 @@ const ENEMIES = {
     passive: 'Prépare sa charge en se blindant (14 Garde). Si tu brises tout son blindage avant qu’il charge, il trébuche et la charge échoue',
     ai: e => e.prep ? { atk: 24, charge: true } : wpick(e, [[45, 'p', { prep: true, block: 14 }, 1], [30, 'm', { atk: 8, times: 2 }], [25, 'h', { atk: 10, block: 6 }]]) },
   hibou: { name: 'Hibou-Projecteur', atkStyle: 'peck', desc: 'Un grand-duc aux lunettes changées en projecteurs. Son faisceau t’éblouit : tu ne vois plus certaines de tes cartes.', elite: true, hp: [72, 78], fly: 3,
-    passive: 'En vol : 3 coups le font tomber à terre. Son faisceau t’éblouit : 2 cartes de ta prochaine main sont cachées',
+    passive: 'En vol : subit 2 fois moins de dégâts, 3 coups le font tomber à terre pendant 3 tours. Son faisceau t’éblouit : 2 cartes de ta prochaine main sont cachées',
     ai: e => wpick(e, [[40, 'b', { atk: 10, blind: 2 }, 1], [35, 'a', { atk: 18 }], [25, 'v', { vig: 2, block: 10 }]] /* v147 : aveuglante 6 → 10, grosse 12 → 18, PV 62-68 → 72-78 */) },
   /* v195 (Mehdi, 23/12) : l'Ombre de Hiko, élite de la lune rousse (seulement par « Combattre ton ombre »). Les coups de Hiko, sans légendaires, en plus faible */
   ombrehiko: { name: 'Ombre de Hiko', atkStyle: 'charge', desc: 'Ton propre reflet, né de la lune rousse. Il connaît tous tes coups… et il frappe sans pitié.', elite: true, hp: [78, 84],
@@ -4546,6 +4546,10 @@ function upDef(id) {
 /* v196 : forgeron, une carte au niveau maximum */
 function maxUpId(id) { let n = id; while (canUpgrade(n)) { n = n + '+'; upDef(n); } return n; }
 function canUpgrade(id) { const L = upLvl(id), d = CARDS[baseId(id)]; if (L >= 2 || !d || d.cost < 0 || d.rar === 'x') return false; return !!d.x || probeNums(d) > 0 || d.cost - L > 0; }
+/* v209 (Mehdi, 24/12) : un ennemi en vol subit 2 fois moins de dégâts (toutes sources, arrondi au supérieur) ; à terre, dégâts normaux pendant GROUND_T tours */
+const GROUND_T = 3;
+const inAir = e => !!(e && e.def && e.def.fly && !e.grounded);
+const airDmg = d => Math.ceil(d / 2);
 function dmgCalc(base, e, raf, d) {
   let x = base + G.vig + G.elan + (season().id === 'ete' ? 2 : 0) + (e && e.mark > 0 ? 3 : 0) + (has('oni') ? 1 : 0) + boonDmg() + (G.onsenNow || 0) - (G.bladeNow || 0) + (d && d.fire ? Math.floor((G.over ? 10 : G.heat) / 2) : 0);
   if (G.weak > 0) x = Math.floor(x * .75);
@@ -4573,7 +4577,7 @@ function hit(c, base, enemy) {
 }
 function damageEnemy(e, d, crit, kind) {
   if (e.immune) return;
-  if (e.grounded) d = Math.floor(d * 1.5);
+  if (inAir(e)) d = airDmg(d);
   const ab = Math.min(e.block, d); e.block -= ab; const real = d - ab;
   e.hp = Math.max(0, e.hp - real); fxQ.push({ k: 'ehit', uid: e.uid, n: real, crit, kind, blocked: ab });
   if (G.phase === 'player' && G.st && real > G.st.best) { G.st.best = real; G.st.bestCard = G.curCard || null; }
@@ -4661,7 +4665,7 @@ function textCtx(plain, d) {
   return {
     x: d && d.x && !plain ? Math.floor(G.energy) + (d.up || 0) : null, xu: d && d.x ? d.up || 0 : 0,
     sid: s && s.id, before: plain ? 0 : G.played, last: !plain && G.hand.length === 1, low: !!(tgt && tgt.hp < tgt.maxHp / 2), buds: tgt ? tgt.buds : 0, burnT: tgt ? tgt.burn || 0 : 0, cutT: tgt ? tgt.cut || 0 : 0, stunT: !!(tgt && tgt.stunned), dazT: isDazed(tgt),
-    D: (b0, all) => { const base = upB(b0, d); return plain ? `<b class="${base > b0 ? 'up' : ''}">${base}</b>` : wrap(dmgCalc(base, all ? null : tgt, raf, d), b0); },
+    D: (b0, all) => { const base = upB(b0, d); return plain ? `<b class="${base > b0 ? 'up' : ''}">${base}</b>` : wrap(!all && inAir(tgt) ? airDmg(dmgCalc(base, tgt, raf, d)) : dmgCalc(base, all ? null : tgt, raf, d), b0); },
     R: b0 => { const base = upB(b0, d); return `<b class="${base > b0 ? 'up' : ''}">${base}</b>`; }, /* v208 : nombre brut, seule l'amélioration compte */
     B: b0 => { const base = upB(b0, d); if (plain) return `<b class="${base > b0 ? 'up' : ''}">${base}</b>`; let b = base + (s.id === 'automne' ? 2 : 0) + (G && G.gb || 0); if (raf) b = Math.ceil(b * 1.5); return wrap(b, base); },
   };
@@ -5164,8 +5168,8 @@ const KW_EN = {
   'Coût X': ['X Cost', 'Spends all your Sap. X = the Sap spent (+1 per upgrade of the card).'],
   'Saignement': ['Bleed', 'Loses HP every turn, ignoring Guard, until it dies.'],
   'Vertige': ['Dizzy', 'At the start of your next turn, the cost of each card in your hand becomes random (0 to 3) for that turn.'],
-  'En vol': ['Flying', 'It flies: 3 hits knock it to the ground.'],
-  'À terre': ['Grounded', 'Knocked to the ground: it hits half as hard and takes ×1.5 damage until the end of its next action. Then it takes off again.'],
+  'En vol': ['Flying', 'It flies: it takes half damage. 3 hits, even over several turns, knock it to the ground for 3 turns.'],
+  'À terre': ['Grounded', 'Knocked to the ground for 3 turns: it takes normal damage and hits half as hard. Then it takes off again.'],
   'Surtension': ['Overload', 'On your next turn, only cards of one type (Attack or Guard, depending on the run) can be played. Below 50% HP, the type is reversed.'],
   'Contre': ['Counter', 'Stance shown in its intent: each Attack card played against it this turn deals damage back to you.'],
   'Engourdi': ['Numb', 'Deals 25% less damage.'],
@@ -5253,12 +5257,12 @@ i18nObj(ENEMIES, {
   marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+3 Vigor, 10 Guard). If its mother falls, it runs away' },
   louveteau: { name: 'Rusty Wolf Cub', desc: 'A young, half-rusted wolf, called for help by the Iron Wolf.' },
   crapaud: { name: 'Bolt Toad', desc: 'A boiler toad that spits rusty slime. It makes you Withered: you take 50% more damage.', passive: 'Its slime makes you Withered' },
-  corbeauchef: { name: 'Crow Chief', desc: 'The biggest crow in the camp. He counts the gears, gives the orders, and looks up at the sky whenever a shadow passes.', passive: 'Flying: 3 hits knock it to the ground' },
-  corbeau: { name: 'Cog Crow', desc: 'Crows with gear wings. They attack in groups, with quick little pecks. No one knows who they report to.', passive: 'Flying: 3 hits knock it to the ground' },
+  corbeauchef: { name: 'Crow Chief', desc: 'The biggest crow in the camp. He counts the gears, gives the orders, and looks up at the sky whenever a shadow passes.', passive: 'Flying: takes half damage, 3 hits knock it to the ground for 3 turns' },
+  corbeau: { name: 'Cog Crow', desc: 'Crows with gear wings. They attack in groups, with quick little pecks. No one knows who they report to.', passive: 'Flying: takes half damage, 3 hits knock it to the ground for 3 turns' },
   taupe: { name: 'Drill Mole', desc: 'A mole whose claws were replaced with a rusty drill. It digs in to protect itself, then bursts out.', passive: 'Digs: Guard every other turn' },
   sanglier: { name: 'Locomotive Boar', desc: 'The Elder of the Roots, a huge boiler boar. It builds up pressure, then charges in a straight line.', passive: 'Every 3 turns: devastating Charge. Goes into a Fury if its piglet falls' },
   kappa: { name: 'Pump Kappa', desc: 'A kappa whose head dish became a steam pump. It sprays you with oil that numbs you.', passive: 'Its oil makes you Numb' },
-  tengu: { name: 'Cog Tengu', desc: 'A tengu with wings of gear blades. Very fast, it strikes in flurries.', passive: 'Flying: 3 hits knock it to the ground. Strikes in flurries of 4 hits' },
+  tengu: { name: 'Cog Tengu', desc: 'A tengu with wings of gear blades. Very fast, it strikes in flurries.', passive: 'Flying: takes half damage, 3 hits knock it to the ground for 3 turns. Strikes in flurries of 4 hits' },
   naja: { name: 'Dynamo Cobra', desc: 'The Elder of the Bamboo Grove, a giant serpent wrapped in electric cables. It numbs you, then strikes.', passive: 'Overload every 3 turns: on your next turn, only one card type can be played. Below 50% HP: overcharge (+4 Vigor, the type is reversed)' },
   fourmi: { name: 'Welder Ant', desc: 'A worker ant from the Forge, armed with a blowtorch. It attacks with pairs of burning blows.' },
   lanterne: { name: 'Haunted Lantern', desc: 'An old paper lantern possessed by the Rust. Its cold light numbs you.', passive: 'Its glow makes you Numb' },
@@ -5279,10 +5283,10 @@ i18nObj(ENEMIES, {
   araignee: { name: 'Wire Spider', desc: 'A mechanical jorōgumo with a steel cable winch on its back. Its wires bind you and stitch its allies back together.', passive: 'Its steel wires bind you: you draw 1 card fewer next turn. Its cocoon heals an ally' },
   mukade: { name: 'Conveyor Centipede', desc: 'The giant centipede of legend, welded to a Forge conveyor belt. Each iron ring adds a pincer strike.', passive: '3 rings: its pincers strike 3 × the number of rings. Each third of HP lost breaks off a ring' },
   cigale: { name: 'Siren Cicada', desc: 'A cicada turned into a factory siren. Its red beacon spins faster every turn… and the whole Forge answers the alarm.', passive: 'Alarm: +1 each turn. At 3, all enemies gain +3 Vigor, then the alarm resets to 0' },
-  chauvesouris: { name: 'Fan Bat', desc: 'A bat whose wings are two industrial fans. Its blast sucks up everything, even your protection.', passive: 'Flying: 3 hits knock it to the ground. Suction: it takes half your Guard and keeps it' },
+  chauvesouris: { name: 'Fan Bat', desc: 'A bat whose wings are two industrial fans. Its blast sucks up everything, even your protection.', passive: 'Flying: takes half damage, 3 hits knock it to the ground for 3 turns. Suction: it takes half your Guard and keeps it' },
   shiba: { name: 'Motorbike Shiba', desc: 'A shiba inu welded to a rusty motorbike: a wheel instead of hind legs, an exhaust pipe instead of a tail. It starts at the first kick.', passive: 'Kick-start: it bites you (8) as soon as the fight begins. Rev: +1 Vigor. Its drift gives its allies 3 Guard' },
   rhino: { name: 'Battering Rhino', desc: 'A rhinoceros plated with iron, smoking like a locomotive. It armors up, paws the ground… then charges.', passive: 'Prepares its charge by armoring up (14 Guard). If you break all its armor before it charges, it stumbles and the charge fails' },
-  hibou: { name: 'Searchlight Owl', desc: 'A great horned owl whose goggles became searchlights. Its beam dazzles you: you can no longer see some of your cards.', passive: 'Flying: 3 hits knock it to the ground. Its beam dazzles you: 2 cards in your next hand are hidden' },
+  hibou: { name: 'Searchlight Owl', desc: 'A great horned owl whose goggles became searchlights. Its beam dazzles you: you can no longer see some of your cards.', passive: 'Flying: takes half damage, 3 hits knock it to the ground for 3 turns. Its beam dazzles you: 2 cards in your next hand are hidden' },
   maitre: { name: 'Master Enkō', desc: 'The spirit of an old monk who never left his dojo. He judges every visitor by the way they fight.', passive: 'Every lesson has a price: his staff strikes three times, and his Lesson leaves you Numb' },
   ombrehiko: { name: 'Hiko’s Shadow', desc: 'Your own reflection, born of the russet moon. It knows all your moves… and strikes without mercy.', passive: 'It knows your style: its Ember Fists burn you, and its Shadow Kata strikes twice' },
   croco: { name: 'Grinder Crocodile', desc: 'A crocodile with the jaws of an industrial grinder. What it bites never comes back.', passive: 'Its bite crushes a card from your discard pile: it is Exhausted until the end of the fight' },
@@ -5447,8 +5451,8 @@ function rewardItem(kind, sid) {
 
 /* ===================== MÉCANIQUES D'ENNEMIS ET DE BOSS (v101) =====================
    - Vertige (Golem-Spore, Loup de Fer) : au début de ton prochain tour, le coût des cartes en main devient aléatoire (0 à 3).
-   - En vol (Corbeau-Rouage, Tengu-Rouage) : 3 coups le font tomber À terre jusqu'à la fin de sa prochaine action
-     (il frappe 2 fois moins fort et subit ×1,5 dégâts), puis il reprend son envol.
+   - En vol (Corbeau-Rouage, Tengu-Rouage) : dégâts subis divisés par 2 ; 3 coups (cumulés d'un tour à l'autre) le font tomber À terre
+     pendant 3 tours (dégâts normaux, il frappe 2 fois moins fort), puis il reprend son envol, compteur à zéro. (v209)
    - Naja-Dynamo : Surtension = à ton prochain tour, seules les cartes d'Attaque OU de Garde sont jouables
      (polarité tirée au hasard à chaque run, inversée sous 50 % PV).
    - Sanglier-Locomotive : son marcassin l'accompagne (sauf si tu l'as libéré) ; s'il tombe, le Sanglier entre en Furie.
@@ -5484,10 +5488,11 @@ const MECH = {
   hitCount(e, kind) {
     if (!e.def.fly || e.grounded || e.hp <= 0 || ['burn', 'bleed', 'thorns'].includes(kind)) return;
     e.flyHits = (e.flyHits || 0) + 1;
-    if (e.flyHits >= e.def.fly) { e.grounded = true; e.flyHits = 0; fxQ.push({ k: 'ground', uid: e.uid }); hint(TR(`${e.def.name} tombe <b>à terre</b> : il frappe 2 fois moins fort et subit ×1,5 dégâts !`, `${e.def.name} falls to the <b>ground</b>: it hits half as hard and takes ×1.5 damage!`)); }
+    if (e.flyHits >= e.def.fly) { e.grounded = true; e.groundT = GROUND_T; e.flyHits = 0; fxQ.push({ k: 'ground', uid: e.uid }); hint(TR(`${e.def.name} tombe <b>à terre</b> pendant ${GROUND_T} tours : il subit les dégâts normaux et frappe 2 fois moins fort !`, `${e.def.name} falls to the <b>ground</b> for ${GROUND_T} turns: it takes normal damage and hits half as hard!`)); }
   },
   reland(e) {
     if (!e.grounded || e.hp <= 0) return;
+    e.groundT = (e.groundT || 1) - 1; if (e.groundT > 0) return;
     e.grounded = false; e.flyHits = 0;
     const el = document.querySelector(`.enemy[data-uid="${e.uid}"] .body`); if (el) { const c = center(el); vBurst(c.x, c.y + 40, { n: 12, color: '#232838', speed: 120, size: 11, shape: 'leaf', dur: 700 }); }
     hint(TR(`${e.def.name} reprend son envol.`, `${e.def.name} takes off again.`));
@@ -5534,7 +5539,7 @@ const MECH = {
       return c.join('');
     }
     if (!o.def) return '';
-    if (o.def.fly) c.push(o.grounded ? `<span class="chip gr">${TR('À terre', 'Grounded')}</span>` : `<span class="chip fl">${TR('En vol', 'Flying')} ${o.def.fly - (o.flyHits || 0)}</span>`);
+    if (o.def.fly) c.push(o.grounded ? `<span class="chip gr">${TR('À terre', 'Grounded')} ${o.groundT || 1}</span>` : `<span class="chip fl">${TR('En vol', 'Flying')} ${o.def.fly - (o.flyHits || 0)}</span>`);
     if (o.fury) c.push(`<span class="chip fu">${TR('Furie', 'Fury')}</span>`);
     if (o.key === 'naja' && o.pol) c.push(`<span class="chip lk">⚡ ${LOCK_NAME(o.pol)}</span>`);
     if (o.intent && o.intent.counter && !o.stunned) c.push(`<span class="chip ct">${TR('Contre', 'Counter')} ${o.intent.counter}</span>`);
@@ -5542,7 +5547,7 @@ const MECH = {
   },
   inspect(e) {
     let s = '';
-    if (e.def.fly) s += e.grounded ? `<dt>${kwName('À terre')}</dt><dd>${kwDesc('À terre')}</dd>` : `<dt>${kwName('En vol')} · ${e.def.fly - (e.flyHits || 0)}</dt><dd>${kwDesc('En vol')}</dd>`;
+    if (e.def.fly) s += e.grounded ? `<dt>${kwName('À terre')} · ${e.groundT || 1}</dt><dd>${kwDesc('À terre')}</dd>` : `<dt>${kwName('En vol')} · ${e.def.fly - (e.flyHits || 0)}</dt><dd>${kwDesc('En vol')}</dd>`;
     if (e.key === 'naja') s += `<dt>${kwName('Surtension')} · ${LOCK_NAME(e.pol || 'atk')}</dt><dd>${kwDesc('Surtension')}</dd>`;
     if (e.fury) s += `<dt>${TR('Furie', 'Fury')}</dt><dd>${TR('Son petit est tombé : +3 Vigueur.', 'Its little one fell: +3 Vigor.')}</dd>`;
     if (e.intent && e.intent.counter) s += `<dt>${kwName('Contre')} · ${e.intent.counter}</dt><dd>${kwDesc('Contre')}</dd>`;
@@ -9587,8 +9592,9 @@ const MECH_TIPS = [
     text: () => TR('L’<b>étoile dorée</b> annonce une <b>attaque spéciale</b> du boss ! Touche longuement le boss pour lire ce qu’elle fait, et prépare-toi.', 'The <b>golden star</b> announces a boss <b>special attack</b>! Long-press the boss to read what it does, and get ready.') },
   { id: 'vertige', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.dizzy), target: mFoeEl(e => e.intent && e.intent.dizzy),
     text: () => TR('Cet ennemi va te donner le <b>Vertige</b> (spirale violette) : au début de ton prochain tour, le <b>coût</b> de chaque carte en main sera tiré au hasard, de 0 à 3. Certaines deviendront gratuites, d’autres trop chères !', 'This enemy is about to make you <b>Dizzy</b> (purple spiral): at the start of your next turn, the <b>cost</b> of each card in your hand will be random, from 0 to 3. Some will be free, others too expensive!') },
-  { id: 'vol', when: () => tutoFight() && !!mFoe(e => e.def.fly && !e.grounded), target: mFoeEl(e => e.def.fly && !e.grounded),
-    text: () => TR('Ennemi <b>en vol</b> ! Touche-le <b>3 fois</b> (chaque coup compte, même dans une seule carte) pour le faire tomber <b>à terre</b> : il frappera 2 fois moins fort et subira <b>×1,5</b> dégâts jusqu’à la fin de sa prochaine action.', '<b>Flying</b> enemy! Hit it <b>3 times</b> (every hit counts, even within one card) to knock it to the <b>ground</b>: it will hit half as hard and take <b>×1.5</b> damage until the end of its next action.') },
+  /* v209 : nouvelle règle, bulle remontrée une fois (id changé) */
+  { id: 'vol209', when: () => tutoFight() && !!mFoe(e => e.def.fly && !e.grounded), target: mFoeEl(e => e.def.fly && !e.grounded),
+    text: () => TR('Ennemi <b>en vol</b> ! Il subit <b>2 fois moins de dégâts</b>. Touche-le <b>3 fois</b> (chaque coup compte, même sur plusieurs tours) pour le faire tomber <b>à terre</b> pendant <b>3 tours</b> : il subira les dégâts normaux et frappera 2 fois moins fort.', '<b>Flying</b> enemy! It takes <b>half damage</b>. Hit it <b>3 times</b> (every hit counts, even over several turns) to knock it to the <b>ground</b> for <b>3 turns</b>: it will take normal damage and hit half as hard.') },
   { id: 'surtension', when: () => tutoFight() && !!mFoe(e => e.key === 'naja'), target: mFoeEl(e => e.key === 'naja'),
     text: () => { const e = mFoe(x => x.key === 'naja'); return TR(`Le Naja-Dynamo prépare des <b>Surtensions</b> (éclair jaune) : au tour qui suit, seules tes cartes de <b>${LOCK_NAME(e.pol || 'atk')}</b> seront jouables. Garde-en quelques-unes en main ! Sous 50 % PV, le type s’inverse.`, `The Dynamo Cobra prepares <b>Overloads</b> (yellow lightning): on the following turn, only your <b>${LOCK_NAME(e.pol || 'atk')}</b> cards can be played. Keep a few in hand! Below 50% HP, the type is reversed.`); } },
   { id: 'furie', when: () => tutoFight() && !!mFoe(e => e.key === 'marcassin') && !!mFoe(e => e.key === 'sanglier'), target: mFoeEl(e => e.key === 'marcassin'),
