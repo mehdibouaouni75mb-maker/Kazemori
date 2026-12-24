@@ -3081,7 +3081,7 @@ const KW = {
   'Grondement': 'Jauge de 8. Chaque carte d’Attaque jouée par Wawa donne <b>+1</b> Grondement. Quand elle est pleine : Séisme, puis elle repart de zéro.',
   'Séisme': 'Inflige 10 dégâts et 1 Sonné à tous les ennemis.',
   'Bourgeon': 'Posé sur un ennemi. Pousse de +1 au début de chacun de tes tours. À 10, il éclot tout seul : 3 dégâts par Bourgeon.',
-  'Éclore': 'Consomme les Bourgeons d’un ennemi pour un effet par Bourgeon.',
+  'Éclore': 'Consomme les Bourgeons d’un ennemi pour un effet par Bourgeon. Donne aussi 1 Garde pour 2 Bourgeons (arrondi au-dessus).',
   'Feu': 'Carte de feu : gagne de la Chaleur, et frappe +1 par tranche de 2 Chaleur.',
   'Chaleur': 'Jauge de 10. Quand elle est pleine : Surchauffe.',
   'Surchauffe': 'Tes attaques font ×2 et la Brûlure que tu poses est doublée, jusqu’à la fin de ton prochain tour. Ensuite tu subis 6 dégâts et la Chaleur retombe à 0.',
@@ -3414,8 +3414,8 @@ const HEROES = {
     starter: ['patte', 'patte', 'patte', 'patte', 'bouclier', 'bouclier', 'bouclier', 'bouclier', 'grondement', 'galet'],
     pitch: 'Un mur vivant qui cogne. Chaque <b>Attaque</b> fait gronder la terre jusqu’au <b>Séisme</b> ; garde ta <b>Garde</b> et <b>sonne</b> tes ennemis.', styles: ['Garde conservée (Ancrage)', 'Grondement et Séisme', 'Sonné : l’ennemi saute son tour'] },
   hana: { name: 'Hana', title: 'Prêtresse des fleurs', animal: 'Grue', hp: 65, k: '花', color: '#f0a3bd', relic: 'grainemere',
-    starter: ['eventail', 'eventail', 'eventail', 'eventail', 'voile', 'voile', 'voile', 'voile', 'semis', 'eclosion'],
-    pitch: 'Stratège patiente. Plante des <b>Bourgeons</b> sur tes ennemis, laisse-les pousser, puis fais-les <b>éclore</b>.', styles: ['Bourgeons qui poussent', 'Éclosions explosives', 'Soins et eau'] },
+    starter: ['eventail', 'eventail', 'eventail', 'graine', 'voile', 'voile', 'voile', 'voile', 'semis', 'eclosion'],
+    pitch: 'Stratège patiente. Plante des <b>Bourgeons</b> sur tes ennemis, laisse-les pousser, puis fais-les <b>éclore</b> pour blesser et te protéger.', styles: ['Bourgeons qui poussent', 'Éclosions explosives', 'Soins et eau'] },
   hiko: { name: 'Hiko', title: 'Moine du feu', animal: 'Panda roux', hp: 68, k: '火', color: '#ff7a3c', relic: 'lanternerouge',
     starter: ['poing', 'poing', 'poing', 'poing', 'paume', 'paume', 'paume', 'paume', 'souffle', 'refroidir'],
     pitch: 'Tout ou rien. Embrase tes ennemis de <b>Brûlure</b> et fais monter la <b>Chaleur</b> jusqu’à la <b>Surchauffe</b>.', styles: ['Brûlure qui ronge les ennemis', 'Chaleur et Surchauffe ×2', 'Combos de poings'] },
@@ -4720,7 +4720,7 @@ function quake() {
 }
 /* Hana */
 function plant(e, n) { if (!e || e.hp <= 0 || n <= 0) return; if (has('potterre')) n += 1; e.buds = Math.min(10, e.buds + n); fxQ.push({ k: 'buds', uid: e.uid, n }); }
-function takeBuds(e) { if (!e) return 0; const n = e.buds; e.buds = 0; if (n) fxQ.push({ k: 'bloom', uid: e.uid, n }); if (n && has('ombrelle')) heal(2); if (n && G.powers.cerisier) { G.block += n * G.powers.cerisier; fxQ.push({ k: 'pblock', n: n * G.powers.cerisier }); } if (n && G.powers.eternal && e.hp > 0) plant(e, 2 * G.powers.eternal); return n; }
+function takeBuds(e) { if (!e) return 0; const n = e.buds; e.buds = 0; if (n) fxQ.push({ k: 'bloom', uid: e.uid, n }); if (n && has('ombrelle')) heal(2); if (n) { const b = Math.ceil(n / 2) + n * (G.powers.cerisier || 0); G.block += b; fxQ.push({ k: 'pblock', n: b }); } /* v212 : éclore protège Hana, 1 Garde pour 2 Bourgeons (arrondi au-dessus) */ if (n && G.powers.eternal && e.hp > 0) plant(e, 2 * G.powers.eternal); return n; }
 const allBuds = () => (G && G.enemies ? alive().reduce((t, e) => t + e.buds, 0) : 0);
 function growBuds() {
   const g = 1 + (G.powers.mille || 0);
@@ -5287,7 +5287,7 @@ const KW_EN = {
   'Grondement': ['Rumble', 'Gauge of 8. Each Attack card Wawa plays gives <b>+1</b> Rumble. When full: Quake, then it starts over from zero.'],
   'Séisme': ['Quake', 'Deals 10 damage and 1 Dazed to all enemies.'],
   'Bourgeon': ['Bud', 'Placed on an enemy. Grows +1 at the start of each of your turns. At 10, it blooms by itself: 3 damage per Bud.'],
-  'Éclore': ['Bloom', 'Consumes an enemy’s Buds for an effect per Bud.'],
+  'Éclore': ['Bloom', 'Consumes an enemy’s Buds for an effect per Bud. Also gives 1 Guard per 2 Buds (rounded up).'],
   'Feu': ['Fire', 'Fire card: gain Heat, and hit +1 for every 2 Heat.'],
   'Chaleur': ['Heat', 'Gauge of 10. When full: Overheat.'],
   'Surchauffe': ['Overheat', 'Your attacks deal ×2 and the Burn you apply is doubled, until the end of your next turn. Then you take 6 damage and Heat drops to 0.'],
@@ -5305,7 +5305,7 @@ const trWords = s => { if (LANG !== 'en' || typeof s !== 'string') return s; for
 i18nObj(HEROES, {
   kaze: { title: 'Guardian of the Wind', animal: 'Cheetah', pitch: 'Fast and explosive. Chain your hits to cover your prey in <b>Cuts</b>, then finish it off.', styles: ['Momentum and multi-hits', 'Cuts then Coup de Grâce', 'Mark and Seasons'] },
   wawa: { title: 'Guardian of the Earth', animal: 'Bear', pitch: 'A living wall that hits back. Every <b>Attack</b> makes the earth rumble until the <b>Quake</b>; keep your <b>Guard</b> and <b>daze</b> your enemies.', styles: ['Guard you keep (Anchor)', 'Rumble and Quake', 'Dazed: the enemy skips its turn'] },
-  hana: { title: 'Priestess of Flowers', animal: 'Crane', pitch: 'A patient strategist. Plant <b>Buds</b> on your enemies, let them grow, then make them <b>bloom</b>.', styles: ['Growing Buds', 'Explosive blooms', 'Healing and water'] },
+  hana: { title: 'Priestess of Flowers', animal: 'Crane', pitch: 'A patient strategist. Plant <b>Buds</b> on your enemies, let them grow, then make them <b>bloom</b> to deal damage and shield yourself.', styles: ['Growing Buds', 'Explosive blooms', 'Healing and water'] },
   hiko: { title: 'Fire Monk', animal: 'Red panda', pitch: 'All or nothing. Set your enemies ablaze with <b>Burn</b> and raise your <b>Heat</b> until you <b>Overheat</b>.', styles: ['Burn that eats enemies away', 'Heat and Overheat ×2', 'Fist combos'] },
 }, ['title', 'animal', 'pitch', 'styles']);
 
@@ -8841,7 +8841,7 @@ function heroProgHTML(h) {
 }
 function collHTML() {
   const H = HEROES[G.coll]; const ids = Object.keys(CARDS).filter(id => CARDS[id].hero === G.coll && !CARDS[id].up && RAR_NAMES[CARDS[id].rar]);
-  const sig = (LANG === 'en' ? { kaze: 'Momentum, Gust, Mark and <b>Cuts</b>: quick hits pile up, finishers cash them in.', wawa: 'Guard, Anchor, Rumble/Quake and <b>Dazed</b>: 3 Dazed and the enemy skips its turn.', hana: 'Plant <b>Buds</b> on enemies: they grow every turn and bloom into damage.', hiko: 'Heat, Overheat and <b>Burn</b>: fire eats away at enemies on each of their actions.' } : { kaze: 'Élan, Rafale, Marque et <b>Entailles</b> : les coups rapides s’accumulent, les finitions les encaissent.', wawa: 'Garde, Ancrage, Grondement/Séisme et <b>Sonné</b> : 3 Sonné et l’ennemi saute son tour.', hana: 'Plante des <b>Bourgeons</b> sur les ennemis : ils poussent chaque tour et éclosent en dégâts.', hiko: 'Chaleur, Surchauffe et <b>Brûlure</b> : le feu ronge les ennemis à chacune de leurs actions.' })[G.coll] || '';
+  const sig = (LANG === 'en' ? { kaze: 'Momentum, Gust, Mark and <b>Cuts</b>: quick hits pile up, finishers cash them in.', wawa: 'Guard, Anchor, Rumble/Quake and <b>Dazed</b>: 3 Dazed and the enemy skips its turn.', hana: 'Plant <b>Buds</b> on enemies: they grow every turn, then bloom into damage and a little Guard.', hiko: 'Heat, Overheat and <b>Burn</b>: fire eats away at enemies on each of their actions.' } : { kaze: 'Élan, Rafale, Marque et <b>Entailles</b> : les coups rapides s’accumulent, les finitions les encaissent.', wawa: 'Garde, Ancrage, Grondement/Séisme et <b>Sonné</b> : 3 Sonné et l’ennemi saute son tour.', hana: 'Plante des <b>Bourgeons</b> sur les ennemis : ils poussent chaque tour, puis éclosent en dégâts et un peu de Garde.', hiko: 'Chaleur, Surchauffe et <b>Brûlure</b> : le feu ronge les ennemis à chacune de leurs actions.' })[G.coll] || '';
   return `<div class="deckview coll"><div class="dhead"><b>${TR(`Cartes de ${H.name}`, `${H.name}'s cards`)}</b><span>${ids.length} ${TR('cartes', 'cards')} · ${sig}</span><button class="cta ghost" data-act="coll-close">${TR('Fermer', 'Close')}</button></div>${heroProgHTML(G.coll)}
     ${['b', 'c', 'u', 'r', 'l'].map(r => { const L = ids.filter(id => CARDS[id].rar === r).sort((a, b) => CARDS[a].cost - CARDS[b].cost); return L.length ? `<h4 class="rarh">${RAR_NAMES[r]} (${L.length})</h4><div class="dgrid">${L.map(id => `<button class="dcard${cardLocked(id) ? ' lockedc' : ''}" data-act="noop" data-cid="${id}">${cardHTML(id, '', true)}${cardLevel(id) ? `<span class="lvbadge">${cardLocked(id) ? ICON.lock + ' ' : ''}${TR('Niveau', 'Level')} ${cardLevel(id)}</span>` : ''}</button>`).join('')}</div>` : ''; }).join('')}</div>`;
 }
