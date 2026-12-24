@@ -1160,6 +1160,18 @@ body.lvon .menubtn{visibility:hidden}
 .jr-card ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
 .jr-card li{font-size:13px;color:var(--paper-2);line-height:1.3}.jr-card li em{font-style:normal;font-weight:800;color:var(--hc);margin-right:6px}
 .jr-card.unseen{opacity:.55}.jr-card.unseen .jr-k{background:#2a2420;box-shadow:inset 0 0 0 1.5px #ffffff33}.jr-card.unseen small{color:var(--paper-2)}
+/* v205 : jeu des masques */
+.maskchip{position:absolute;left:64px;top:98px;width:300px;z-index:11;padding:8px 12px;border-radius:10px;background:#140d09e6;border:2px solid var(--mc);display:flex;flex-direction:column;gap:6px;pointer-events:none;box-shadow:0 6px 16px #000a}
+.maskchip>div{display:flex;gap:10px;align-items:center}
+.maskchip i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:normal 24px var(--brush,serif);color:#fff3dc;background:var(--mc);border:2px solid #000}
+.maskchip span{font-size:13px;line-height:1.3;color:#f3e6cf}.maskchip b{display:block;color:#ffe2b0;font-size:14px}
+.maskchip em{font-style:normal;font-weight:700;font-size:13px;color:#ffd65a}
+.maskchip.crack{border-style:dashed}.maskchip.broken{filter:grayscale(1);opacity:.65}
+.card.maskbad .frame{box-shadow:0 0 0 4px #ff3a2a,0 0 18px #ff3a2a}
+.card .mtag{position:absolute;left:-6px;top:-24px;background:#d2281c;color:#fff;font-weight:900;font-size:11px;letter-spacing:.08em;padding:2px 8px;border:2px solid #000;border-radius:3px;transform:rotate(-5deg);z-index:3}
+.endturn.maskend{box-shadow:0 0 0 4px #ff3a2a,0 0 18px #ff3a2a}
+.choices.two{display:grid;grid-template-columns:1fr 1fr;width:680px}.choices.two .choice{min-width:0;max-width:none;padding:11px 16px;font-size:14px}.choices.two .choice b{font-size:18px}
+.mnode .evnm{font:700 12px/1.15 system-ui,sans-serif;letter-spacing:0;color:#fff;width:116px;white-space:normal;text-align:center;margin-top:4px;padding:2px 4px;background:#140d09d9;border-radius:6px;z-index:3}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -3710,7 +3722,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v204';
+const BUILD_TAG = 'v205';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3893,7 +3905,27 @@ const EVENTS = [
       { label: TR('Méditer sur le tatami', 'Meditate on the tatami'), desc: TR('Laisse partir une mauvaise habitude : retire une carte de ton deck.', 'Let go of a bad habit: remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
       { label: h === 'hiko' ? TR('Défier ton maître', 'Challenge your master') : TR('Défier le vieux maître', 'Challenge the old master'), desc: (h === 'hiko' ? TR('Combat d’élite contre Maître Enkō. Il te reconnaît : +2 Chaleur au début du combat. ', 'Elite fight against Master Enkō. He recognizes you: +2 Heat at the start of the fight. ') : TR('Combat d’élite contre l’esprit du maître. ', 'Elite fight against the master’s spirit. ')) + TR('Victoire : plus de chances de cartes rares et légendaires.', 'Victory: better odds of rare and legendary cards.'),
         go: () => { G.masterFight = 1; if (h === 'hiko') G.jizoBoon = { heat: 2, dojo: 1 }; storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: h === 'hiko' ? TR('Il se lève, salue, le poing dans la paume. « Montre-moi ce que la forêt t’a appris depuis que tu es parti. Et ne retiens pas tes coups : moi, je ne retiendrai pas les miens. »', 'He rises and bows, fist in palm. “Show me what the forest has taught you since you left. And don’t hold back your blows: I won’t hold back mine.”') : TR('Le vieux moine saisit son bâton. « Un visiteur… Voyons si tes coups valent mieux que tes manières. »', 'The old monk grabs his staff. “A visitor… Let us see if your blows are better than your manners.”'), pic: '<span class="stk">師</span>', col: '#9fc7d9' }]); startFight(['maitre'], TR('Le dojo abandonné', 'The Abandoned Dojo'), 'elite'); return null; } }]; } }, /* v196 (Mehdi, 24/12) */
-  /* v204 (Mehdi, 24/12) : la fête des lanternes (e3) ; « Danser » = idée d'Hélène (bénédiction propre au Gardien pour le prochain combat ; Wawa : jauge à 6/8, choix de Mehdi) ; roseaux : 2/4/6/8 PV selon la difficulté (Kaze : rien) */
+  /* v205 (Mehdi, 24/12) : le marché de nuit des yōkai (e3) ; prix élevés demandés par Mehdi, jeu des masques = un rôle à tenir au prochain combat */
+  { id: 'marche', k: '面', get title() { return TR('Le marché de nuit des yōkai', 'The Yōkai Night Market'); }, get text() { const sb = G.event && G.event.sub;
+      if (sb === 'duo2') return TR(`Kaze porte déjà un masque : ${MASKS[G.event.m1].n}. Lequel pour le second ? Il faudra tenir les deux rôles.`, `Kaze already wears one mask: ${MASKS[G.event.m1].n}. Which one for the second? Both roles must be held.`);
+      if (sb) return TR('Le yōkai sans visage décroche ses masques. « Choisis un rôle. Tiens-le pendant tout ton prochain combat, et je double ta mise. Trahis-le, et elle est à moi. »', 'The faceless yōkai takes down his masks. “Choose a role. Hold it through your whole next fight, and I double your stake. Betray it, and it is mine.”');
+      return TR('Entre deux troncs, une ruelle de lanternes bleues qui n’existait pas hier. Des yōkai y tiennent boutique : une femme au long cou échange des cartes, une vieille ombrelle à un œil vend des rumeurs, et un être sans visage propose des masques. Ici, rien n’est bon marché.', 'Between two trunks, an alley of blue lanterns that was not there yesterday. Yōkai keep shop here: a long-necked woman trades cards, an old one-eyed umbrella sells rumors, and a faceless being offers masks. Nothing is cheap here.'); },
+    choices: () => { const h = G.hero, sb = G.event && G.event.sub;
+      const back = { label: TR('Se raviser', 'Think better of it'), desc: TR('Garde tes graines et reviens aux étals.', 'Keep your seeds and go back to the stalls.'), go: () => { G.event.sub = null; render(); return null; } };
+      if (sb) return G.event.masks.filter(id => id !== (sb === 'duo2' ? G.event.m1 : '')).map(id => ({ label: MASKS[id].k + ' ' + MASKS[id].n, desc: MASKS[id].r + (sb === 'duo' ? '' : TR(` Gain : ${maskWin(sb === 'duo2' ? [G.event.m1, id] : [id])} graines.`, ` Prize: ${maskWin(sb === 'duo2' ? [G.event.m1, id] : [id])} seeds.`)),
+        go: () => { if (sb === 'duo') { G.event.m1 = id; G.event.sub = 'duo2'; render(); return null; } return maskWear(sb === 'duo2' ? [G.event.m1, id] : [id]); } })).concat([back]);
+      const open = s => () => { G.event.masks = G.event.masks || maskDraw(); G.event.sub = s; render(); return null; };
+      const poor = TR(`Il te faut ${MASK_STAKE} graines.`, `You need ${MASK_STAKE} seeds.`), can = G.gold >= MASK_STAKE;
+      const one = { hana: [TR('Voir sous les masques', 'See beneath the masks'), TR('Hana choisit parmi les 5 masques au lieu de 3.', 'Hana chooses among all 5 masks instead of 3.')], hiko: [TR('Garder son calme', 'Keep your calm'), TR('La discipline de Hiko lui pardonne une erreur de rôle.', 'Hiko’s discipline forgives him one mistake.')] }[h] || [TR('Porter un masque', 'Wear a mask'), ''];
+      const rp = ykCut(90), nr = rumorNodes().filter(id => !rumorAt(id)).length, trade = G.deck.some(ykOk), w = h === 'wawa';
+      return [
+        { label: one[0], ok: can, desc: can ? TR(`Mise ${MASK_STAKE} graines sur un rôle à tenir au prochain combat. `, `Stake ${MASK_STAKE} seeds on a role to hold in your next fight. `) + one[1] + TR(' Ouvre un 2e choix.', ' Opens a second choice.') : poor, go: open('mask') }]
+        .concat(h === 'kaze' ? [{ label: TR('Porter deux masques', 'Wear two masks'), ok: can, desc: can ? TR(`Même mise, deux rôles à tenir à la fois : jusqu’à ${maskWin(['oni', 'renard'])} graines. Ouvre un 2e choix.`, `Same stake, two roles to hold at once: up to ${maskWin(['oni', 'renard'])} seeds. Opens a second choice.`) : poor, go: open('duo') }] : [])
+        .concat([
+        { label: w ? TR('Marchander une carte', 'Haggle for a card') : TR('Échanger une carte', 'Trade a card'), ok: trade, desc: trade ? TR(`Donne une carte, choisis-en une parmi trois de la rareté au-dessus : ${ykCut(80)} (peu commune), ${ykCut(120)} (rare) ou ${ykCut(180)} graines (légendaire).`, `Give a card, choose one out of three of the next rarity: ${ykCut(80)} (uncommon), ${ykCut(120)} (rare) or ${ykCut(180)} seeds (legendary).`) + (w ? TR(' Wawa croise les bras : −20 %.', ' Wawa crosses his arms: 20% off.') : '') : TR(`Il te faut au moins ${ykCut(80)} graines et une carte à échanger.`, `You need at least ${ykCut(80)} seeds and a card to trade.`), go: () => { openDeck('yokai', 'map'); return null; } },
+        { label: w ? TR('Marchander une rumeur', 'Haggle for a rumor') : TR('Acheter une rumeur', 'Buy a rumor'), ok: nr > 0 && G.gold >= rp, desc: !nr ? TR('Plus aucun Mystère devant toi dans cet acte.', 'No more Mysteries ahead of you in this act.') : G.gold < rp ? TR(`Il te faut ${rp} graines.`, `You need ${rp} seeds.`) : TR(`${rp} graines. Les Mystères encore devant toi dans cet acte affichent leur nom sur la carte.`, `${rp} seeds. The Mysteries still ahead of you in this act show their names on the map.`) + (w ? TR(' Wawa croise les bras : −20 %.', ' Wawa crosses his arms: 20% off.') : ''), go: () => { G.gold -= rp; rumorBuy(); return TR('La vieille ombrelle se penche, sa langue te chatouille l’oreille, et elle te raconte tout ce qui t’attend. Les noms des Mystères s’inscrivent sur ta carte.', 'The old umbrella leans in, her tongue tickling your ear, and tells you everything that awaits. The names of the Mysteries write themselves on your map.'); } },
+        { label: TR('Repartir', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu quittes la ruelle. Quand tu te retournes, il n’y a plus que deux vieux troncs et un peu de brume.', 'You leave the alley. When you look back, there are only two old trunks and a little mist.') }]); } },
+  /* v204 (Mehdi, 24/12) : la fête des lanternes (e6) ; « Danser » = idée d'Hélène (bénédiction propre au Gardien pour le prochain combat ; Wawa : jauge à 6/8, choix de Mehdi) ; roseaux : 2/4/6/8 PV selon la difficulté (Kaze : rien) */
   { id: 'lanternes', k: '灯', get title() { return TR('La fête des lanternes', 'The Lantern Festival'); }, get text() { const sb = G.event && G.event.sub;
       if (sb === 'wish') return TR('La marchande te tend un pinceau. Hana trempe le bout de son aile dans l’encre et réfléchit : quel vœu écrire sur le papier ?', 'The vendor hands you a brush. Hana dips the tip of her wing in the ink and thinks: which wish to write on the paper?');
       if (sb === 'follow') return TR('Au bout des roseaux, la lanterne s’est posée sur l’eau. Sous le papier froissé, un tout petit esprit de lanterne pleure : il s’est perdu loin de la fête.', 'At the end of the reeds, the lantern has settled on the water. Under the crumpled paper, a tiny lantern spirit is crying: it got lost far from the festival.');
@@ -4107,6 +4139,58 @@ const TORTUE_RIDDLES = {
 };
 const tortueRiddle = () => TORTUE_RIDDLES[(G && G.diff) || DIFF] || TORTUE_RIDDLES.normal;
 function tortueReward(t) { heal(12); storyShow([{ name: TR('La vieille tortue', 'The Old Turtle'), text: t + ' ' + TR('(+12 PV)', '(+12 HP)'), pic: '<span class="stk">亀</span>', col: '#7fb07a' }]); offerCards(3, 'event', TR('Le cadeau de la tortue', 'The Turtle’s Gift')); return null; }
+/* v205 (Mehdi, 24/12) : le marché de nuit des yōkai (e3) */
+const MASK_STAKE = 100;
+const MASKS = {
+  renard: { k: '狐', col: '#e08a3c', get n() { return TR('Masque du renard', 'Fox Mask'); }, get r() { return TR('Jamais deux cartes du même type à la suite.', 'Never two cards of the same type in a row.'); } },
+  oni:    { k: '鬼', col: '#d2402e', get n() { return TR('Masque de l’oni', 'Oni Mask'); }, get r() { return TR('Ne joue aucune carte de Garde.', 'Play no Guard cards.'); } },
+  tanuki: { k: '狸', col: '#a98052', get n() { return TR('Masque du tanuki', 'Tanuki Mask'); }, get r() { return TR('Finis chaque tour avec 0 Sève.', 'End every turn with 0 Sap.'); } },
+  tengu:  { k: '天', col: '#c0476e', get n() { return TR('Masque du tengu', 'Tengu Mask'); }, get r() { return G && G.hero === 'hiko' ? TR('Gagne en 5 tours (6 avec le pardon de Hiko).', 'Win within 5 turns (6 with Hiko’s pardon).') : TR('Gagne en 5 tours maximum.', 'Win within 5 turns.'); } },
+  vide:   { k: '無', col: '#b9c2cc', get n() { return TR('Masque sans visage', 'Faceless Mask'); }, get r() { return G && G.hero === 'hiko' ? TR('Intentions ennemies cachées, sauf au 1er tour.', 'Enemy intents hidden, except on turn 1.') : TR('Les intentions des ennemis sont cachées.', 'Enemy intents are hidden.'); } } };
+const maskWin = L => L.length > 1 ? (L.includes('vide') ? 280 : 400) : L[0] === 'vide' ? 160 : 220; /* le masque sans visage ne peut pas être raté */
+const maskOn = id => !!(G && G.mask && G.mask.on && !G.mask.broken && G.mask.L.includes(id));
+const maskHides = () => maskOn('vide') && !(G.hero === 'hiko' && G.turn === 1);
+/* cette carte ferait-elle une erreur de rôle ? */
+const maskBad = d => (maskOn('oni') && d.type === 'def') || (maskOn('renard') && G.mask.last === d.type);
+function maskErr(why) {
+  const m = G.mask; if (!m || !m.on || m.broken) return;
+  if (m.lives > 0) { m.lives--; m.crack = 1; toast(TR(`${why} Le masque se <b>fissure</b> : Hiko garde son calme, mais plus d’erreur permise.`, `${why} The mask <b>cracks</b>: Hiko keeps his calm, but no more mistakes allowed.`)); fxQ.push({ k: 'pbuff', s: TR('Masque fissuré', 'Mask cracked') }); return; }
+  m.broken = 1; toast(TR(`${why} Le masque se <b>brise</b> : ta mise est perdue.`, `${why} The mask <b>shatters</b>: your stake is lost.`)); fxQ.push({ k: 'pbuff', s: TR('Masque brisé', 'Mask shattered') });
+}
+function maskCard(d) { if (!G.mask || !G.mask.on) return; if (maskBad(d)) maskErr(d.type === 'def' && maskOn('oni') ? TR('Une carte de Garde !', 'A Guard card!') : TR('Deux cartes du même type !', 'Two cards of the same type!')); G.mask.last = d.type; }
+function maskEnd() { if (maskOn('tanuki') && G.energy > 0 && alive().length) maskErr(TR('Il te reste de la Sève !', 'You still have Sap left!')); }
+function maskTurn() { if (!G.mask || !G.mask.on) return; G.mask.last = null; if (maskOn('tengu') && G.turn > 5) maskErr(TR('Le combat dure trop longtemps !', 'The fight is taking too long!')); }
+function maskAfterFight() {
+  const m = G.mask; if (!m || !m.on) return; G.mask = null; if (m.broken) return;
+  G.gold += m.win; sfx('graines'); toast(TR(`Rôle tenu ! Le yōkai sans visage te rend le masque… et <b>${m.win} graines</b>.`, `Role held! The faceless yōkai pays you <b>${m.win} seeds</b>.`));
+}
+function maskHTML() {
+  const m = G.mask; if (!m || !m.on) return '';
+  return `<div class="maskchip${m.broken ? ' broken' : m.crack ? ' crack' : ''}" style="--mc:${MASKS[m.L[0]].col}">${m.L.map(id => { const M = MASKS[id]; return `<div><i style="--mc:${M.col}">${M.k}</i><span><b>${M.n}</b>${m.broken ? TR('Brisé, mise perdue.', 'Shattered, stake lost.') : M.r + (id === 'tengu' ? TR(` Tour ${G.turn}.`, ` Turn ${G.turn}.`) : '')}</span></div>`; }).join('')}${m.broken ? '' : `<em>${m.lives ? TR('1 erreur pardonnée · ', '1 mistake forgiven · ') : m.crack ? TR('Fissuré · ', 'Cracked · ') : ''}+${m.win} ${TR('graines', 'seeds')}</em>`}</div>`;
+}
+function maskWear(L) {
+  G.gold -= MASK_STAKE; G.mask = { L, win: maskWin(L), lives: G.hero === 'hiko' && L[0] !== 'vide' ? 1 : 0 };
+  const names = L.map(id => MASKS[id].n).join(TR(' et ', ' and '));
+  return TR(`Tu poses ${MASK_STAKE} graines sur le comptoir et tu enfiles : ${names}. « Tiens ton rôle jusqu’au bout du prochain combat, » souffle le yōkai sans visage, « et je te rendrai ${maskWin(L)} graines. »`, `You put ${MASK_STAKE} seeds on the counter and slip on: ${names}. “Hold your role through the next fight,” whispers the faceless yōkai, “and I will pay you ${maskWin(L)} seeds.”`);
+}
+function maskDraw() { const L = Object.keys(MASKS); for (let i = L.length - 1; i > 0; i--) { const j = rnd(0, i); [L[i], L[j]] = [L[j], L[i]]; } return G.hero === 'hana' ? L : L.slice(0, 3); }
+/* échange d'une carte contre une de la rareté au-dessus (les cartes de départ comptent comme communes) */
+const YK_UP = { b: ['yku', 80], c: ['yku', 80], u: ['rare', 120], r: ['legend', 180] };
+const ykCut = n => G.hero === 'wawa' ? Math.round(n * .8) : n;
+const ykPrice = id => { const u = CARDS[id] && CARDS[id].type !== 'cur' && YK_UP[CARDS[id].rar]; return u ? ykCut(u[1]) : 0; };
+const ykOk = id => ykPrice(id) > 0 && ykPrice(id) <= G.gold;
+function ykTrade(i) {
+  const id = G.deck[i]; if (!id || !ykOk(id)) return; const kind = YK_UP[CARDS[id].rar][0];
+  G.gold -= ykPrice(id); G.deck.splice(i, 1); G.overlay = null; offerCards(3, kind, TR('L’échange du yōkai', 'The Yōkai’s Trade'));
+}
+/* rumeur : les Mystères encore devant toi sont tirés d'avance et nommés sur la carte */
+function evPool(skip) { const fit = e => (e.act == null || e.act === (G.act || 0)) && (!e.boss || e.boss === bossKey()), seen = G.seen || []; return EVENTS.filter(e => fit(e) && !seen.includes(e.id) && !(skip || []).includes(e.id)); }
+function rumorNodes() {
+  const N = G.map.nodes, out = [], done = {}, go = id => { if (done[id]) return; done[id] = 1; const n = N[id]; if (!n) return; if (n.type === 'event') out.push(id); n.next.forEach(go); };
+  if (N[G.map.cur]) N[G.map.cur].next.forEach(go); return out;
+}
+function rumorBuy() { const P = {}, used = []; rumorNodes().forEach(id => { const L = evPool(used); if (!L.length) return; const e = L[rnd(0, L.length - 1)]; used.push(e.id); P[id] = e.id; }); G.rumor = { act: G.act || 0, P }; }
+const rumorAt = id => { const e = G.rumor && G.rumor.act === (G.act || 0) && G.rumor.P[id]; return e ? EVENTS.find(x => x.id === e) : null; };
 /* v204 : fête des lanternes */
 const lanternReeds = () => G.hero === 'kaze' ? 0 : 2 * (1 + Math.max(0, ['facile', 'normal', 'difficile', 'cauchemar'].indexOf((G && G.diff) || DIFF)));
 function lanternWishes() { return [
@@ -4184,7 +4268,7 @@ function moonTrade(r) {
   return TR(`${RELICS[r].name} disparaît dans la lumière rousse. À sa place brille : ${RELICS[n].name}.`, `${RELICS[r].name} vanishes in the russet light. In its place shines: ${RELICS[n].name}.`);
 }
 /* v109 (choix de Mehdi) : les légendaires peuvent sortir partout mais rarement (4e valeur = reste à 100) ; après un boss d'acte, toujours des légendaires. */
-const RARW = { dojo: [15, 40, 35, 10], normal: [60, 34, 5.5, 0.5], elite: [40, 40, 17, 3], rare: [0, 0, 100, 0], legend: [0, 0, 0, 100], event: [45, 40, 13, 2], shop: [50, 36, 11, 3] };
+const RARW = { yku: [0, 100, 0, 0], dojo: [15, 40, 35, 10], normal: [60, 34, 5.5, 0.5], elite: [40, 40, 17, 3], rare: [0, 0, 100, 0], legend: [0, 0, 0, 100], event: [45, 40, 13, 2], shop: [50, 36, 11, 3] };
 const hasLegend = () => poolFor(G.hero).some(id => CARDS[id].rar === 'l');
 function rollCards(n, kind) {
   const pool = poolFor(G.hero); const out = [];
@@ -4421,6 +4505,7 @@ function startFight(keys, name, kind) {
   if (G.seedHeat) { G.heat += G.seedHeat; fxQ.push({ k: 'pbuff', s: TR(`Graine brûlante : +${G.seedHeat} Chaleur`, `Burning seed: +${G.seedHeat} Heat`) }); G.seedHeat = 0; } /* v196 */
   if (G.dreamEmber && G.hero === 'hiko') { G.heat += 1; fxQ.push({ k: 'pbuff', s: TR('Braise de l’automate : +1 Chaleur', 'Automaton’s ember: +1 Heat') }); } /* v195 */
   if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: b.dojo ? TR(`Maître Enkō : +${b.heat} Chaleur`, `Master Enkō: +${b.heat} Heat`) : b.src ? TR(`Source de sève : +${b.heat} Chaleur`, `Sap Spring: +${b.heat} Heat`) : TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
+  if (G.mask) { G.mask.on = 1; G.mask.last = null; } /* v205 : jeu des masques */
   G.lanternNow = 0; if (G.lanternDance) { G.lanternDance = 0; const h = G.hero; if (h === 'kaze') G.lanternNow = 1; else if (h === 'wawa') G.rumble = Math.max(G.rumble, 6); else if (h === 'hana') alive().forEach(e => plant(e, 3)); else if (h === 'hiko') G.heat += 5; fxQ.push({ k: 'pbuff', s: TR('Danse des lanternes', 'Lantern dance') }); } /* v204 */
   if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * (G.boarWait ? .7 : .85)); } /* v192 : .7 si on a attendu la mère */
@@ -4433,6 +4518,7 @@ function startFight(keys, name, kind) {
 function startTurn() {
   G.turn++; if (G.turn > 1 && G.halfCost > 0) G.halfCost--;
   if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.rafN = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
+  maskTurn(); /* v205 */
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (G.turn === 1 && G.monkeyCall) { G.monkeyCall = 0; hint(TR('<b>La forêt n’oublie pas</b> : les macaques à qui tu as volé les kakis viennent prêter main-forte à l’élite !', '<b>The forest does not forget</b>: the macaques whose persimmons you stole have come to help the elite!')); }
   if (G.turn === 1 && G.lanternNow) hint(TR('La danse des lanternes : tes <b>3 premières cartes</b> de ce tour sont des <b>Rafales</b>.', 'The lantern dance: your <b>first 3 cards</b> this turn are <b>Gusts</b>.'));
@@ -7968,6 +8054,7 @@ async function playCardInner(i, targetUid) {
   if (!rafale && G.powers.kami > 0 && baseId(card.id) !== 'soufflekami') { G.powers.kami--; rafale = true; }
   const ctx = { rafale, target, before: G.played - 1, last: G.hand.length === 0, d, id: card.id, x: d.x ? xPaid + (d.up || 0) : 0 };
   spcOnPlay(card, d, ctx);
+  maskCard(d); /* v205 */
   hint(rafale ? TR('<b>Rafale !</b> Effets de la carte ×1,5.', '<b>Gust!</b> Card effects ×1.5.') : ''); render();
   if (rafale) { fxQ.push({ k: 'rafale' }); runFx(); }
   await sleep(240);
@@ -8007,6 +8094,7 @@ async function playCardInner(i, targetUid) {
 }
 async function endTurnInner() {
   if (G.phase !== 'player' || busy) return;
+  maskEnd(); /* v205 */
   busy = true; selected = null; sfx('tour'); G.lockTurn = null; G.dizzyNow = false; G.freeNext = 0; G.rustOil = 0; G.itemPop = null;
   const curses = G.hand.filter(c => c.id === 'echarde').length;
   if (curses) { loseHp(2 * curses); hint(TR('Les Échardes de rouille te blessent.', 'The Rust Splinters hurt you.')); }
@@ -8111,6 +8199,7 @@ function winFight0() {
   shroomAfterFight(); /* v192 */
   shadowAfterFight(); /* v195 */
   masterAfterFight(); /* v196 */
+  maskAfterFight(); /* v205 */
   if (G.fightKind === 'boss') {
     bossDown();
     if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); if (!G.daily) purifyTalk(); return; }
@@ -8161,7 +8250,7 @@ function enterNode0(id) {
   else if (n.type === 'elite') startFight(pick(ENC['elite' + (G.act || 0)]), TR('Repaire de l’élite', 'Elite\'s Lair'), 'elite');
   else if (n.type === 'boss') { startFight([bossKey()].concat((G.act || 0) === 0 && bossKey() === 'sanglier' && !G.boarFreed ? ['marcassin'] : []), bossPlace(), 'boss'); if (!G.daily) bossTalk(bossKey()); }
   else if (n.type === 'rest') { G.phase = 'rest'; render(); }
-  else if (n.type === 'event') { G.seen = G.seen || []; const fit = e => (e.act == null || e.act === (G.act || 0)) && (!e.boss || e.boss === bossKey()); let L = EVENTS.filter(e => fit(e) && !G.seen.includes(e.id)); if (!L.length) L = EVENTS.filter(e => fit(e) && e.act == null); const ev = pick(L); G.seen.push(ev.id); G.event = { id: ev.id, result: null }; jrnSeen(ev.id); G.phase = 'event'; render(); }
+  else if (n.type === 'event') { G.seen = G.seen || []; let L = evPool(); if (!L.length) L = EVENTS.filter(e => e.act == null && (!e.boss || e.boss === bossKey())); const ru = rumorAt(id); const ev = ru && !G.seen.includes(ru.id) ? ru : pick(L); G.seen.push(ev.id); G.event = { id: ev.id, result: null }; jrnSeen(ev.id); G.phase = 'event'; render(); }
   else if (n.type === 'shop') openShop();
   else if (n.type === 'treasure') { const r = randomRelic(); gainRelic(r); const g = Math.round(rnd(25, 40) * DF().gold); G.gold += g; G.treasure = { relic: r, gold: g, leg: hasLegend() && Math.random() < 0.15 }; G.phase = 'treasure'; render(); }
 }
@@ -8181,7 +8270,7 @@ function offerCards(n, kind, title) { G.reward = { cards: rollCards(n, kind), go
 function hint(t) { hintText = t; }
 function intentHTML(e) {
   const it = e.intent; if (!it || e.hp <= 0) return '';
-  if (has('masquebrume') && !it.stunned) return '<span class="fogI">?</span>';
+  if ((has('masquebrume') || maskHides()) && !it.stunned) return '<span class="fogI">?</span>';
   const p = [];
   if (it.spc) p.push(spcIntentHTML(e, it));
   if (it.stunned) p.push(`<span class="stunI">${TR('Étourdi', 'Stunned')}</span>`);
@@ -8251,7 +8340,7 @@ function cardHTML(id, extra = '', plain = false, attrs = '', hc = null) {
       <div class="type"><span class="tk">${TK[d.type]}</span>${TYPE[d.type]}${d.fire ? '<span class="fire">火</span>' : ''}</div>
       <div class="text ${d.small ? 'small' : ''}"><span>${d.text(ctx)}</span></div><span class="gem"></span></div>
     <div class="cost${!plain && costOf(d, hc) !== d.cost ? (hc && hc.rc != null ? ' dizzy' : ' halved') : hc && hc.rc != null ? ' dizzy' : ''}">${d.cost < 0 ? '✕' : d.x ? 'X' : plain ? d.cost : fmtN(costOf(d, hc))}</div>${hc && MECH.locked(d) ? '<span class="lockseal">封</span>' : ''}
-    ${extra.includes('rafale-next') ? `<span class="rtag">${TR('RAFALE', 'GUST')}</span>` : ''}
+    ${extra.includes('maskbad') ? `<span class="mtag">${TR('MASQUE', 'MASK')}</span>` : ''}${extra.includes('rafale-next') ? `<span class="rtag">${TR('RAFALE', 'GUST')}</span>` : ''}
   </div>`;
 }
 var GROUND = 492; var GROUND_Z = { racines: 492, bambous: 500, forge: 498, dojo: 536, b_sanglier: 520, b_gorille: 520, b_naja: 520, b_elephant: 520, b_mante: 520, b_lion: 520 };
@@ -8330,9 +8419,9 @@ function mapHTML() {
   const nodes = Object.values(N).map(n => {
     const p = nodePos(n), T = NODE[n.type];
     const cls = [n.type === 'boss' ? 'boss' : '', R.includes(n.id) ? 'can' : '', fox.includes(n.id) ? 'fox' : '', M.path.includes(n.id) ? 'done' : '', M.cur === n.id ? 'cur' : ''].join(' ');
-    const hid = DF().hidden && !DEV && !G.revealAll && n.type !== 'boss' && !M.path.includes(n.id) && (DF().hidden !== 'part' || cycHidden(G.act + '-' + n.id));
+    const hid = DF().hidden && !DEV && !G.revealAll && n.type !== 'boss' && !M.path.includes(n.id) && !rumorAt(n.id) && (DF().hidden !== 'part' || cycHidden(G.act + '-' + n.id));
     if (hid) return `<button class="mnode hidden ${cls}" data-act="node" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--nc:#6a6a80" aria-label="${TR('Case cachée dans la brume', 'Space hidden in the mist')}"><span class="hidk">霧</span></button>`;
-    return `<button class="mnode ${cls}" data-act="node" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--nc:${T.col}" aria-label="${n.type === 'boss' ? T.name + ' : ' + ENEMIES[bossKey()].name : T.name}">${NICON[n.type]}${n.type === 'boss' ? `<span class="bossnm">${ENEMIES[bossKey()].name}</span>` : ''}</button>`;
+    return `<button class="mnode ${cls}" data-act="node" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--nc:${T.col}" aria-label="${n.type === 'boss' ? T.name + ' : ' + ENEMIES[bossKey()].name : T.name}">${NICON[n.type]}${n.type === 'boss' ? `<span class="bossnm">${ENEMIES[bossKey()].name}</span>` : rumorAt(n.id) && !M.path.includes(n.id) ? `<span class="bossnm evnm">${rumorAt(n.id).title}</span>` : ''}</button>`;
   }).join('');
   const cur = M.cur ? nodePos(N[M.cur]) : null;
   const legend = (DF().hidden === 'part' && !DEV && !G.revealAll) ? `<span><i style="--nc:#6a6a80"><span class="hidk">霧</span></i>${TR('Brume du Cycle 10 : la moitié des cases est cachée', 'Cycle 10 mist: half of the spaces are hidden')}</span>` + Object.entries(NODE).map(([k, v]) => `<span><i style="--nc:${v.col}">${NICON[k]}</i>${v.name}</span>`).join('') : (DF().hidden && !DEV && !G.revealAll) ? `<span><i style="--nc:#6a6a80"><span class="hidk">霧</span></i>${TR('Mode Cauchemar : toutes les cases sont cachées dans la brume, sauf le boss', 'Nightmare mode: every space is hidden in the mist, except the boss')}</span>` : Object.entries(NODE).map(([k, v]) => `<span><i style="--nc:${v.col}">${NICON[k]}</i>${v.name}</span>`).join('');
@@ -8374,9 +8463,9 @@ function deckSortFn(a, b) {
 }
 function deckSortHTML() { return `<div class="dsort"><span>${TR('Trier', 'Sort')}</span>${[['type', TR('Type', 'Type')], ['cost', TR('Coût', 'Cost')], ['rar', TR('Rareté', 'Rarity')], ['name', TR('Nom', 'Name')], ['order', TR('Ajout', 'Added')]].map(([k, l]) => `<button class="${deckSort === k ? 'on' : ''}" data-act="deck-sort" data-k="${k}">${l}</button>`).join('')}</div>`; }
 function deckOverlayHTML() {
-  const O = G.overlay; const ids = G.deck.map((id, i) => [id, i]).filter(([id]) => O.mode === 'upgrade' || O.mode === 'up2' ? canUpgrade(id) : O.mode === 'dup' || O.mode === 'sell' ? CARDS[id].type !== 'cur' : O.mode === 'swap2' ? swapOk(id) : O.gift ? giftOk(id) : O.mode === 'burn' && G.hero === 'hana' ? !isFlowerCard(id) : true).sort(deckSortFn);
-  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : O.mode === 'sell' ? TR('Choisis une carte à vendre', 'Choose a card to sell') : O.mode === 'swap2' ? TR(`Choisis 2 cartes à échanger (${O.sel.length}/2)`, `Choose 2 cards to trade (${O.sel.length}/2)`) : O.mode === 'up2' ? TR(`Choisis 2 cartes à améliorer (${O.sel.length}/2)`, `Choose 2 cards to upgrade (${O.sel.length}/2)`) : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : O.mode === 'sell' ? TR('Ricanou rachète une carte par visite. +10 graines par amélioration.', 'Ricanou buys one card per visit. +10 seeds per upgrade.') : G.deck.length + TR(' cartes', ' cards')}</span>${deckSortHTML()}${pick2(O) && O.sel.length === 2 ? `<button class="cta" style="font-size:19px;padding:10px 22px" data-act="gn-swap">${O.mode === 'up2' ? TR('Améliorer', 'Upgrade') : TR('Échanger', 'Trade')}</button>` : ''}<button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
-    <div class="dgrid">${ids.map(([id, i]) => O.mode === 'upgrade' ? `<button class="dcard upc" data-act="deck-up" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}<span class="uplbl">${TR('Niveau', 'Level')} ${upLvl(id)}/2</span></button>` : `<button class="dcard${pick2(O) && O.sel.includes(i) ? ' gnsel' : ''}" data-act="${pick2(O) ? 'gn-sel' : O.mode === 'sell' ? 'deck-sell' : O.mode === 'remove' ? 'deck-pick' : O.mode === 'dup' ? 'deck-dup' : O.mode === 'burn' ? 'deck-burn' : 'noop'}" data-i="${i}" data-cid="${id}">${cardHTML(O.mode === 'up2' && O.sel.includes(i) ? upDef(id + '+') && id + '+' : id, '', true)}${O.mode === 'sell' ? `<span class="uplbl sellp">+${sellPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}</button>`).join('')}</div>${O.mode === 'upgrade' && O.pick != null ? upConfirmHTML(O.pick) : ''}</div>`;
+  const O = G.overlay; const ids = G.deck.map((id, i) => [id, i]).filter(([id]) => O.mode === 'upgrade' || O.mode === 'up2' ? canUpgrade(id) : O.mode === 'dup' || O.mode === 'sell' ? CARDS[id].type !== 'cur' : O.mode === 'swap2' ? swapOk(id) : O.gift ? giftOk(id) : O.mode === 'yokai' ? ykOk(id) : O.mode === 'burn' && G.hero === 'hana' ? !isFlowerCard(id) : true).sort(deckSortFn);
+  return `<div class="deckview"><div class="dhead"><b>${O.mode === 'remove' ? TR('Choisis une carte à retirer', 'Choose a card to remove') : O.mode === 'upgrade' ? TR('Choisis une carte à améliorer', 'Choose a card to upgrade') : O.mode === 'dup' ? TR(`Choisis une carte à copier (${O.left} restante${O.left > 1 ? 's' : ''})`, `Choose a card to copy (${O.left} left)`) : O.mode === 'yokai' ? TR('Choisis la carte que tu donnes', 'Choose the card you give away') : O.mode === 'burn' ? TR('Choisis une carte à jeter au feu', 'Choose a card to throw in the fire') : O.mode === 'sell' ? TR('Choisis une carte à vendre', 'Choose a card to sell') : O.mode === 'swap2' ? TR(`Choisis 2 cartes à échanger (${O.sel.length}/2)`, `Choose 2 cards to trade (${O.sel.length}/2)`) : O.mode === 'up2' ? TR(`Choisis 2 cartes à améliorer (${O.sel.length}/2)`, `Choose 2 cards to upgrade (${O.sel.length}/2)`) : TR('Ton deck', 'Your deck')}</b><span>${O.mode === 'upgrade' ? TR('Touche une carte pour voir son amélioration avant de valider', 'Tap a card to preview its upgrade before confirming') : O.mode === 'yokai' ? TR('Tu choisiras ensuite une carte de la rareté au-dessus.', 'You will then choose a card of the next rarity.') : O.mode === 'burn' ? TR('Commune 15 · Peu commune 35 · Rare 80 graines', 'Common 15 · Uncommon 35 · Rare 80 seeds') : O.mode === 'sell' ? TR('Ricanou rachète une carte par visite. +10 graines par amélioration.', 'Ricanou buys one card per visit. +10 seeds per upgrade.') : G.deck.length + TR(' cartes', ' cards')}</span>${deckSortHTML()}${pick2(O) && O.sel.length === 2 ? `<button class="cta" style="font-size:19px;padding:10px 22px" data-act="gn-swap">${O.mode === 'up2' ? TR('Améliorer', 'Upgrade') : TR('Échanger', 'Trade')}</button>` : ''}<button class="cta ghost" data-act="deck-close">${O.mode === 'dup' && O.left < 2 ? TR('Garder une seule copie', 'Keep a single copy') : O.mode !== 'view' ? TR('Annuler', 'Cancel') : TR('Fermer', 'Close')}</button></div>
+    <div class="dgrid">${ids.map(([id, i]) => O.mode === 'upgrade' ? `<button class="dcard upc" data-act="deck-up" data-i="${i}" data-cid="${id}">${cardHTML(id, '', true)}<span class="uplbl">${TR('Niveau', 'Level')} ${upLvl(id)}/2</span></button>` : `<button class="dcard${pick2(O) && O.sel.includes(i) ? ' gnsel' : ''}" data-act="${pick2(O) ? 'gn-sel' : O.mode === 'sell' ? 'deck-sell' : O.mode === 'remove' ? 'deck-pick' : O.mode === 'dup' ? 'deck-dup' : O.mode === 'yokai' ? 'deck-yokai' : O.mode === 'burn' ? 'deck-burn' : 'noop'}" data-i="${i}" data-cid="${id}">${cardHTML(O.mode === 'up2' && O.sel.includes(i) ? upDef(id + '+') && id + '+' : id, '', true)}${O.mode === 'yokai' ? `<span class="uplbl sellp">${ykPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}${O.mode === 'sell' ? `<span class="uplbl sellp">+${sellPrice(id)} ${TR('graines', 'seeds')}</span>` : ''}</button>`).join('')}</div>${O.mode === 'upgrade' && O.pick != null ? upConfirmHTML(O.pick) : ''}</div>`;
 }
 function upConfirmHTML(i) {
   const id = G.deck[i], nid = G.overlay && G.overlay.max ? maxUpId(id) : id + '+'; upDef(nid); /* v196 : niveau max au forgeron */
@@ -8499,7 +8588,7 @@ function render() {
     const ev = EVENTS.find(e => e.id === G.event.id);
     const ch = ev.choices();
     html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
-      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
+      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${ev.id === 'marche' ? ' two' : ''}">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
   } else if (ph === 'shop') {
     const S = G.shop;
     html = topbar(TR('Boutique de Ricanou', 'Ricanou\'s Shop')) + `<div class="merchant">${artHyene()}<div class="bubble">${S.line}</div></div><div class="veil shop"><div class="bigtitle sm">Ricanou<small>${TR('la hyène marchande', 'the merchant hyena')}</small></div>
@@ -8525,7 +8614,7 @@ function render() {
     const nextRaf = G.phase === 'player' && (G.played % 3 === 2 || G.powers.kami > 0 || !!G.powers.storm);
     const handHTML = G.hand.map((c, i) => {
       const d = CARDS[c.id]; const L = hl[i];
-      const cls = [(d.cost < 0 || costOf(d, c) > G.energy || G.phase !== 'player' || MECH.locked(d)) ? 'unplayable' : '', MECH.locked(d) ? 'locked' : '', i === selected ? 'selected' : '', nextRaf ? 'rafale-next' : '', c.blind ? 'blind' : '', c.elec ? 'elec' : ''].join(' ');
+      const cls = [(d.cost < 0 || costOf(d, c) > G.energy || G.phase !== 'player' || MECH.locked(d)) ? 'unplayable' : '', MECH.locked(d) ? 'locked' : '', i === selected ? 'selected' : '', nextRaf ? 'rafale-next' : '', c.blind ? 'blind' : '', c.elec ? 'elec' : '', G.phase === 'player' && !c.blind && maskBad(d) ? 'maskbad' : ''].join(' ');
       return cardHTML(c.id, cls, false, `data-uid="${c.uid}" data-hand="${i}" role="button" tabindex="0" aria-label="${c.blind ? TR('Carte cachée', 'Hidden card') : d.name + ', ' + TR('coût', 'cost') + ' ' + d.cost}" style="left:${L.left}px;top:${L.top}px;z-index:${L.z};transform:rotate(${L.rot}deg) scale(${L.scale})"`, c);
     }).join('');
     const pips = [0, 1, 2].map(k => `<i class="${k < G.played % 3 || G.powers.storm ? 'on' : ''}"></i>`).join('') + (G.powers.storm ? ` <b class="stormtag">${TR('Tempête', 'Storm')}</b>` : '');
@@ -8536,7 +8625,7 @@ function render() {
       <div class="rafale">${TR('Rafale', 'Gust')} ${pips}</div>${gaugeHTML()}
       <div class="pile draw" title="${TR('Pioche', 'Draw pile')}">${ICON.deck}<b>${G.draw.length}</b></div>
       <div class="pile disc" title="${TR('Défausse', 'Discard pile')}">${ICON.disc}<b>${G.discard.length}</b></div>
-      <button class="endturn ${G.phase === 'player' && !canPlay && !busy ? 'pulse' : ''}" data-act="end" ${G.phase !== 'player' || (busy && !kzStuck()) ? 'disabled' : ''}><span class="k">終</span>${TR('Fin du tour', 'End turn')}</button>
+      ${maskHTML()}<button class="endturn ${G.phase === 'player' && maskOn('tanuki') && G.energy > 0 ? 'maskend ' : ''}${G.phase === 'player' && !canPlay && !busy ? 'pulse' : ''}" data-act="end" ${G.phase !== 'player' || (busy && !kzStuck()) ? 'disabled' : ''}><span class="k">終</span>${TR('Fin du tour', 'End turn')}</button>
       <div class="hand">${handHTML}</div>`;
   }
   if (G.overlay) html += deckOverlayHTML();
@@ -8731,6 +8820,7 @@ function selectHint(i) {
 }
 function intentText(e) {
   const it = e.intent || {}; const p = [];
+  if (maskHides() && !it.stunned) return TR('Le <b>Masque sans visage</b> te cache ses intentions.', 'The <b>Faceless Mask</b> hides its intents from you.');
   if (has('masquebrume') && !it.stunned) return TR('Le <b>Masque du brouillard</b> te cache ses intentions.', 'The <b>Fog Mask</b> hides its intents from you.');
   if (it.spc) return spcText(e, it);
   if (it.stunned) p.push(TR('<b>Étourdi</b> : il saute sa prochaine action.', '<b>Stunned</b>: it skips its next action.'));
@@ -8952,6 +9042,7 @@ document.addEventListener('click', ev => {
   else if (act === 'relic-ok') { if (G.relicPop) G.relicPop.shift(); render(); }
   else if (act === 'deck-close') { if (G.overlay && G.overlay.mode === 'dup') { const left = G.overlay.left; G.overlay = null; if (left >= 2) { G.hp += 10; render(); } else goMap(); return; } G.overlay = null; render(); }
   else if (act === 'deck-dup') { const O = G.overlay, id = G.deck[i]; if (!O || !id) return; G.deck.push(id); O.left--; toast(TR(`${CARDS[id].name} copiée !`, `${CARDS[id].name} copied!`)); if (O.left <= 0) { G.overlay = null; goMap(); } else render(); }
+  else if (act === 'deck-yokai') ykTrade(i); /* v205 */
   else if (act === 'deck-burn') { const id = G.deck[i]; if (!id) return; const g = ({ b: 15, c: 15, u: 35, r: 80, l: 120 }[CARDS[id].rar] || 0) * (G.hero === 'hiko' ? 2 : 1); /* v194 : Hiko ravive le feu */ G.deck.splice(i, 1); G.gold += g; G.overlay = null; toast(TR(`${CARDS[id].name} part en fumée${g ? ` : +${g} graines` : ''}.`, `${CARDS[id].name} goes up in smoke${g ? `: +${g} seeds` : ''}.`)); goMap(); }
   else if (act === 'coll') { G.coll = t.dataset.id; render(); }
   else if (act === 'coll-close') { G.coll = null; render(); }
