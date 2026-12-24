@@ -769,6 +769,7 @@ button.hero-full{background:none;border:0;padding:0;cursor:pointer;pointer-event
 .hs-where{color:var(--paper-2)}
 .hs-empty{text-align:center;color:var(--paper-2);font-size:17px;margin-top:80px}
 .seal .spips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.seal .spips i{width:7px;height:7px;border-radius:50%;background:#ffffff30;box-shadow:inset 0 0 0 1px #ffffff55}.seal .spips i.on{background:var(--gold);box-shadow:0 0 4px var(--gold)}
+.inspect.foe2{gap:28px}.inspect.foe2 .panel{width:760px;max-height:690px;box-sizing:border-box;padding:16px 22px}.inspect.foe2 .tip{font-size:15px;margin-bottom:8px}.inspect.foe2 dl{display:block;columns:2;column-gap:24px}.inspect.foe2 dt{break-after:avoid}.inspect.foe2 dd{break-inside:avoid;margin-bottom:8px;font-size:13.5px;line-height:1.35}
 .inspect.pl{gap:28px}.inspect.pl .eart{width:200px;height:240px}.inspect.pl .eart>*{max-width:100%;max-height:100%}.inspect.pl .panel{width:700px;max-height:680px;padding:16px 20px}.inspect.pl .tip{font-size:15px;margin-bottom:8px}.inspect .pgrid{grid-template-columns:1fr 1fr;gap:8px 18px}.inspect .pgrid dt{font-size:14.5px}.inspect .pgrid dd{font-size:13.5px;line-height:1.35}
 .hs-fiche{display:flex;flex-direction:column;gap:8px;text-align:left}
 .hs-fiche h4{margin:6px 0 0;font-family:var(--title);font-size:16px;color:var(--gold);letter-spacing:.05em}
@@ -3774,7 +3775,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v212';
+const BUILD_TAG = 'v213';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -9212,6 +9213,12 @@ function intentText(e) {
   if (it.reload) p.push(TR('<b>Recharge</b> son arme : il n’attaque pas ce tour-ci, et sa prochaine rafale repart à 5 balles. C’est le moment de frapper !', '<b>Reloads</b> its weapon: it does not attack this turn, and its next burst goes back to 5 bullets. Time to strike!'));
   return p.join(' ') || TR('Rien de spécial.', 'Nothing special.');
 }
+/* v213 (Mehdi, 25/12) : la fiche d'un ennemi explique aussi sa Vigueur, et Marque / Engourdi / Flétri */
+function foeEffects(e) {
+  const kw = (k, n) => n > 0 ? `<dt>${kwName(k)} ${n}</dt><dd>${kwDesc(k)}</dd>` : '';
+  const vig = e.vig > 0 ? `<dt>${TR('Vigueur', 'Vigor')} ${e.vig}</dt><dd>${TR(`Chaque coup de ses attaques fait <b>+${e.vig}</b> dégâts (déjà compté dans son intention). Ne baisse pas avec les tours.`, `Each hit of its attacks deals <b>+${e.vig}</b> damage (already counted in its intent). Does not fade over turns.`)}</dd>` : '';
+  return vig + kw('Marque', e.mark) + kw('Engourdi', e.weak) + kw('Flétri', e.vuln);
+}
 function inspectHTML(t) {
   if (t.kind === 'card') {
     const d = CARDS[t.id]; if (!d) return '';
@@ -9226,9 +9233,10 @@ function inspectHTML(t) {
   }
   if (t.kind === 'player') return G.phase === 'player' || G.phase === 'enemy' ? playerInspectHTML() : '';
   const e = G.enemies.find(x => x.uid === t.uid); if (!e) return '';
-  return `<div class="inspect"><div class="eart">${ART[e.key]()}</div><div class="panel"><h3>${e.def.name}</h3>
+  const html = `<div class="inspect"><div class="eart">${ART[e.key]()}</div><div class="panel"><h3>${e.def.name}</h3>
     <div class="meta">${e.def.boss ? 'BOSS · ' : e.def.elite ? TR('ÉLITE · ', 'ELITE · ') : ''}${e.hp} / ${e.maxHp} ${TR('PV', 'HP')}${e.block ? ' · ' + e.block + TR(' GARDE', ' GUARD') : ''}${e.buds ? ' · ' + e.buds + TR(' BOURGEONS', ' BUDS') : ''}</div>
-    <p class="tip">${e.def.desc || ''}</p><dl>${e.def.passive ? `<dt>${TR('Particularité', 'Special')}</dt><dd>${e.def.passive}</dd>` : ''}<dt>${TR('Son intention ce tour', 'Its intent this turn')}</dt><dd>${intentText(e)}</dd>${MECH.inspect(e)}${e.buds ? `<dt>${kwName('Bourgeon')}</dt><dd>${kwDesc('Bourgeon')}</dd>` : ''}${e.burn ? `<dt>${kwName('Brûlure')} ${e.burn}</dt><dd>${kwDesc('Brûlure')}</dd>` : ''}${e.cut ? `<dt>${kwName('Entaille')} ${e.cut}</dt><dd>${kwDesc('Entaille')}</dd>` : ''}${e.bleed ? `<dt>${kwName('Saignement')} ${e.bleed}</dt><dd>${kwDesc('Saignement')}</dd>` : ''}${e.stun || e.stunned ? `<dt>${e.stunned ? TR('Étourdi', 'Stunned') : kwName('Sonné') + ' ' + e.stun}</dt><dd>${kwDesc('Sonné')}</dd>` : ''}</dl><div class="foot">${TR('Touche l’écran pour fermer.', 'Tap the screen to close.')}</div></div></div>`;
+    <p class="tip">${e.def.desc || ''}</p><dl>${e.def.passive ? `<dt>${TR('Particularité', 'Special')}</dt><dd>${e.def.passive}</dd>` : ''}<dt>${TR('Son intention ce tour', 'Its intent this turn')}</dt><dd>${intentText(e)}</dd>${MECH.inspect(e)}${foeEffects(e)}${e.buds ? `<dt>${kwName('Bourgeon')}</dt><dd>${kwDesc('Bourgeon')}</dd>` : ''}${e.burn ? `<dt>${kwName('Brûlure')} ${e.burn}</dt><dd>${kwDesc('Brûlure')}</dd>` : ''}${e.cut ? `<dt>${kwName('Entaille')} ${e.cut}</dt><dd>${kwDesc('Entaille')}</dd>` : ''}${e.bleed ? `<dt>${kwName('Saignement')} ${e.bleed}</dt><dd>${kwDesc('Saignement')}</dd>` : ''}${e.stun || e.stunned ? `<dt>${e.stunned ? TR('Étourdi', 'Stunned') : kwName('Sonné') + ' ' + e.stun}</dt><dd>${kwDesc('Sonné')}</dd>` : ''}</dl><div class="foot">${TR('Touche l’écran pour fermer.', 'Tap the screen to close.')}</div></div></div>`;
+  return html.split('<dt>').length > 6 ? html.replace('class="inspect"', 'class="inspect foe2"') : html; /* beaucoup d'effets : deux colonnes, sinon la fiche dépasse de l'écran */
 }
 /* v166 : fiche des effets du Gardien (appui long sur ton personnage, comme pour les ennemis ; demande de Mehdi) */
 const POWER_CARD = {};
