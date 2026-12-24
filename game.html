@@ -1151,6 +1151,16 @@ body.lvon .menubtn{visibility:hidden}
 
 .kz-img.maitre-ph{transform:scaleX(-1);filter:grayscale(1) brightness(1.5) sepia(.3) hue-rotate(160deg) opacity(.8) drop-shadow(0 0 12px #9fe0ff) !important}
 
+/* v201 : journal des Mystères (Historique) */
+.jr-sum{margin:2px 0 10px;color:var(--paper-2);font-size:15px;text-align:left}.jr-sum b{color:var(--gold)}
+.jr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+.jr-card{position:relative;background:#0d0907d9;border:2px solid #000;box-shadow:inset 0 0 0 1px #ffffff22;border-radius:10px;padding:10px 12px 10px 58px;min-height:62px}
+.jr-card .jr-k{position:absolute;left:10px;top:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--title);font-size:19px;color:#fff3dc;background:linear-gradient(#a8362c,#5b1612);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.jr-card b{display:block;font-family:var(--title);font-size:16px;color:var(--paper)}.jr-card small{color:var(--gold);font-size:12.5px}
+.jr-card ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.jr-card li{font-size:13px;color:var(--paper-2);line-height:1.3}.jr-card li em{font-style:normal;font-weight:800;color:var(--hc);margin-right:6px}
+.jr-card.unseen{opacity:.55}.jr-card.unseen .jr-k{background:#2a2420;box-shadow:inset 0 0 0 1.5px #ffffff33}.jr-card.unseen small{color:var(--paper-2)}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3693,7 +3703,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v200';
+const BUILD_TAG = 'v201';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -6168,9 +6178,35 @@ function healSplit(L) {
   return { before: f('before'), after: f('after') };
 }
 const healCell = (o, lab) => `<div><b>${o.pct == null ? '—' : o.pct + ' %'}</b>${lab}<small>${o.n ? `${o.w}/${o.n} · ${TR('combats moyens', 'avg fights')} ${o.fights}` : TR('aucune partie', 'no runs')}</small></div>`;
+/* v201 (Mehdi, 24/12) : journal des Mystères déjà vus et des fins trouvées (onglet Journal de l'Historique), localStorage sylvaria_journal (par emplacement) */
+const JOURNAL_KEY = 'sylvaria_journal';
+function jrnSeen(id) { const J = lsGet(JOURNAL_KEY, {}); J[id] = J[id] || { ends: {} }; lsSet(JOURNAL_KEY, J); }
+function jrnLabel(ev, i, lang) { const keep = LANG; LANG = lang; let s = ''; try { const c = ev.choices()[i]; s = c ? c.label : ''; } catch (e) {} LANG = keep; return s; }
+function jrnPre(ev, i) { return { fr: jrnLabel(ev, i, 'fr'), en: jrnLabel(ev, i, 'en'), sub: G.event && G.event.sub }; }
+function jrnChoice(ev, lab, r) { /* appelé après go() : r === null = ouvre un 2e choix (ou revient au 1er) */
+  try {
+    if (!G.event) return;
+    const fr = lab.fr, en = lab.en;
+    if (r === null && G.event.sub && G.event.sub !== lab.sub) { if (!G.event.jl) G.event.jl = { fr, en }; return; } /* ouvre un 2e choix */
+    if (r === null && lab.sub && !G.event.sub) { G.event.jl = null; return; } /* revient au 1er choix */
+    const p = G.event.jl, J = lsGet(JOURNAL_KEY, {}); const o = J[ev.id] = J[ev.id] || { ends: {} };
+    const key = G.hero + '|' + (p ? p.fr + ' → ' : '') + fr;
+    if (!o.ends[key]) o.ends[key] = { h: G.hero, fr: (p ? p.fr + ' → ' : '') + fr, en: (p ? p.en + ' → ' : '') + en, t: Date.now() };
+    lsSet(JOURNAL_KEY, J); G.event.jl = null;
+  } catch (e) {}
+}
+function journalHTML() {
+  const J = lsGet(JOURNAL_KEY, {}); const seen = EVENTS.filter(e => J[e.id]); let ends = 0; seen.forEach(e => { ends += Object.keys(J[e.id].ends || {}).length; });
+  const cards = EVENTS.map(e => {
+    const o = J[e.id]; if (!o) return `<div class="jr-card unseen"><i class="jr-k">？</i><b>${TR('Mystère inconnu', 'Unknown Mystery')}</b><small>${TR('Pas encore rencontré', 'Not met yet')}</small></div>`;
+    const L = Object.values(o.ends || {}).sort((a, b) => a.t - b.t);
+    return `<div class="jr-card"><i class="jr-k">${e.k || '謎'}</i><b>${e.title}</b><small>${L.length} ${L.length > 1 ? TR('fins trouvées', 'endings found') : TR('fin trouvée', 'ending found')}</small>${L.length ? `<ul>${L.map(x => `<li style="--hc:${(HEROES[x.h] || HEROES.kaze).color}"><em>${(HEROES[x.h] || HEROES.kaze).name}</em>${LANG === 'en' ? x.en : x.fr}</li>`).join('')}</ul>` : ''}</div>`;
+  }).join('');
+  return `<p class="jr-sum">${TR('Mystères découverts', 'Mysteries discovered')} : <b>${seen.length} / ${EVENTS.length}</b> · ${TR('fins trouvées', 'endings found')} : <b>${ends}</b></p><div class="jr-grid">${cards}</div>`;
+}
 function histHTML() {
   const H = lsGet(HIST_KEY, []);
-  const tabs = [['runs', TR('Parties', 'Runs')], ['heroes', TR('Gardiens', 'Guardians')], ['daily', TR('Défis', 'Challenges')]];
+  const tabs = [['runs', TR('Parties', 'Runs')], ['heroes', TR('Gardiens', 'Guardians')], ['daily', TR('Défis', 'Challenges')], ['journal', TR('Journal', 'Journal')]];
   let body = '';
   if (histTab === 'runs' && histSel != null && H[histSel]) {
     const e = H[histSel], He = HEROES[e.hero] || HEROES.kaze; const cnt = {}; e.deck.forEach(id => cnt[id] = (cnt[id] || 0) + 1);
@@ -6193,6 +6229,8 @@ function histHTML() {
         <div class="hs-hstats"><div><b>${L.length}</b>${TR('parties', 'runs')}</div><div><b>${W}</b>${TR('victoires', 'wins')}</div><div><b>${L.length ? Math.round(W / L.length * 100) : 0} %</b>${TR('réussite', 'win rate')}</div><div><b>${best}</b>${TR('meilleure série', 'best streak')}</div><div><b>${top}</b>${TR('meilleur score', 'best score')}</div></div>
         <p>${TR('Ennemi le plus redoutable', 'Deadliest enemy')} : <b>${kk && ENEMIES[kk] ? ENEMIES[kk].name : '—'}</b></p>
         ${(() => { const sp = healSplit(L); return `<p class="hs-heal">${TR('Normal, soin après combat', 'Normal, heal after fights')}</p><div class="hs-hstats hs-heal2">${healCell(sp.before, TR('avec soin (avant le 10/12)', 'with heal (before 10 Dec)'))}${healCell(sp.after, TR('sans soin (depuis le 10/12)', 'no heal (since 10 Dec)'))}</div>`; })()}</div>`; }).join('')}</div>`;
+  } else if (histTab === 'journal') {
+    body = journalHTML();
   } else {
     const L = dailyLog(); const now = new Date(); const y = now.getFullYear(), m = now.getMonth(); const first = new Date(y, m, 1); const n = new Date(y, m + 1, 0).getDate(); const off = (first.getDay() + 6) % 7;
     const days = (LANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['L', 'M', 'M', 'J', 'V', 'S', 'D']).map(d => `<i class="hd">${d}</i>`).join('');
@@ -8045,7 +8083,7 @@ function enterNode0(id) {
   else if (n.type === 'elite') startFight(pick(ENC['elite' + (G.act || 0)]), TR('Repaire de l’élite', 'Elite\'s Lair'), 'elite');
   else if (n.type === 'boss') { startFight([bossKey()].concat((G.act || 0) === 0 && bossKey() === 'sanglier' && !G.boarFreed ? ['marcassin'] : []), bossPlace(), 'boss'); if (!G.daily) bossTalk(bossKey()); }
   else if (n.type === 'rest') { G.phase = 'rest'; render(); }
-  else if (n.type === 'event') { G.seen = G.seen || []; const fit = e => (e.act == null || e.act === (G.act || 0)) && (!e.boss || e.boss === bossKey()); let L = EVENTS.filter(e => fit(e) && !G.seen.includes(e.id)); if (!L.length) L = EVENTS.filter(e => fit(e) && e.act == null); const ev = pick(L); G.seen.push(ev.id); G.event = { id: ev.id, result: null }; G.phase = 'event'; render(); }
+  else if (n.type === 'event') { G.seen = G.seen || []; const fit = e => (e.act == null || e.act === (G.act || 0)) && (!e.boss || e.boss === bossKey()); let L = EVENTS.filter(e => fit(e) && !G.seen.includes(e.id)); if (!L.length) L = EVENTS.filter(e => fit(e) && e.act == null); const ev = pick(L); G.seen.push(ev.id); G.event = { id: ev.id, result: null }; jrnSeen(ev.id); G.phase = 'event'; render(); }
   else if (n.type === 'shop') openShop();
   else if (n.type === 'treasure') { const r = randomRelic(); gainRelic(r); const g = Math.round(rnd(25, 40) * DF().gold); G.gold += g; G.treasure = { relic: r, gold: g, leg: hasLegend() && Math.random() < 0.15 }; G.phase = 'treasure'; render(); }
 }
@@ -8821,7 +8859,7 @@ document.addEventListener('click', ev => {
     if (O.max) { if (G.gold < (O.cost || 0)) return; G.gold -= O.cost || 0; const nid = maxUpId(id); G.deck[i] = nid; G.overlay = null; goMap(); /* v196 : forgeron repenti */
       storyShow([{ name: TR('Le forgeron repenti', 'The Repentant Smith'), text: TR(`Le vieux blaireau pose ${CARDS[id].name} sur l’enclume et frappe trois coups, lents et précis. Des étincelles dorées jaillissent. « Voilà. C’est la plus belle chose que j’aie forgée depuis longtemps… et cette fois, pour la bonne cause. »`, `The old badger lays ${CARDS[id].name} on the anvil and strikes three slow, precise blows. Golden sparks fly. “There. That’s the finest thing I’ve forged in a long time… and this time, for a good cause.”`), pic: '<span class="stk">鍛</span>', col: '#d9a35a' }]); return; }
     const nid = id + '+'; upDef(nid); G.deck[i] = nid; G.overlay = null; toast(TR(`${CARDS[nid].name} : carte améliorée !`, `${CARDS[nid].name}: card upgraded!`)); goMap(); }
-  else if (act === 'ev') { const ev2 = EVENTS.find(e => e.id === G.event.id); const r = ev2.choices()[i].go(); fxQ = []; if (r !== null && G.phase === 'event') { G.event.result = r; render(); } }
+  else if (act === 'ev') { const ev2 = EVENTS.find(e => e.id === G.event.id); const jl0 = jrnPre(ev2, i); const r = ev2.choices()[i].go(); jrnChoice(ev2, jl0, r); fxQ = []; if (r !== null && G.phase === 'event') { G.event.result = r; render(); } }
   else if (act === 'ev-next') goMap();
   else if (act === 'tr-leg') { G.treasure.leg = false; offerCards(1, 'legend', TR('Trésor', 'Treasure')); }
   else if (act === 'buy-card') { const c = G.shop.cards[i]; if (c.sold) return; if (G.gold < c.price) { G.shop.line = TR('« Pas assez de graines, mon mignon… Hé hé. »', '“Not enough seeds, sweetie… Heh heh.”'); render(); return; } G.gold -= c.price; c.sold = true; G.deck.push(c.id); G.shop.line = TR('« Excellent choix ! Hé hé hé ! »', '“Excellent choice! Heh heh heh!”'); render(); }
