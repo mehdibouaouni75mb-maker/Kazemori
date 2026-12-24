@@ -1179,6 +1179,17 @@ body.lvon .menubtn{visibility:hidden}
 #ally img.ph{transform:scaleX(-1);filter:grayscale(1) brightness(.75) drop-shadow(0 4px 4px #0009)}
 @keyframes allybob{50%{transform:translateY(-9px)}}
 #stage[data-zone=camp] .bgimg{background-size:1500px auto;background-position:-220px -124px;background-color:#16201a}
+/* v207 : Plume sans maître (cadre de fer, d'aucun Gardien connu) et plume dans le ciel */
+.card[data-cid^=plumefer] .frame{background:var(--pat),radial-gradient(ellipse at 50% 30%,#5b6678,#272d38 60%,#0f1218);box-shadow:inset 0 0 0 2px #c9d2e0,inset 0 0 0 4px #3a4250,inset 0 0 0 6px #0009,0 0 14px #8fa3c455,0 10px 18px #000a}
+.card[data-cid^=plumefer] .art{box-shadow:0 0 0 2px #000,0 0 0 4px #aab6c8,0 0 0 5px #000,0 4px 10px #000c}
+.card[data-cid^=plumefer] .name{background:linear-gradient(#5a6575,#5a6575) top/100% 2px no-repeat,linear-gradient(#5a6575,#5a6575) bottom/100% 2px no-repeat,linear-gradient(#eef1f6,#aeb9c9)}
+.card[data-cid^=plumefer] .gem{background:#c9d2e0;box-shadow:0 0 8px #c9d2e0}
+.skyf{position:absolute;width:44px;height:96px;z-index:7;pointer-events:none;transition:top .35s ease-out}
+.skyf svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 6px #b9c8e0aa) drop-shadow(0 4px 4px #000a)}
+.skyf .skb{width:100%;height:100%;transform:rotate(14deg)}
+.skyf:not(.fall):not(.up) .skb{animation:skybob 2.2s ease-in-out infinite}
+.skyf b{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-family:var(--title);font-size:22px;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 0 #000}
+@keyframes skybob{0%,100%{transform:rotate(12deg)}50%{transform:translateY(-7px) rotate(19deg)}}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -3067,6 +3078,7 @@ const KW = {
   'Entaille': 'Posée par les coups rapides de Kaze. Reste sur l’ennemi tout le combat : les cartes de finition la consomment pour frapper beaucoup plus fort.',
   'Sonné': 'Posé sur un ennemi. À 3 Sonné (5 pour un boss), il est Étourdi et saute sa prochaine action.',
 };
+const SKY_UP = 3; /* v207 : dégâts gagnés par carte jouée après la Plume sans maître */
 const CARDS = {
   /* ---------------- KAZE ---------------- */
   griffe:      { hero: 'kaze', rar: 'b', name: 'Griffe-Brise', cost: 1, type: 'atk', anim: 'claws', text: c => `Inflige ${c.D(6)} dégâts.`, play: c => hit(c, 6) },
@@ -3282,6 +3294,7 @@ const CARDS = {
 
   /* ---------------- MALÉDICTION ---------------- */
   mazout:      { hero: 'any', rar: 's', name: 'Mazout', cost: 1, type: 'tec', k: '油', exhaust: true, kw: ['Épuisée'], text: () => `Une flaque collante qui encombre ta main. Joue-la pour <b>t’en débarrasser</b>. Épuisée.`, play: () => {}, tip: 'Laissée par la Limace-Mazout et l’Éléphant-Pétrolier. Elle ne dure que le temps du combat. Quand l’Éléphant est en Furie, chaque Mazout gardé en main à la fin du tour s’enflamme : 3 dégâts.' },
+  plumefer:    { hero: 'any', rar: 's', name: 'Plume sans maître', cost: 1, type: 'atk', anim: 'skyup', k: '羽', sky: true, small: true, text: c => `<b>S’envole.</b> Au début de ton prochain tour, retombe sur la cible : ${c.D(5)} dégâts, <b>+${SKY_UP}</b> par carte jouée après elle. Revient <b>toujours</b> dans ta main.`, play: c => skyThrow(c), tip: 'Une plume de fer, sans une trace de Rouille. Joue-la tôt : chaque carte jouée ensuite dans le tour la fait monter plus haut, et elle retombe plus fort. Elle ne porte la marque d’aucun Gardien que tu connais. Pourtant, elle revient toujours vers toi.' }, /* v207 : La plume noire */
   pousse:      { hero: 'any', rar: 's', name: 'Pousse', cost: 1, type: 'atk', k: '芽', text: c => { const p = G && G.pousse || 0; return `Inflige ${c.D(5 + p)} dégâts et gagne ${c.B(3 + Math.floor(p / 2))} Garde.${p >= 8 ? ' Pioche 1 carte.' : ' Grandit à chaque victoire.'}`; }, play: c => { const p = G.pousse || 0; hit(c, 5 + p); guard(c, 3 + Math.floor(p / 2)); if (p >= 8) draw(1); }, tip: 'La graine qui écoute a germé dans ton deck. Chaque combat gagné la fait grandir : plus de dégâts, plus de Garde, et une fois en fleur (croissance 8), elle pioche aussi une carte.' },
   /* v125 : cartes Rouille (malédictions) */
   /* v130 : cartes à 3 Sève */
@@ -3738,7 +3751,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v206';
+const BUILD_TAG = 'v207';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3921,6 +3934,23 @@ const EVENTS = [
       { label: TR('Méditer sur le tatami', 'Meditate on the tatami'), desc: TR('Laisse partir une mauvaise habitude : retire une carte de ton deck.', 'Let go of a bad habit: remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
       { label: h === 'hiko' ? TR('Défier ton maître', 'Challenge your master') : TR('Défier le vieux maître', 'Challenge the old master'), desc: (h === 'hiko' ? TR('Combat d’élite contre Maître Enkō. Il te reconnaît : +2 Chaleur au début du combat. ', 'Elite fight against Master Enkō. He recognizes you: +2 Heat at the start of the fight. ') : TR('Combat d’élite contre l’esprit du maître. ', 'Elite fight against the master’s spirit. ')) + TR('Victoire : plus de chances de cartes rares et légendaires.', 'Victory: better odds of rare and legendary cards.'),
         go: () => { G.masterFight = 1; if (h === 'hiko') G.jizoBoon = { heat: 2, dojo: 1 }; storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: h === 'hiko' ? TR('Il se lève, salue, le poing dans la paume. « Montre-moi ce que la forêt t’a appris depuis que tu es parti. Et ne retiens pas tes coups : moi, je ne retiendrai pas les miens. »', 'He rises and bows, fist in palm. “Show me what the forest has taught you since you left. And don’t hold back your blows: I won’t hold back mine.”') : TR('Le vieux moine saisit son bâton. « Un visiteur… Voyons si tes coups valent mieux que tes manières. »', 'The old monk grabs his staff. “A visitor… Let us see if your blows are better than your manners.”'), pic: '<span class="stk">師</span>', col: '#9fc7d9' }]); startFight(['maitre'], TR('Le dojo abandonné', 'The Abandoned Dojo'), 'elite'); return null; } }]; } }, /* v196 (Mehdi, 24/12) */
+  /* v207 (Mehdi, 24/12) : la plume noire (e8), acte III ; indice discret sur un cinquième Gardien, jamais nommé */
+  { id: 'plumenoire', act: 2, k: '羽', get title() { return TR('La plume noire', 'The Black Feather'); }, get text() { return G.event && G.event.sub ? TR('La plume est lourde, froide, et parfaitement lisse. Dans le trou qu’elle laisse, quelque chose brille. Juste à côté, la terre garde l’empreinte d’une serre.', 'The feather is heavy, cold, and perfectly smooth. In the hole it leaves, something glints. Right beside it, the ground still holds the print of a talon.') : TR('Dans une clairière, quatre pierres moussues forment un cercle. Chacune porte une marque : une griffe, une patte, une fleur, une flamme. Il y a la place pour une cinquième. À cet endroit, une plume de fer est plantée dans la terre. Tout ce qui est en fer rouille, ici. Pas elle.', 'In a clearing, four mossy stones form a circle. Each bears a mark: a claw, a paw, a flower, a flame. There is room for a fifth. In that spot, an iron feather stands in the ground. Everything made of iron rusts here. Not this.') + featherMarks(); },
+    choices: () => { const h = G.hero;
+      const keep = up => { const id = up ? 'plumefer+' : 'plumefer'; upDef(id); G.deck.push(id); };
+      if (G.event && G.event.sub) return [
+        { label: TR('La garder', 'Keep it'), desc: TR('Ajoute la carte Plume sans maître à ton deck : elle s’envole, retombe plus fort au tour suivant et revient toujours dans ta main.', 'Add the Masterless Feather card to your deck: it takes flight, falls back harder next turn and always returns to your hand.'), go: () => { keep(); return TR('Tu la glisses contre toi. Elle ne pèse plus rien. Au-dessus des arbres, quelque chose passe devant le soleil, puis plus rien. (Plume sans maître ajoutée à ton deck.)', 'You tuck it against you. It weighs nothing anymore. Above the trees, something passes before the sun, then nothing. (Masterless Feather added to your deck.)'); } },
+        { label: TR('La replanter', 'Plant it back'), desc: TR('+50 graines, trouvées dans le trou.', '+50 seeds, found in the hole.'), go: () => { G.gold += 50; return TR('Au fond du trou, quelqu’un avait caché des graines (+50). Tu replantes la plume bien droite, à sa place. Le vent se lève, comme un merci.', 'At the bottom of the hole, someone had hidden seeds (+50). You plant the feather back, nice and straight, in its place. The wind rises, like a thank-you.'); } }];
+      const own = {
+        kaze: () => ({ label: TR('Faire la course avec la plume', 'Race the feather'), desc: TR('Kaze la lance et court dessous. +1 Sève au 1er tour des 2 prochains combats.', 'Kaze throws it and runs beneath it. +1 Sap on the first turn of your next 2 fights.'), go: () => { G.featherRace = 2; featherTalk('« Elle m’a battu. Personne ne me bat. »', '“It beat me. Nobody beats me.”'); return TR('Tu lances la plume et tu files dessous, à en décoller du sol. Elle se replante dans le cercle un souffle avant toi. Tes pattes en tremblent encore. (+1 Sève au 1er tour des 2 prochains combats.)', 'You throw the feather and dash beneath it, almost leaving the ground. It lands back in the circle one breath before you. Your paws are still shaking. (+1 Sap on the first turn of your next 2 fights.)'); } }),
+        wawa: () => ({ label: TR('Poser une pierre à la place vide', 'Set a stone in the empty spot'), desc: TR('+4 PV max.', '+4 max HP.'), go: () => { G.maxHp += 4; G.hp += 4; featherTalk('« Voilà. Au cas où quelqu’un rentrerait tard. »', '“There. In case someone comes home late.”'); return TR('Tu choisis une belle pierre plate et tu la poses derrière la plume. Le cercle est fermé. Tu te sens plus solide, toi aussi. (+4 PV max.)', 'You choose a fine flat stone and set it behind the feather. The circle is closed. You feel sturdier too. (+4 max HP.)'); } }),
+        hana: () => ({ label: TR('Planter une fleur à la place vide', 'Plant a flower in the empty spot'), desc: TR('1 Bourgeon sur chaque ennemi au début des 3 prochains combats.', '1 Bud on each enemy at the start of your next 3 fights.'), go: () => { G.featherBuds = 3; featherTalk('« Elle ne se tourne pas vers le soleil. Elle regarde plus haut. »', '“It does not turn toward the sun. It looks higher.”'); return TR('La fleur s’ouvre aussitôt, toute droite, à côté de la plume. Ses graines s’accrochent à tes ailes. (1 Bourgeon sur chaque ennemi au début des 3 prochains combats.)', 'The flower opens at once, perfectly straight, beside the feather. Its seeds cling to your wings. (1 Bud on each enemy at the start of your next 3 fights.)'); } }) }[h];
+      return [
+        h === 'hiko' ? { label: TR('Reforger la plume', 'Reforge the feather'), desc: TR('Ajoute la carte Plume sans maître déjà améliorée, sans perdre de PV. Elle s’envole, retombe plus fort au tour suivant et revient toujours dans ta main.', 'Add the Masterless Feather card, already upgraded, without losing HP. It takes flight, falls back harder next turn and always returns to your hand.'), go: () => { keep(true); featherTalk('« Ce fer… je l’ai déjà vu, au fond des fourneaux. Il ne brûlait pas. »', '“This iron… I have seen it before, deep in the furnaces. It was not burning.”'); return TR('Tes flammes l’enveloppent, et la plume chante au lieu de fondre. Son tranchant est comme neuf. (Plume sans maître+ ajoutée à ton deck.)', 'Your flames wrap around it, and the feather sings instead of melting. Its edge is like new. (Masterless Feather+ added to your deck.)'); } }
+          : { label: TR('Arracher la plume', 'Pull out the feather'), desc: TR('Son bord est tranchant : −6 PV. Ouvre un 2e choix.', 'Its edge is sharp: −6 HP. Opens a second choice.'), go: () => { G.hp = Math.max(1, G.hp - 6); G.event.sub = 'pull'; render(); return null; } },
+        ...(own ? [own()] : []),
+        { label: TR('T’asseoir dans le cercle', 'Sit in the circle'), desc: TR('+12 PV.', '+12 HP.'), go: () => { heal(12); featherTalk(...FEATHER_SIT[h]); return TR('Tu t’assois sur la pierre qui porte ta marque. Elle est à ta taille. Pendant un moment, plus rien ne grince dans la forêt. (+12 PV.)', 'You sit on the stone that bears your mark. It fits you. For a moment, nothing in the forest creaks anymore. (+12 HP.)'); } },
+        { label: TR('Repartir', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu laisses la plume à sa place. En te retournant une dernière fois, tu jurerais qu’elle a changé de côté.', 'You leave the feather where it is. Looking back one last time, you could swear it has switched sides.') }]; } },
   /* v206 (Mehdi, 24/12) : le camp des Corbeaux-Rouage (e1), acte II ; jeu des engrenages (tenter sa chance ou s'arrêter), corneille alliée */
   { id: 'corbeaux', act: 1, k: '烏', get title() { return TR('Le camp des Corbeaux-Rouage', 'The Cog Crow Camp'); }, get text() { const E = G.event || {};
       if (E.sub) return E.gp ? TR(`${E.gn} engrenage${E.gn > 1 ? 's' : ''} en patte : ${E.gp} graines. Le tas grince et penche un peu plus. Les corbeaux se sont tus et te fixent.`, `${E.gn} gear${E.gn > 1 ? 's' : ''} in paw: ${E.gp} seeds. The pile creaks and leans a little more. The crows have gone silent and stare at you.`) : TR('Les corbeaux s’écartent du tas en ricanant. La règle est simple : tire un engrenage sans tout faire tomber, et il est à toi. Mais plus tu en prends, plus le tas tremble.', 'The crows step back from the pile, snickering. The rule is simple: pull out a gear without bringing it all down, and it is yours. But the more you take, the more the pile shakes.');
@@ -4187,6 +4217,37 @@ function gearDraw() {
 }
 /* la petite corneille : alliée jusqu'à la fin de l'acte, 3 dégâts à un ennemi au hasard au début de chaque tour */
 const CROW_DMG = 3;
+/* v207 : la plume noire. Les marques des pierres brillent selon les Gardiens avec qui on a déjà fini le jeu (toutes difficultés, hors Défi du jour) */
+const FEATHER_SIT = {
+  kaze: ['« Une minute. Non, deux. Cette place vide… on dirait que quelqu’un en est parti plus vite que moi. »', '“One minute. No, two. That empty spot… as if someone got there and left before me.”'],
+  wawa: ['« Quatre Gardiens, quatre pierres. Alors pourquoi avoir gardé une place de plus ? »', '“Four Guardians, four stones. So why keep one more spot?”'],
+  hana: ['« La mousse pousse partout, sauf là. Quelqu’un s’y pose encore, certains soirs. »', '“Moss grows everywhere but there. Someone still lands there, some evenings.”'],
+  hiko: ['« Maître Enkō posait toujours un bol de plus sur la table. Pour celui qui n’ose pas rentrer, disait-il. »', '“Master Enkō always set one extra bowl on the table. For the one who dares not come home, he said.”'],
+};
+function featherTalk(fr, en) { setTimeout(() => { const H = HEROES[G.hero]; storyShow([{ name: H.name, text: TR(fr, en), pic: artHero(), col: H.color, hero: true }]); }, 500); }
+function heroDone(h) { return cycWon(h) >= 0 || lsGet(HIST_KEY, []).some(e => e.hero === h && e.res === 'win' && !e.daily); }
+function featherMarks() {
+  const M = { kaze: ['la griffe', 'the claw'], wawa: ['la patte', 'the paw'], hana: ['la fleur', 'the flower'], hiko: ['la flamme', 'the flame'] }, L = Object.keys(M).filter(heroDone).map(h => TR(M[h][0], M[h][1]));
+  if (!L.length) return '';
+  if (L.length === 4) return TR(' Les quatre marques brillent. La cinquième place est tiède, comme si quelqu’un venait de se lever.', ' All four marks are glowing. The fifth spot is warm, as if someone had just stood up.');
+  const l = L.length > 1 ? L.slice(0, -1).join(', ') + TR(' et ', ' and ') + L[L.length - 1] : L[0];
+  return TR(` ${l[0].toUpperCase() + l.slice(1)} brille${L.length > 1 ? 'nt' : ''} doucement.`, ` ${l[0].toUpperCase() + l.slice(1)} glow${L.length > 1 ? '' : 's'} softly.`);
+}
+/* carte Plume sans maître : monte au ciel, gagne de la hauteur à chaque carte jouée, retombe au tour suivant et revient en main */
+function skyThrow(c) {
+  if (c.miss) { spcMiss(c); return; }
+  if (c.sky) { c.sky.mult++; return; } /* Kata ×2 : la même plume retombe deux fois plus fort */
+  const e = c.target; c.sky = { id: c.id, target: e.uid, n: dmgCalc(upB(5, c.d), e, c.rafale, c.d), h: 0, mult: 1 };
+  (G.sky = G.sky || []).push(c.sky);
+}
+const skyDmg = s => s.n * s.mult + s.h * SKY_UP;
+function skyBack() { /* début du tour, avant la pioche */
+  (G.sky || []).forEach(s => { const card = s.card || { uid: uid(), id: s.id }; delete card.rc; delete card.blind; if (G.hand.length < 10) G.hand.push(card); else G.discard.push(card); });
+}
+function skyFall() { /* début du tour, une fois les intentions choisies */
+  const L = G.sky || []; G.sky = [];
+  L.forEach(s => { const e = alive().find(x => x.uid === s.target) || alive()[0]; if (!e) return; fxQ.push({ k: 'skyfall', uid: e.uid }); damageEnemy(e, skyDmg(s), s.h >= 3, 'crow'); });
+}
 const crowOn = () => !!(G && G.crow && G.crow.act === (G.act || 0));
 function crowJoin() { G.crow = { act: G.act || 0 }; }
 function crowStrike() {
@@ -4579,6 +4640,8 @@ function startFight(keys, name, kind) {
   if (G.dreamEmber && G.hero === 'hiko') { G.heat += 1; fxQ.push({ k: 'pbuff', s: TR('Braise de l’automate : +1 Chaleur', 'Automaton’s ember: +1 Heat') }); } /* v195 */
   if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: b.dojo ? TR(`Maître Enkō : +${b.heat} Chaleur`, `Master Enkō: +${b.heat} Heat`) : b.src ? TR(`Source de sève : +${b.heat} Chaleur`, `Sap Spring: +${b.heat} Heat`) : TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
   campStart(); /* v206 */
+  G.sky = []; G.raceNow = 0; if (G.featherRace > 0) { G.featherRace--; G.raceNow = 1; } /* v207 */
+  if (G.featherBuds > 0) { G.featherBuds--; alive().forEach(e => plant(e, 1)); fxQ.push({ k: 'pbuff', s: TR('Fleur du cercle : 1 Bourgeon', 'Circle flower: 1 Bud') }); } /* v207 */
   if (G.mask) { G.mask.on = 1; G.mask.last = null; } /* v205 : jeu des masques */
   G.lanternNow = 0; if (G.lanternDance) { G.lanternDance = 0; const h = G.hero; if (h === 'kaze') G.lanternNow = 1; else if (h === 'wawa') G.rumble = Math.max(G.rumble, 6); else if (h === 'hana') alive().forEach(e => plant(e, 3)); else if (h === 'hiko') G.heat += 5; fxQ.push({ k: 'pbuff', s: TR('Danse des lanternes', 'Lantern dance') }); } /* v204 */
   if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
@@ -4599,12 +4662,14 @@ function startTurn() {
   if (G.turn === 1 && G.lanternNow) hint(TR('La danse des lanternes : tes <b>3 premières cartes</b> de ce tour sont des <b>Rafales</b>.', 'The lantern dance: your <b>first 3 cards</b> this turn are <b>Gusts</b>.'));
   if (G.turn === 1 && G.onsenNow) hint(TR(`Les macaques de l’onsen veillent sur toi : <b>+${G.onsenNow} dégât${G.onsenNow > 1 ? 's' : ''}</b> par coup pendant ce combat.`, `The hot-spring macaques watch over you: <b>+${G.onsenNow} damage</b> per hit during this fight.`));
   if (G.turn === 1 && G.assomme) { G.assomme = 0; G.energy = Math.max(0, G.energy - 1); G.drawMinus = (G.drawMinus || 0) + 2; fxQ.push({ k: 'pbuff', s: TR('Une branche te tombe dessus : assommé ! −1 Sève, −2 cartes', 'A branch falls on you: stunned! −1 Sap, −2 cards') }); hint(TR('<b>La forêt n’oublie pas</b> : une branche est tombée sur toi. Tu es <b>assommé</b> ce tour-ci (−1 Sève, 2 cartes de moins).', '<b>The forest does not forget</b>: a branch fell on you. You are <b>stunned</b> this turn (−1 Sap, 2 fewer cards).')); }
+  if (G.turn === 1 && G.raceNow) { G.raceNow = 0; G.energy += 1; fxQ.push({ k: 'pbuff', s: TR('Course avec la plume : +1 Sève', 'Feather race: +1 Sap') }); } /* v207 */
   if (G.windSap || G.windElan) { G.energy += G.windSap || 0; G.elan += G.windElan || 0; fxQ.push({ k: 'pbuff', s: TR(`Rose des vents : +${G.windSap} Sève`, `Compass Rose: +${G.windSap} Sap`) }); G.windSap = 0; G.windElan = 0; } /* v177 */
   if (G.jizoElan) { G.elan += G.jizoElan; fxQ.push({ k: 'pbuff', s: TR(`Statue moussue : +${G.jizoElan} Élan`, `Mossy Statue: +${G.jizoElan} Momentum`) }); G.jizoElan = 0; } /* v189 */
   if (G.shadowKata) { G.kata = (G.kata || 0) + 1; G.shadowKata = 0; fxQ.push({ k: 'pbuff', s: TR('Salut de l’ombre : 1re Attaque ×2', 'Shadow’s bow: 1st Attack ×2') }); } /* v195 */
   if (G.ashGuard) { G.block += G.ashGuard; fxQ.push({ k: 'pbuff', s: TR(`Protection des anciens : +${G.ashGuard} Garde`, `Elders’ protection: +${G.ashGuard} Guard`) }); G.ashGuard = 0; } /* v194 */
   if (G.autoGuard) { G.block += G.autoGuard; fxQ.push({ k: 'pbuff', s: TR(`Automate : +${G.autoGuard} Garde`, `Automaton: +${G.autoGuard} Guard`) }); G.autoGuard = 0; } /* v190 */
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
+  skyBack(); /* v207 */
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
   MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
   G.itemUsed = false; if (G.resin > 0) { G.resin--; G.block += 5; fxQ.push({ k: 'pblock', n: 5 }); }
@@ -4618,7 +4683,7 @@ function startTurn() {
   if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
-  crowStrike(); /* v206 */
+  crowStrike(); /* v206 */ skyFall(); /* v207 */
   if (has('oeiltyphon') && G.lastSeason && G.lastSeason !== season().id) loseHp(2); /* Œil du typhon : 2 PV par changement de saison */
   G.phase = 'player'; render();
   if (G.hp <= 0) { lose(); return; }
@@ -4879,6 +4944,7 @@ const CARDS_EN = {
   phenixren: { name: 'Rising Phoenix', text: () => `Enter <b>Overheat</b> at once. Heal <b>10</b> HP. Exhaust.` },
   soleilnoir: { name: 'Black Sun', text: c => `Deal ${c.D(10, true)} damage to all, then each enemy loses <b>3×</b> its Burn at once. Exhaust.` },
   /* ---- SPECIAL / CURSE ---- */
+  plumefer: { name: 'Masterless Feather', text: c => `<b>Takes flight.</b> At the start of your next turn, falls on the target: ${c.D(5)} damage, <b>+${SKY_UP}</b> per card played after it. <b>Always</b> returns.`, tip: 'An iron feather without a trace of Rust. Play it early: each card you play afterwards this turn lifts it higher, and it falls back harder. It bears the mark of no Guardian you know. And yet, it always comes back to you.' },
   pousse: { name: 'Sprout', text: c => { const p = G && G.pousse || 0; return `Deal ${c.D(5 + p)} damage and gain ${c.B(3 + Math.floor(p / 2))} Guard.${p >= 8 ? ' Draw 1 card.' : ' Grows with each victory.'}`; }, tip: 'The listening seed has sprouted in your deck. Every fight you win makes it grow: more damage, more Guard, and once in bloom (growth 8), it also draws a card.' },
   mazout: { name: 'Oil', text: () => `A sticky puddle cluttering your hand. Play it to <b>get rid of it</b>. Exhausted.`, tip: 'Left by the Oil Slug and the Oil Tanker Elephant. It only lasts for the fight. When the Elephant is in Fury, each Oil kept in hand at the end of the turn catches fire: 3 damage.' },
   grippe: { name: 'Seized Gear', text: () => `Unplayable. While it is in your hand, the <b>first card</b> you play each turn costs <b>1</b> more Sap.`, tip: 'A cog jammed by the Rust that slows down everything you do. You can get rid of it at the merchant or the campfire.' },
@@ -8126,7 +8192,7 @@ async function playCardInner(i, targetUid) {
   busy = true; selected = null;
   const el = document.querySelector(`.hand .card[data-uid="${card.uid}"]`); if (el) flyCard(el);
   sfx('carte');
-  const xPaid = d.x ? Math.floor(G.energy) : 0; G.energy = Math.max(0, Math.round((G.energy - costOf(d, card)) * 10) / 10); if (d.x) G.energy = Math.round((G.energy - xPaid) * 10) / 10; if (G.freeNext > 0) G.freeNext--; G.hand.splice(i, 1); G.played++; G.curCard = baseId(card.id); if (G.st) G.st.plays[G.curCard] = (G.st.plays[G.curCard] || 0) + 1;
+  const xPaid = d.x ? Math.floor(G.energy) : 0; G.energy = Math.max(0, Math.round((G.energy - costOf(d, card)) * 10) / 10); if (d.x) G.energy = Math.round((G.energy - xPaid) * 10) / 10; if (G.freeNext > 0) G.freeNext--; G.hand.splice(i, 1); G.played++; (G.sky || []).forEach(s => s.h++); /* v207 */ G.curCard = baseId(card.id); if (G.st) G.st.plays[G.curCard] = (G.st.plays[G.curCard] || 0) + 1;
   let rafale = G.played % 3 === 0 || !!G.powers.storm;
   if (!rafale && G.lanternNow && G.turn === 1 && G.played <= 3) rafale = true; /* v204 : danse des lanternes (Kaze) */
   if (!rafale && G.powers.kami > 0 && baseId(card.id) !== 'soufflekami') { G.powers.kami--; rafale = true; }
@@ -8164,7 +8230,8 @@ async function playCardInner(i, targetUid) {
   if (heroImg) { setTimeout(() => { heroImg.src = oldSrc; heroImg.classList.remove('atkpose'); }, 120); }
   impact();
   MECH.counter(target, d);
-  if (d.echo) G.draw.push(card); else (d.type === 'rit' || d.exhaust ? G.exhaust : G.discard).push(card);
+  if (ctx.sky) ctx.sky.card = card; /* v207 : la plume reste en l'air */
+  else if (d.echo) G.draw.push(card); else (d.type === 'rit' || d.exhaust ? G.exhaust : G.discard).push(card);
   busy = false; render();
   if (G.hp <= 0) { lose(); return true; }
   if (!alive().length) { busy = true; await sleep(1000); busy = false; winFight(); }
@@ -8467,6 +8534,7 @@ function syncUnits() {
   p.classList.toggle('overheat', G.over > 0 && (G.phase === 'player' || G.phase === 'enemy'));
   let al = $('#ally'); if (!crowOn()) { if (al) al.remove(); } /* v206 : la petite corneille */
   else if (!al) { al = document.createElement('div'); al.id = 'ally'; al.innerHTML = `<div class="bob"><img src="${IMG.corneille || IMG.corbeau}" class="${IMG.corneille ? '' : 'ph'}" alt="${TR('La petite corneille', 'The little crow')}" draggable="false"></div>`; U.appendChild(al); }
+  syncSky(U); /* v207 */
   const lay = layoutEnemies(); const tgt = currentTarget();
   const keep = new Set(G.enemies.map(e => e.uid));
   U.querySelectorAll('.enemy').forEach(el => { if (!keep.has(el.dataset.uid)) el.remove(); });
@@ -8669,7 +8737,7 @@ function render() {
     const ev = EVENTS.find(e => e.id === G.event.id);
     const ch = ev.choices();
     html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
-      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${['marche', 'corbeaux'].includes(ev.id) && !(ev.id === 'corbeaux' && G.event.sub) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
+      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${['marche', 'corbeaux', 'plumenoire'].includes(ev.id) && !(ev.id !== 'marche' && G.event.sub) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
   } else if (ph === 'shop') {
     const S = G.shop;
     html = topbar(TR('Boutique de Ricanou', 'Ricanou\'s Shop')) + `<div class="merchant">${artHyene()}<div class="bubble">${S.line}</div></div><div class="veil shop"><div class="bigtitle sm">Ricanou<small>${TR('la hyène marchande', 'the merchant hyena')}</small></div>
@@ -8837,6 +8905,7 @@ function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.
 function runFx() {
   const q = fxQ; fxQ = []; const per = {};
   q.forEach(f => {
+    if (f.k === 'skyfall') { skyFallFx(f.uid); return; } /* v207 */
     if (f.k === 'crowhit') { const al = $('#ally'), tb = document.querySelector(`.enemy[data-uid="${f.uid}"] .body`); if (al && tb && !reduce) { const A = center(al), B = center(tb); al.animate([{ transform: 'none' }, { transform: `translate(${B.x - A.x - 40}px,${B.y - A.y}px) rotate(14deg)`, offset: .45, easing: 'ease-out' }, { transform: 'none' }], { duration: 760, easing: 'ease-in' }); setTimeout(() => vBurst(B.x, B.y, { n: 9, color: '#26304a', speed: 130, size: 9, dur: 520, shape: 'shard' }), 330); } return; }
     if (f.k === 'ehit') { const n = per[f.uid] = (per[f.uid] || 0) + 1; sfx(f.kind === 'burn' ? 'brule' : f.kind === 'bloom' ? 'hana' : G.hero, (n - 1) * 85); setTimeout(() => impactEnemy(f.uid, f.n, f.crit, n, f.kind, f.blocked), (n - 1) * 85); }
     else if (f.k === 'nope') { const el = document.querySelector(`[data-uid="${f.uid}"]`); if (el) retrigger(el, 'hurt'); }
@@ -8874,6 +8943,29 @@ function showBanner() { sfx('saison'); const s = season(); spawn('banner', `<spa
 
 /* ===================== INPUT ===================== */
 let drag = null, suppressClick = false;
+/* v207 : Plume sans maître. La plume plane au-dessus de sa cible, avec les dégâts qu'elle fera en retombant */
+const SKY_SVG = `<svg viewBox="0 0 60 130" aria-hidden="true"><path d="M30 126V30" stroke="#0b0d12" stroke-width="6" stroke-linecap="round"/><path d="M30 4C48 22 54 52 44 88L38 82 40 92 30 106 20 92 24 84 14 88C6 52 14 22 30 4Z" fill="#2b313d" stroke="#0b0d12" stroke-width="3" stroke-linejoin="round"/><path d="M30 8C22 34 22 70 28 102" fill="none" stroke="#7f8ca3" stroke-width="3" stroke-linecap="round"/><path d="M30 30V124" stroke="#c3ccda" stroke-width="2.4" stroke-linecap="round"/><path d="M31 40l12-8M31 56l14-8M31 72l13-7M29 48l-13-8M29 64l-14-8M29 80l-12-7" stroke="#566278" stroke-width="2" stroke-linecap="round"/></svg>`;
+function syncSky(U) {
+  const L = (G.sky || []).filter(s => s.card || G.phase !== 'player' || !busy), lay = layoutEnemies();
+  U.querySelectorAll('.skyf').forEach((el, i) => { if (i >= L.length) el.remove(); });
+  L.forEach((s, i) => {
+    let el = U.querySelectorAll('.skyf')[i]; const k = Math.max(0, G.enemies.findIndex(e => e.uid === s.target && e.hp > 0)), r = lay[k]; if (!r) return;
+    if (!el) { el = document.createElement('div'); el.className = 'skyf'; el.innerHTML = `<div class="skb">${SKY_SVG}</div><b></b>`; U.appendChild(el); }
+    el.style.left = Math.max(470, r.x - 46 - i * 54) + 'px'; el.style.top = Math.max(66, 214 - s.h * 22) + 'px'; el.querySelector('b').textContent = skyDmg(s);
+  });
+}
+function skyFallFx(id) {
+  const tb = document.querySelector(`.enemy[data-uid="${id}"] .body`); if (!tb || reduce) return; const c = center(tb), W = $('#units') || tb.closest('#stage');
+  const el = document.createElement('div'); el.className = 'skyf fall'; el.innerHTML = `<div class="skb">${SKY_SVG}</div>`; el.style.left = (c.x - 22) + 'px'; el.style.top = (c.y - 70) + 'px'; W.appendChild(el);
+  el.animate([{ transform: 'translateY(-420px) rotate(180deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translateY(0) rotate(180deg)', offset: .5, easing: 'linear' }, { transform: 'translateY(0) rotate(180deg)', opacity: 1, offset: .75 }, { transform: 'translateY(-60px) rotate(150deg)', opacity: 0 }], { duration: 640, easing: 'cubic-bezier(.6,0,1,1)' });
+  setTimeout(() => { vRing(c.x, c.y, 10, 110, '#aeb9cc', 5, 360); vBurst(c.x, c.y, { n: 12, color: '#2b313d', speed: 190, size: 10, dur: 560, shape: 'shard' }); }, 320); setTimeout(() => el.remove(), 640);
+}
+ANIM.skyup = async a => {
+  const W = $('#units') || $('#stage'), el = document.createElement('div'); el.className = 'skyf up'; el.innerHTML = `<div class="skb">${SKY_SVG}</div>`; el.style.left = (a.P.x + 30) + 'px'; el.style.top = (a.P.y - 60) + 'px'; W.appendChild(el);
+  vBurst(a.P.x + 50, a.P.y, { n: 8, color: '#aeb9cc', speed: 130, size: 6, dur: 420, shape: 'shard' });
+  el.animate([{ transform: 'rotate(40deg) scale(.7)' }, { transform: `translate(${(a.T.x - a.P.x) * .55}px,-300px) rotate(18deg) scale(1.1)`, opacity: 1, offset: .85 }, { transform: `translate(${(a.T.x - a.P.x) * .6}px,-380px) rotate(10deg) scale(1)`, opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' });
+  await sleep(430); el.remove(); a.impact();
+};
 /* Flèche de ciblage verte : des pousses de jade qui vont de la carte jusqu'au doigt */
 function aimArrow(x0, y0, x1, y1, hot) {
   let a = $('#tarrow');
