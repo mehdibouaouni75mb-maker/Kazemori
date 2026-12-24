@@ -1194,6 +1194,8 @@ body.lvon .menubtn{visibility:hidden}
 .choice.back{padding:7px 18px;font-size:13px;background:#120c08b3;border:1px dashed #a58a55;box-shadow:none;color:#d8c9a8}.choice.back b{display:inline;font-size:15px;margin:0 10px 0 0}.choice.back b::before{content:'↩ '}
 .choices.two .choice.back{grid-column:1/-1;justify-self:center;padding:8px 20px;font-size:13px}.choices.two .choice.back b{font-size:15px}
 .choice.back{position:relative}.choice.back::after{content:'';position:absolute;inset:-6px -20px -26px} /* zone de toucher agrandie sur téléphone */
+/* v211 : maneki-neko, longue liste de talismans à donner */
+.choices.two.many{max-height:400px;overflow-y:auto;padding:0 8px 4px 0}.choices.two.many .choice{font-size:12.5px;line-height:1.3;padding:8px 13px}.choices.two.many .choice b{font-size:16px}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -3685,6 +3687,7 @@ function assignTypes(N) {
   const nodes = Object.values(N).filter(n => n.id !== 'boss');
   const W = [['combat', 57], ['event', 29], ['elite', 14]];
   const base = () => nodes.forEach(n => {
+    if (n.cat) { n.type = 'event'; return; } /* v211 : pont du maneki-neko */
     if (n.f === 0) { n.type = 'combat'; return; }
     let r = Math.random() * 100, ty = 'combat'; for (const [k, w] of W) { if (r < w) { ty = k; break; } r -= w; }
     if (ty === 'elite' && n.f < 4) ty = 'combat';
@@ -3692,10 +3695,11 @@ function assignTypes(N) {
   });
   // v183 : jamais deux Mystères qui se suivent sur un chemin (retour de Mehdi : trop de « ? » d'affilée)
   const noEventChain = () => nodes.slice().sort((a, b) => a.f - b.f).forEach(n => {
-    if (n.type === 'event' && n.prev.some(m => N[m] && N[m].type === 'event')) n.type = (n.f >= 4 && Math.random() < .2) ? 'elite' : 'combat';
+    if (!n.cat && n.type === 'event' && n.next.some(m => N[m] && N[m].cat)) n.type = 'combat';
+    if (!n.cat && n.type === 'event' && n.prev.some(m => N[m] && N[m].type === 'event')) n.type = (n.f >= 4 && Math.random() < .2) ? 'elite' : 'combat';
   });
   const near = (n, ty) => n.prev.concat(n.next).some(m => N[m] && N[m].type === ty);
-  const free = n => ['combat', 'event', 'elite'].includes(n.type);
+  const free = n => !n.cat && ['combat', 'event', 'elite'].includes(n.type);
   const uncovered = (ty, fmin) => {
     const blocked = n => n.type === ty && n.f >= fmin; const down = {}, up = {};
     Object.values(N).sort((a, b) => b.f - a.f).forEach(n => { down[n.id] = n.id === 'boss' ? 1 : blocked(n) ? 0 : n.next.reduce((s, m) => s + down[m], 0); });
@@ -3752,6 +3756,15 @@ function genMap() {
       l = nl;
     }
   }
+  /* v211 (idée d'Hélène) : le pont du maneki-neko, une fois par run, au milieu de l'acte II ou III : toutes les cases d'un étage n'en font plus qu'une */
+  const act = G ? G.act || 0 : 0;
+  if (G && act > 0 && G.catAct == null) G.catAct = act === 1 ? rnd(1, 2) : 2;
+  if (G && act > 0 && G.catAct === act) {
+    const f = rnd(5, 6), olds = Object.values(N).filter(n => n.f === f), id = key(f, 2), next = [];
+    olds.forEach(n => { n.next.forEach(m => next.includes(m) || next.push(m)); delete N[n.id]; });
+    Object.values(N).forEach(n => { if (n.f === f - 1) n.next = [id]; });
+    N[id] = { id, f, l: 2, next, prev: [], jx: 0, jy: 0, cat: 1 };
+  }
   N.boss = { id: 'boss', f: FLOORS, l: 2, next: [], prev: [], jx: 0, jy: 0, type: 'boss' };
   Object.values(N).forEach(n => n.next.forEach(m => N[m].prev.includes(n.id) || N[m].prev.push(n.id)));
   assignTypes(N);
@@ -3760,7 +3773,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v210';
+const BUILD_TAG = 'v211';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3943,6 +3956,30 @@ const EVENTS = [
       { label: TR('Méditer sur le tatami', 'Meditate on the tatami'), desc: TR('Laisse partir une mauvaise habitude : retire une carte de ton deck.', 'Let go of a bad habit: remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
       { label: h === 'hiko' ? TR('Défier ton maître', 'Challenge your master') : TR('Défier le vieux maître', 'Challenge the old master'), desc: (h === 'hiko' ? TR('Combat d’élite contre Maître Enkō. Il te reconnaît : +2 Chaleur au début du combat. ', 'Elite fight against Master Enkō. He recognizes you: +2 Heat at the start of the fight. ') : TR('Combat d’élite contre l’esprit du maître. ', 'Elite fight against the master’s spirit. ')) + TR('Victoire : plus de chances de cartes rares et légendaires.', 'Victory: better odds of rare and legendary cards.'),
         go: () => { G.masterFight = 1; if (h === 'hiko') G.jizoBoon = { heat: 2, dojo: 1 }; storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: h === 'hiko' ? TR('Il se lève, salue, le poing dans la paume. « Montre-moi ce que la forêt t’a appris depuis que tu es parti. Et ne retiens pas tes coups : moi, je ne retiendrai pas les miens. »', 'He rises and bows, fist in palm. “Show me what the forest has taught you since you left. And don’t hold back your blows: I won’t hold back mine.”') : TR('Le vieux moine saisit son bâton. « Un visiteur… Voyons si tes coups valent mieux que tes manières. »', 'The old monk grabs his staff. “A visitor… Let us see if your blows are better than your manners.”'), pic: '<span class="stk">師</span>', col: '#9fc7d9' }]); startFight(['maitre'], TR('Le dojo abandonné', 'The Abandoned Dojo'), 'elite'); return null; } }]; } }, /* v196 (Mehdi, 24/12) */
+  /* v211 (idée d'Hélène, validée par Mehdi le 24/12 avec une part de hasard et un malus) : le pont du maneki-neko.
+     act: 9 = jamais tiré au sort, seulement par la case unique de genMap (n.cat). Suite après le combat gagné : goMap → sub 'paws'. */
+  { id: 'maneki', act: 9, k: '招', get title() { return TR('Le pont du maneki-neko', 'The Maneki-neko Bridge'); }, get text() { const s = G.event && G.event.sub, o = catOdds();
+      if (s === 'giveR') return TR('Le chat se penche et renifle tes talismans un par un, les moustaches frémissantes. Lequel lui confies-tu ?', 'The cat leans in and sniffs your talismans one by one, whiskers quivering. Which one do you hand over?');
+      if (s === 'giveT') return TR('Le chat ouvre une petite boîte laquée, juste à la taille d’un sachet. Que déposes-tu dedans ?', 'The cat opens a small lacquered box, just the size of a pouch. What do you put inside?');
+      if (s === 'paws') return TR('Le chat t’attendait au bord du chemin, assis sur son coussin usé. Il a gardé ton don. Sans un mot, il te tend ses deux pattes, bien fermées.', 'The cat was waiting for you by the path, sitting on its worn cushion. It kept your gift. Without a word, it holds out both paws, tightly closed.');
+      if (s === 'newR') return TR('Patte d’or ! Le chat étale des talismans sur le coussin et en pousse un vers toi, puis un autre. Tu n’en gardes qu’un.', 'Golden paw! The cat spreads talismans on the cushion and nudges one toward you, then another. You keep only one.');
+      if (s === 'newT') return TR('Patte d’or ! Deux petits sachets fument doucement sur le coussin. Tu n’en gardes qu’un.', 'Golden paw! Two small pouches steam gently on the cushion. You keep only one.');
+      return TR(`Un seul pont enjambe le ravin. Au milieu, un gros chat blanc, une patte levée, regarde ta sacoche. Il ne bougera pas tant que tu n’auras rien donné. « Ce qu’on me confie revient en double… quand je suis de bonne humeur. » Réponse après ton prochain combat gagné : ${o[0]} % le double, ${o[1]} % ton don rendu, ${o[2]} % patte rouillée, don perdu et malus.`, `A single bridge spans the ravine. In the middle, a big white cat with one raised paw eyes your bag. It will not move until you give something. “What I am given comes back double… when I am in a good mood.” Answer after your next won fight: ${o[0]}% double, ${o[1]}% gift returned, ${o[2]}% rusty paw, gift lost and a penalty.`); },
+    choices: () => { const h = G.hero, E = G.event || {}, s = E.sub;
+      const back = { back: 1, label: TR('Se raviser', 'Think better of it'), desc: TR('Choisis un autre don.', 'Choose another gift.'), go: () => { E.sub = null; render(); return null; } };
+      if (s === 'paws') return [[TR('La patte gauche', 'The left paw')], [TR('La patte droite', 'The right paw')]].map(([label]) => ({ label, desc: TR('Tu l’effleures. Elle s’ouvre.', 'You brush against it. It opens.'), go: catOpen }));
+      if (s === 'newR') return E.L.map(r => ({ label: RELICS[r].name, desc: RELICS[r].text.replace(/<\/?b>/g, ''), go: () => { gainRelic(r); return TR(`${RELICS[r].name} est à toi. Le chat se roule en boule, satisfait, et disparaît dans la brume avec son coussin.`, `${RELICS[r].name} is yours. The cat curls up, satisfied, and vanishes into the mist with its cushion.`); } }));
+      if (s === 'newT') return E.L.map(id => ({ label: ITEMS[id].k + ' ' + ITEMS[id].name, desc: catTeaText(id, E.age), go: () => { catBag([id], E.age); return TR(`Tu ranges ${ITEMS[id].name} dans ta sacoche. Le chat lape l’autre d’un air très digne.`, `You tuck ${ITEMS[id].name} into your bag. The cat laps up the other one with great dignity.`); } }));
+      if (s === 'giveR') return catRelics().map(r => ({ label: RELICS[r].name, desc: RELICS[r].text.replace(/<\/?b>/g, ''), go: () => catGiveRelic(r) })).concat([back]);
+      if (s === 'giveT') return catTeas().map(i => ({ label: ITEMS[bag()[i].id].k + ' ' + ITEMS[bag()[i].id].name, desc: catTeaText(bag()[i].id, bag()[i].age), go: () => catGiveTea(i) })).concat([back]);
+      const cost = h === 'kaze' ? 30 : 50, R = catRelics(), T = catTeas(), salve = T.length > 0 && ITEMS[bag()[T[0]].id].kind === 'salve';
+      return [
+        { label: h === 'kaze' ? TR('Lancer les graines en l’air', 'Toss the seeds in the air') : TR(`Donner ${cost} graines`, `Give ${cost} seeds`), ok: G.gold >= cost, desc: G.gold < cost ? TR(`Il te faut ${cost} graines.`, `You need ${cost} seeds.`) : (h === 'kaze' ? TR('−30 graines : le chat bondit après et ne compte pas. ', '−30 seeds: the cat leaps after them and does not count. ') : '') + TR('Double : 100 graines. Malus : une Écharde de rouille.', 'Double: 100 seeds. Penalty: a Rust Splinter.'),
+          go: () => { G.gold -= cost; catGive('gold', cost); return h === 'kaze' ? TR('Les graines scintillent. Le chat bondit, tourne sur lui-même, en attrape trois et fait semblant de les avoir toutes. Il s’écarte, très digne. (−30 graines.)', 'The seeds glitter. The cat leaps, spins around, catches three and pretends it got them all. It steps aside, very dignified. (−30 seeds.)') : TR('Le chat compte les graines une par une, deux fois, puis s’écarte du passage. « À bientôt », ronronne-t-il. (−50 graines.)', 'The cat counts the seeds one by one, twice, then steps out of the way. “See you soon,” it purrs. (−50 seeds.)'); } },
+        { label: h === 'wawa' ? TR('Lui laisser faire ses griffes', 'Let it sharpen its claws on you') : TR('Donner 10 PV', 'Give 10 HP'), desc: (G.hp <= 10 ? TR('Te laisse à 1 PV. ', 'Leaves you at 1 HP. ') : h === 'wawa' ? '−10 ' + TR('PV. ', 'HP. ') : '') + (h === 'wawa' ? TR('Double : 20 PV et +4 PV max.', 'Double: 20 HP and +4 max HP.') : TR('Double : 20 PV.', 'Double: 20 HP.')) + TR(' Malus : 2 Flétri au combat suivant.', ' Penalty: 2 Withered in the following fight.'),
+          go: () => { G.hp = Math.max(1, G.hp - 10); catGive('hp', 10); return h === 'wawa' ? TR('Le chat s’étire et plante ses griffes dans le grand bras de Wawa, comme dans un vieux tronc. Wawa ne bronche pas. « Il est content, » dit-il. (−10 PV.)', 'The cat stretches and sinks its claws into Wawa’s big arm, as if it were an old trunk. Wawa does not flinch. “He is happy,” he says. (−10 HP.)') : TR('Le chat pose sa patte sur toi, tout doucement. Une chaleur te quitte et passe dans son pelage. Il s’écarte en bâillant. (−10 PV.)', 'The cat rests its paw on you, ever so gently. A warmth leaves you and slips into its fur. It steps aside, yawning. (−10 HP.)'); } },
+        { label: h === 'hiko' ? TR('Lustrer un talisman à la flamme', 'Polish a talisman in the flame') : TR('Donner un talisman', 'Give a talisman'), ok: R.length > 0, desc: !R.length ? TR('Tu n’as aucun talisman que le chat accepte.', 'You have no talisman the cat will accept.') : (h === 'hiko' ? TR('Double : 1 talisman au choix parmi 3 du même niveau.', 'Double: 1 talisman out of 3 of the same tier.') : TR('Double : 1 talisman au choix parmi 2 du même niveau.', 'Double: 1 talisman out of 2 of the same tier.')) + TR(' Malus : il est perdu.', ' Penalty: it is lost.') + TR(' Ouvre un 2e choix.', ' Opens a second choice.'), go: () => { E.sub = 'giveR'; render(); return null; } },
+        { label: h === 'hana' ? (salve ? TR('Lui offrir un onguent', 'Offer it a salve') : TR('Lui servir le thé', 'Serve it tea')) : TR('Donner un thé', 'Give a tea'), ok: T.length > 0, desc: !T.length ? (h === 'hana' ? TR('Tu n’as ni thé ni onguent dans ta sacoche.', 'You have no tea or salve in your bag.') : TR('Tu n’as aucun thé dans ta sacoche.', 'You have no tea in your bag.')) : (h === 'hana' ? (salve ? TR('Double : 2 onguents.', 'Double: 2 salves.') : TR('Double : 2 thés de même infusion.', 'Double: 2 teas with the same steeping.')) : TR('Double : 1 thé au choix parmi 2, de même infusion.', 'Double: 1 tea out of 2, with the same steeping.')) + TR(' Malus : 2 Engourdi au combat suivant.', ' Penalty: 2 Numb in the following fight.') + (T.length > 1 ? TR(' Ouvre un 2e choix.', ' Opens a second choice.') : ''), go: () => { if (T.length === 1) return catGiveTea(T[0]); E.sub = 'giveT'; render(); return null; } }]; } },
   /* v208 (idée d'Hélène, validée par Mehdi le 24/12) : le temple rouillé, tous actes */
   { id: 'temple', k: '寺', get title() { return TR('Le temple rouillé', 'The Rusted Temple'); }, get text() { const s = G.event && G.event.sub;
       if (s === 'malus') return TR('Tu déplies le papier : « Grande malchance ». Autour de toi, des dizaines de vœux noués aux branches frémissent sans vent. C’est ici que les visiteurs laissaient leur mauvais sort.', 'You unfold the paper: “Great misfortune”. Around you, dozens of wishes tied to the branches tremble without any wind. This is where visitors used to leave their bad luck.');
@@ -4254,6 +4291,64 @@ const FEATHER_SIT = {
   hana: ['« La mousse pousse partout, sauf là. Quelqu’un s’y pose encore, certains soirs. »', '“Moss grows everywhere but there. Someone still lands there, some evenings.”'],
   hiko: ['« Maître Enkō posait toujours un bol de plus sur la table. Pour celui qui n’ose pas rentrer, disait-il. »', '“Master Enkō always set one extra bowl on the table. For the one who dares not come home, he said.”'],
 };
+/* v211 : le pont du maneki-neko. Chances [or, blanche, rouillée] selon la difficulté (validées par Mehdi le 24/12).
+   Le tirage est fait au moment du don et gardé dans G.catGift : quitter et revenir ne le change pas. */
+const CAT_ODDS = { facile: [70, 20, 10], normal: [45, 25, 30], difficile: [40, 25, 35], cauchemar: [35, 25, 40] };
+const catOdds = () => CAT_ODDS[(G && G.diff) || DIFF] || CAT_ODDS.normal;
+const catRelics = () => (G.relics || []).filter(r => RELICS[r] && !RELICS[r].hero && !RELICS[r].vow && !RELICS[r].sap); /* pas ceux à défaut : le chat n'est pas dupe */
+function catTeas() { /* places de la sacoche acceptées ; Hana sans thé peut donner un onguent */
+  const of = k => bag().map((x, i) => i).filter(i => ITEMS[bag()[i].id].kind === k), T = of('tea');
+  return T.length || G.hero !== 'hana' ? T : of('salve');
+}
+const catTeaText = (id, age) => { const x = { id, age: age || 0 }; return (ITEMS[id].kind === 'tea' ? TR('Niveau ', 'Level ') + effLvl(x) + (itemBitter(x) ? TR(', amer', ', bitter') : '') + '. ' : '') + ITEMS[id].text(effLvl(x)).replace(/<\/?b>/g, ''); };
+function catGive(k, v, age) { const o = catOdds(), x = Math.random() * 100; G.catGift = { k, v, age: age || 0, out: x < o[0] ? 'or' : x < o[0] + o[1] ? 'blanche' : 'rouille' }; }
+function catGiveRelic(r) {
+  G.relics = G.relics.filter(x => x !== r); catGive('relic', r);
+  return G.hero === 'hiko' ? TR(`Hiko passe ${RELICS[r].name} au-dessus d’une petite flamme jusqu’à ce qu’il brille comme neuf. Le chat s’y mire, ravi, et libère le passage.`, `Hiko holds ${RELICS[r].name} over a small flame until it shines like new. The cat admires its reflection, delighted, and clears the way.`) : TR(`Le chat glisse ${RELICS[r].name} sous son coussin, se rassoit dessus et te fait signe de passer.`, `The cat slides ${RELICS[r].name} under its cushion, sits back down on it and waves you through.`);
+}
+function catGiveTea(i) {
+  const x = bag()[i]; bag().splice(i, 1); catGive('tea', x.id, x.age); const n = ITEMS[x.id].name;
+  return G.hero === 'hana' ? TR(`Hana sert ${n} dans les règles, sans une goutte à côté. Le chat s’incline, touché, et s’écarte du passage.`, `Hana serves ${n} by the book, without spilling a drop. The cat bows, touched, and steps out of the way.`) : TR(`Le chat hume ${n} les yeux mi-clos, le range dans sa boîte et s’écarte du passage.`, `The cat smells ${n} with half-closed eyes, puts it in its box and steps out of the way.`);
+}
+function catBag(ids, age) { /* sacoche pleine : l'échange habituel, un objet après l'autre */
+  const over = []; ids.forEach(id => { if (bag().length < bagMax()) bag().push({ id, age: age || 0 }); else over.push({ mode: 'swap', id, age: age || 0 }); });
+  if (over.length) { G.itemPop = over.shift(); G.itemQ = over; }
+}
+const CAT_SAY = {
+  or: { kaze: ['« Rapide, pour un chat assis. »', '“Quick, for a sitting cat.”'], wawa: ['« Bon chat. »', '“Good cat.”'], hana: ['« Un hôte qui sait recevoir sait aussi rendre. »', '“A host who knows how to receive also knows how to give back.”'], hiko: ['« Mon maître avait un chat. Il gagnait toujours, lui aussi. »', '“My master had a cat. It always won, too.”'] },
+  rouille: { kaze: ['« Même les chats rouillent. Je cours plus vite, la prochaine fois. »', '“Even cats rust. Next time, I run faster.”'], wawa: ['« Il a mal à la patte. Je ne lui en veux pas. »', '“Its paw hurts. I am not angry with it.”'], hana: ['« La Rouille boit dans toutes les tasses, à présent. »', '“The Rust drinks from every cup now.”'], hiko: ['« On ne parie pas avec un chat. C’était la troisième leçon. »', '“Never bet with a cat. That was the third lesson.”'] },
+};
+function catOpen() {
+  const c = G.catGift, h = G.hero, E = G.event; G.catGift = null; if (!c) return '';
+  if (c.out === 'rouille') {
+    sfx('croc'); heroSay(...CAT_SAY.rouille[h]);
+    const pre = TR('Patte rouillée. Les griffes grincent, et il n’y a rien dedans, qu’un peu de poussière orange. ', 'Rusty paw. The claws creak, and there is nothing inside but a little orange dust. ');
+    if (c.k === 'gold') { G.deck.push('echarde'); return pre + TR('Une Écharde de rouille te pique et rejoint ton deck.', 'A Rust Splinter pricks you and joins your deck.'); }
+    if (c.k === 'hp') { G.catCurse = { vuln: 2 }; return pre + TR('Sa griffure s’est infectée : 2 Flétri au début du prochain combat.', 'Its scratch has become infected: 2 Withered at the start of your next fight.'); }
+    if (c.k === 'tea') { G.catCurse = { weak: 2 }; return pre + TR('Ton don avait tourné, et tu en as respiré les vapeurs : 2 Engourdi au début du prochain combat.', 'Your gift had gone bad, and you breathed in the fumes: 2 Numb at the start of your next fight.'); }
+    return pre + TR(`${RELICS[c.v].name} est perdu pour de bon.`, `${RELICS[c.v].name} is lost for good.`);
+  }
+  if (c.out === 'blanche') {
+    const pre = TR('Patte blanche. « Pas d’humeur, aujourd’hui », bâille le chat en te rendant ton bien. ', 'White paw. “Not in the mood today,” yawns the cat, handing back what is yours. ');
+    if (c.k === 'gold') { G.gold += c.v; return pre + TR(`(+${c.v} graines.)`, `(+${c.v} seeds.)`); }
+    if (c.k === 'hp') { heal(c.v); return pre + TR(`(+${c.v} PV.)`, `(+${c.v} HP.)`); }
+    if (c.k === 'tea') { catBag([c.v], c.age); return pre + `(${ITEMS[c.v].name}.)`; }
+    if (!has(c.v)) G.relics.push(c.v); /* sans onGet : ses effets immédiats ont déjà été donnés */
+    return pre + `(${RELICS[c.v].name}.)`;
+  }
+  sfx('talisman'); heroSay(...CAT_SAY.or[h]);
+  if (c.k === 'gold') { G.gold += 100; return TR('Patte d’or ! Un flot de graines coule entre les coussinets, encore et encore. (+100 graines.)', 'Golden paw! A stream of seeds pours from between the pads, on and on. (+100 seeds.)'); }
+  if (c.k === 'hp') { if (h === 'wawa') { G.maxHp += 4; } heal(20); return TR('Patte d’or ! Elle se pose sur ton front, tiède comme un galet au soleil. ', 'Golden paw! It rests on your forehead, warm as a pebble in the sun. ') + (h === 'wawa' ? TR('(+20 PV, +4 PV max.)', '(+20 HP, +4 max HP.)') : TR('(+20 PV.)', '(+20 HP.)')); }
+  if (c.k === 'tea') {
+    const L = Object.keys(ITEMS).filter(id => ITEMS[id].kind === ITEMS[c.v].kind && id !== c.v).sort(() => Math.random() - .5).slice(0, 2);
+    if (h === 'hana') { catBag(L, c.age); return TR(`Patte d’or ! Pour une hôtesse pareille, le chat a tout préparé en double : ${L.map(id => ITEMS[id].name).join(' et ')}.`, `Golden paw! For such a hostess, the cat has prepared everything twice: ${L.map(id => ITEMS[id].name).join(' and ')}.`); }
+    E.L = L; E.age = c.age; E.sub = 'newT'; render(); return null;
+  }
+  const n = h === 'hiko' ? 3 : 2, tier = RTIER(c.v), P = Object.keys(RELICS).filter(r => r !== c.v && relicOk(r) && !has(r)).sort(() => Math.random() - .5);
+  E.L = P.sort((a, b) => Math.abs(RTIER(a) - tier) - Math.abs(RTIER(b) - tier)).slice(0, n); /* même niveau d'abord, le plus proche s'il n'en reste pas assez */
+  if (pure() || !E.L.length) { G.gold += 100; return TR('Patte d’or ! Le chat n’a plus de talisman pour toi, mais une bourse bien pleine. (+100 graines.)', 'Golden paw! The cat has no talisman left for you, but a very full pouch. (+100 seeds.)'); }
+  E.sub = 'newR'; render(); return null;
+}
 /* v208 : le temple rouillé */
 const CLAW_TEAR = 7;
 function tearGuard(c) { /* carte Griffes acérées : la Garde arrachée passe à Wawa */
@@ -4383,7 +4478,7 @@ function rumorNodes() {
   if (N[G.map.cur]) N[G.map.cur].next.forEach(go); return out;
 }
 function rumorBuy() { const P = {}, used = []; rumorNodes().forEach(id => { const L = evPool(used); if (!L.length) return; const e = L[rnd(0, L.length - 1)]; used.push(e.id); P[id] = e.id; }); G.rumor = { act: G.act || 0, P }; }
-const rumorAt = id => { const e = G.rumor && G.rumor.act === (G.act || 0) && G.rumor.P[id]; return e ? EVENTS.find(x => x.id === e) : null; };
+const rumorAt = id => { const n = G.map && G.map.nodes[id]; if (n && n.cat) return EVENTS.find(x => x.id === 'maneki'); /* v211 : le pont porte son nom sur la carte */ const e = G.rumor && G.rumor.act === (G.act || 0) && G.rumor.P[id]; return e ? EVENTS.find(x => x.id === e) : null; };
 /* v204 : fête des lanternes */
 const lanternReeds = () => G.hero === 'kaze' ? 0 : 2 * (1 + Math.max(0, ['facile', 'normal', 'difficile', 'cauchemar'].indexOf((G && G.diff) || DIFF)));
 function lanternWishes() { return [
@@ -4426,7 +4521,7 @@ function shroomAfterFight() {
 }
 function leafSkip(n = 2) {
   const M = G.map; let id = M.cur, hops = 0;
-  for (let k = 0; k < n; k++) { const nx = (id ? M.nodes[id].next : []).filter(m => m !== 'boss'); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
+  for (let k = 0; k < n; k++) { const nx = (id ? M.nodes[id].next : []).filter(m => m !== 'boss' && !M.nodes[m].cat); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
   if (!hops) return TR('La feuille hésite, puis retombe : il n’y a plus de raccourci ici.', 'The leaf hesitates, then falls: there is no shortcut left here.');
   M.cur = id; G.floor = Math.min(M.nodes[id].f, FLOORS - 1);
   return TR(`La feuille t’emporte dans un tourbillon : tu avances de ${hops} étage${hops > 1 ? 's' : ''} sans croiser personne.`, `The leaf carries you off in a whirlwind: you move ${hops} floor${hops > 1 ? 's' : ''} ahead without meeting anyone.`);
@@ -4439,7 +4534,7 @@ const FIREFLY_MUSE = {
   hiko: ['« Sa lueur ne chauffe pas. Elle brille comme du métal froid. »', '“Its glow gives no warmth. It shines like cold metal.”'] };
 function fireflyMuse() { const L = FIREFLY_MUSE[G.hero]; if (!L) return; setTimeout(() => { const H = HEROES[G.hero]; storyShow([{ name: H.name, text: TR(L[0], L[1]), pic: artHero(), col: H.color, hero: true }]); }, 400); }
 function fireflySkip() {
-  const M = G.map, nx = (M.cur ? M.nodes[M.cur].next : []).filter(m => m !== 'boss');
+  const M = G.map, nx = (M.cur ? M.nodes[M.cur].next : []).filter(m => m !== 'boss' && !M.nodes[m].cat);
   if (!nx.length) return TR('La luciole s’éteint au bout du sentier : il n’y a plus de raccourci ici.', 'The firefly goes out at the end of the path: there is no shortcut left here.');
   const id = pick(nx); M.path.push(id); M.cur = id; G.floor = Math.min(M.nodes[id].f, FLOORS - 1);
   return TR('La luciole t’ouvre un sentier que personne n’emprunte : tu avances d’un étage sans croiser personne.', 'The firefly lights a path no one takes: you move one floor ahead without meeting anyone.');
@@ -4709,6 +4804,7 @@ function startFight(keys, name, kind) {
   if (G.featherBuds > 0) { G.featherBuds--; alive().forEach(e => plant(e, 1)); fxQ.push({ k: 'pbuff', s: TR('Fleur du cercle : 1 Bourgeon', 'Circle flower: 1 Bud') }); } /* v207 */
   if (G.mask) { G.mask.on = 1; G.mask.last = null; } /* v205 : jeu des masques */
   templeStart(kind); /* v208 */
+  if (G.catCurse) { const c = G.catCurse; G.catCurse = null; if (c.vuln) G.vuln += c.vuln; if (c.weak) G.weak += c.weak; fxQ.push({ k: 'pbuff', s: c.vuln ? TR('Griffure du chat : Flétri 2', 'Cat scratch: Withered 2') : TR('Thé tourné : Engourdi 2', 'Spoiled tea: Numb 2') }); } /* v211 */
   G.lanternNow = 0; if (G.lanternDance) { G.lanternDance = 0; const h = G.hero; if (h === 'kaze') G.lanternNow = 1; else if (h === 'wawa') G.rumble = Math.max(G.rumble, 6); else if (h === 'hana') alive().forEach(e => plant(e, 3)); else if (h === 'hiko') G.heat += 5; fxQ.push({ k: 'pbuff', s: TR('Danse des lanternes', 'Lantern dance') }); } /* v204 */
   if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * (G.boarWait ? .7 : .85)); } /* v192 : .7 si on a attendu la mère */
@@ -5414,7 +5510,7 @@ function itemPopHTML() {
     return `<div class="relicpop" role="dialog" aria-modal="true">${itemCardHTML(it, `<p class="bagtip">${BAG_TIP()}</p><div class="irow"><button class="cta ghost" data-act="item-skiptuto">${TR('Passer le tuto', 'Skip tutorial')}</button><button class="cta" data-act="item-close">${TR('Compris', 'Got it')}</button></div>`)}</div>`;
   }
   if (P.mode === 'swap') {
-    const it = { id: P.id, age: 0 };
+    const it = { id: P.id, age: P.age || 0 };
     return `<div class="relicpop" role="dialog" aria-modal="true"><div class="swapbox"><h3>${TR('Sacoche pleine', 'Bag full')}</h3><p>${TR('Jette un objet pour prendre celui-ci, ou laisse-le.', 'Drop an item to take this one, or leave it.')}</p>
       <div class="swaprow">${itemCardHTML(it, '')}<div class="swapcol">${bag().map((b, i) => `<button class="choice" data-act="item-swap" data-i="${i}"><b>${TR('Jeter', 'Drop')} ${ITEMS[b.id].name}</b><span class="it">${ITEMS[b.id].text(effLvl(b))}</span></button>`).join('')}<button class="cta ghost" data-act="item-leave">${TR('Laisser', 'Leave it')}</button></div></div></div></div>`;
   }
@@ -5423,6 +5519,7 @@ function itemPopHTML() {
   const why = !inFight ? TR('Utilisable pendant un combat.', 'Usable during a fight.') : itemsUsed() >= ITEMS_PER_TURN ? TR(`${ITEMS_PER_TURN} objets par tour au maximum.`, `Up to ${ITEMS_PER_TURN} items per turn.`) : G.phase !== 'player' ? TR('Attends ton tour.', 'Wait for your turn.') : '';
   return `<div class="relicpop" role="dialog" aria-modal="true">${itemCardHTML(it, `${why ? `<p class="why">${why}</p>` : ''}<div class="irow"><button class="cta ghost" data-act="item-drop" data-i="${P.i}">${TR('Jeter', 'Drop')}</button><button class="cta ghost" data-act="item-close">${TR('Fermer', 'Close')}</button><button class="cta" data-act="item-use" data-i="${P.i}" ${canUseItem() ? '' : 'disabled'}>${TR('Utiliser', 'Use')}</button></div>`)}</div>`;
 }
+const itemNext = () => { G.itemPop = (G.itemQ && G.itemQ.shift()) || null; }; /* v211 : plusieurs objets à ranger d'affilée */
 // gestion des clics (appelée par le gestionnaire principal de tail.js)
 function itemAct(act, i) {
   if (act === 'item') { G.itemPop = { mode: 'view', i }; render(); return true; }
@@ -5430,8 +5527,8 @@ function itemAct(act, i) {
   if (act === 'item-close') { if (G.itemPop && G.itemPop.mode === 'first') markItemSeen(); G.itemPop = null; render(); return true; }
   if (act === 'item-use') { useItem(i); return true; }
   if (act === 'item-drop') { bag().splice(i, 1); G.itemPop = null; render(); return true; }
-  if (act === 'item-swap') { const P = G.itemPop; bag()[i] = { id: P.id, age: 0 }; if (G.reward && G.reward.item === P.id) G.reward.itemGot = true; if (P.shop != null) { G.shop.items[P.shop].sold = true; G.gold -= G.shop.items[P.shop].price; } G.itemPop = null; render(); return true; }
-  if (act === 'item-leave') { G.itemPop = null; render(); return true; }
+  if (act === 'item-swap') { const P = G.itemPop; bag()[i] = { id: P.id, age: P.age || 0 }; if (G.reward && G.reward.item === P.id) G.reward.itemGot = true; if (P.shop != null) { G.shop.items[P.shop].sold = true; G.gold -= G.shop.items[P.shop].price; } itemNext(); render(); return true; }
+  if (act === 'item-leave') { itemNext(); render(); return true; }
   if (act === 'rw-item') { const R = G.reward; if (!R || R.itemGot) return true; if (addItem(R.item)) R.itemGot = true; else G.itemPop = { mode: 'swap', id: R.item }; render(); return true; }
   if (act === 'buy-item') {
     const S = G.shop.items[i]; if (!S || S.sold) return true;
@@ -6564,8 +6661,8 @@ function jrnLabel(ev, i, lang) { const keep = LANG; LANG = lang; let s = ''; try
 function jrnPre(ev, i) { return { fr: jrnLabel(ev, i, 'fr'), en: jrnLabel(ev, i, 'en'), sub: G.event && G.event.sub }; }
 function jrnChoice(ev, lab, r) { /* appelé après go() : r === null = ouvre un 2e choix (ou revient au 1er) */
   try {
-    if (!G.event) return;
-    const fr = lab.fr, en = lab.en;
+    if (!G.event || ['paws', 'newR', 'newT'].includes(lab.sub)) return; /* v211 */
+    let fr = lab.fr, en = lab.en; const giv = ev.id === 'maneki' && lab.sub && r !== null && G.event.jl; if (giv) { fr = giv.fr; en = giv.en; G.event.jl = null; } /* v211 : « Donner un talisman », sans le nom */
     if (r === null && G.event.sub && G.event.sub !== lab.sub) { if (!G.event.jl) G.event.jl = { fr, en }; return; } /* ouvre un 2e choix */
     if (r === null && lab.sub && !G.event.sub) { G.event.jl = null; return; } /* revient au 1er choix */
     const p = G.event.jl, J = lsGet(JOURNAL_KEY, {}); const o = J[ev.id] = J[ev.id] || { ends: {} };
@@ -8419,6 +8516,7 @@ function winFight0() {
   masterAfterFight(); /* v196 */
   maskAfterFight(); /* v205 */
   craneAfterFight(); /* v208 */
+  if (G.catGift) G.catGift.won = 1; /* v211 : le chat répond après la récompense (goMap) */
   const campWin = G.campFight === 'camp' || G.campFight === 'duel'; campAfterFight(); /* v206 */
   if (G.fightKind === 'boss') {
     bossDown();
@@ -8454,7 +8552,7 @@ function evFxHTML(k) {
     + '<g fill="#2a1606"><ellipse cx="150" cy="262" rx="9" ry="6"/><ellipse cx="132" cy="212" rx="8" ry="6"/><ellipse cx="158" cy="230" rx="6" ry="5"/><ellipse cx="112" cy="160" rx="7" ry="5"/><ellipse cx="132" cy="178" rx="6" ry="4"/><ellipse cx="96" cy="120" rx="6" ry="4"/></g></svg>';
   return `<div class="evfx ${k}">${k === 'sweep' ? tail : ''}${h}</div>`;
 }
-function goMap() { G.shift = G.seasonIdx || 0; G.phase = 'map'; G.event = null; G.shop = null; G.reward = null; G.genie = null; G.overlay = null; G.turn = 0; G.pending = null; const talk = G.heroTalk; G.heroTalk = 0; saveRun(); render(); if (talk) heroPickTalk(); }
+function goMap() { G.shift = G.seasonIdx || 0; G.phase = 'map'; G.event = null; G.shop = null; G.reward = null; G.genie = null; G.overlay = null; G.turn = 0; G.pending = null; if (G.catGift && G.catGift.won) { G.event = { id: 'maneki', result: null, sub: 'paws' }; G.phase = 'event'; saveRun(); render(); return; } /* v211 */ const talk = G.heroTalk; G.heroTalk = 0; saveRun(); render(); if (talk) heroPickTalk(); }
 function continueRun(k) { const s = readSave(k); if (!s) return; G = s.G; (G.deck || []).forEach(id => { if (!CARDS[id]) upDef(id); }); /* v175 */ if (G.diff && DIFFS[G.diff] && !G.daily) setDiff(G.diff); const p = G.pending; G.pending = null; const ph = G.phase; G.phase = 'map'; if (p && G.map.nodes[p]) { G.map.cur = G.map.path.length ? G.map.path[G.map.path.length - 1] : null; enterNode(p); } else if (KZ_RESUME.includes(ph) && G[ph]) { G.phase = ph; render(); } else render(); }
 function enterNode(id) { return withSeed('n' + (G.act || 0) + '-' + id, () => enterNode0(id)); }
 function enterNode0(id) {
@@ -8811,7 +8909,7 @@ function render() {
     const ev = EVENTS.find(e => e.id === G.event.id);
     const ch = ev.choices();
     html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
-      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${['marche', 'corbeaux', 'plumenoire'].includes(ev.id) && !(ev.id !== 'marche' && G.event.sub) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice${c.back ? ' back' : ''}" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
+      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${ev.id === 'maneki' ? (ch.length > 2 ? ' two' : '') + (ch.length > 7 ? ' many' : '') : ['marche', 'corbeaux', 'plumenoire'].includes(ev.id) && !(ev.id !== 'marche' && G.event.sub) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice${c.back ? ' back' : ''}" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
   } else if (ph === 'shop') {
     const S = G.shop;
     html = topbar(TR('Boutique de Ricanou', 'Ricanou\'s Shop')) + `<div class="merchant">${artHyene()}<div class="bubble">${S.line}</div></div><div class="veil shop"><div class="bigtitle sm">Ricanou<small>${TR('la hyène marchande', 'the merchant hyena')}</small></div>
