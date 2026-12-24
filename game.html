@@ -3081,7 +3081,7 @@ const KW = {
   'Grondement': 'Jauge de 8. Chaque carte d’Attaque jouée par Wawa donne <b>+1</b> Grondement. Quand elle est pleine : Séisme, puis elle repart de zéro.',
   'Séisme': 'Inflige 10 dégâts et 1 Sonné à tous les ennemis.',
   'Bourgeon': 'Posé sur un ennemi. Pousse de +1 au début de chacun de tes tours. À 10, il éclot tout seul : 3 dégâts par Bourgeon.',
-  'Éclore': 'Consomme les Bourgeons d’un ennemi pour un effet par Bourgeon.',
+  'Éclore': 'Consomme les Bourgeons d’un ennemi pour un effet par Bourgeon. Donne aussi 1 Garde pour 2 Bourgeons (arrondi au-dessus).',
   'Feu': 'Carte de feu : gagne de la Chaleur, et frappe +1 par tranche de 2 Chaleur.',
   'Chaleur': 'Jauge de 10. Quand elle est pleine : Surchauffe.',
   'Surchauffe': 'Tes attaques font ×2 et la Brûlure que tu poses est doublée, jusqu’à la fin de ton prochain tour. Ensuite tu subis 6 dégâts et la Chaleur retombe à 0.',
@@ -3414,8 +3414,8 @@ const HEROES = {
     starter: ['patte', 'patte', 'patte', 'patte', 'bouclier', 'bouclier', 'bouclier', 'bouclier', 'grondement', 'galet'],
     pitch: 'Un mur vivant qui cogne. Chaque <b>Attaque</b> fait gronder la terre jusqu’au <b>Séisme</b> ; garde ta <b>Garde</b> et <b>sonne</b> tes ennemis.', styles: ['Garde conservée (Ancrage)', 'Grondement et Séisme', 'Sonné : l’ennemi saute son tour'] },
   hana: { name: 'Hana', title: 'Prêtresse des fleurs', animal: 'Grue', hp: 65, k: '花', color: '#f0a3bd', relic: 'grainemere',
-    starter: ['eventail', 'eventail', 'eventail', 'eventail', 'voile', 'voile', 'voile', 'voile', 'semis', 'eclosion'],
-    pitch: 'Stratège patiente. Plante des <b>Bourgeons</b> sur tes ennemis, laisse-les pousser, puis fais-les <b>éclore</b>.', styles: ['Bourgeons qui poussent', 'Éclosions explosives', 'Soins et eau'] },
+    starter: ['eventail', 'eventail', 'eventail', 'graine', 'voile', 'voile', 'voile', 'voile', 'semis', 'eclosion'],
+    pitch: 'Stratège patiente. Plante des <b>Bourgeons</b> sur tes ennemis, laisse-les pousser, puis fais-les <b>éclore</b> pour blesser et te protéger.', styles: ['Bourgeons qui poussent', 'Éclosions explosives', 'Soins et eau'] },
   hiko: { name: 'Hiko', title: 'Moine du feu', animal: 'Panda roux', hp: 68, k: '火', color: '#ff7a3c', relic: 'lanternerouge',
     starter: ['poing', 'poing', 'poing', 'poing', 'paume', 'paume', 'paume', 'paume', 'souffle', 'refroidir'],
     pitch: 'Tout ou rien. Embrase tes ennemis de <b>Brûlure</b> et fais monter la <b>Chaleur</b> jusqu’à la <b>Surchauffe</b>.', styles: ['Brûlure qui ronge les ennemis', 'Chaleur et Surchauffe ×2', 'Combos de poings'] },
@@ -3774,7 +3774,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v211';
+const BUILD_TAG = 'v212';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4577,9 +4577,19 @@ let G, fxQ = [], hintText = '', selected = null;
 /* ---------------- DIFFICULTÉ ---------------- */
 const DIFFS = {
   facile:    { xp: .75, name: 'Facile',    ehp: .8,  edmg: .75, hp: 15, gold: 1.25, heal: 10, rest: 1,  desc: 'Ennemis moins robustes (−20 % PV) et moins forts (−25 % dégâts), +15 PV max, plus de graines. Seul mode avec un soin après chaque combat (10 PV). Le feu de camp rend 100 % des PV.' },
-  normal:    { xp: 1, name: 'Normal',    ehp: 1,   edmg: 1,   hp: 0,  gold: 1,    heal: 0,  rest: .5,  desc: 'L’expérience prévue : chaque combat compte. Pas de soin après les combats, le feu de camp rend 50 % des PV.' },
-  difficile: { xp: 1.3, name: 'Difficile', ehp: 1.2, edmg: 1.2, hp: -5, gold: .85,  heal: 0,  rest: .25, desc: 'Ennemis plus robustes (+20 % PV) et plus forts (+20 % dégâts), −5 PV max, moins de graines, pas de soin après les combats. Le feu de camp rend 25 % des PV.' },
-  cauchemar: { xp: 1.6, name: 'Cauchemar', ehp: 1.4, edmg: 1.35, hp: -10, gold: .75, heal: 0, rest: .2, hidden: true, desc: 'Les cases de la carte sont cachées dans la brume : tu ne sais pas où tu mets les pieds. Ennemis +40 % PV et +35 % dégâts, −10 PV max, aucun soin après les combats, feu de camp à 20 % des PV. La Mante-Faucheuse a 3 phases.' },
+  normal:    { xp: 1, name: 'Normal',    ehp: 1,   edmg: 1,   hp: 0,  gold: 1,    heal: 0,  rest: .5,  desc: 'L’expérience prévue : chaque combat compte, et les ennemis se renforcent à chaque acte. Pas de soin après les combats, le feu de camp rend 50 % des PV.' },
+  difficile: { xp: 1.3, name: 'Difficile', ehp: 1.2, edmg: 1.2, hp: -5, gold: .85,  heal: 0,  rest: .25, desc: 'Ennemis plus robustes (au moins +20 % PV) et plus forts (+20 % dégâts), −5 PV max, moins de graines, pas de soin après les combats. Le feu de camp rend 25 % des PV.' },
+  cauchemar: { xp: 1.6, name: 'Cauchemar', ehp: 1.4, edmg: 1.35, hp: -10, gold: .75, heal: 0, rest: .2, hidden: true, desc: 'Les cases de la carte sont cachées dans la brume : tu ne sais pas où tu mets les pieds. Ennemis : au moins +40 % PV et +35 % dégâts, −10 PV max, aucun soin après les combats, feu de camp à 20 % des PV. La Mante-Faucheuse a 3 phases.' },
+};
+/* v212 (réglage choisi par Mehdi le 24/12) : le Normal était trop facile. Renfort des ennemis par type de combat et par acte (I, II, III).
+   En Difficile et Cauchemar, on garde le plus fort des deux (mode ou renfort), jamais leur produit. Rien en Facile. */
+const TUNE = {
+  ehp:  { combat: [1.15, 1.35, 1.5], elite: [1.2, 1.3, 1.3], boss: [1.1, 1.15, 1] },
+  edmg: { combat: [1.1, 1.15, 1.2],  elite: [1.15, 1.2, 1.2], boss: [1.05, 1.1, 1] },
+};
+const tuneMul = (stat, kind) => {
+  const k = DIFFS[(G && G.diff) || DIFF] ? (G && G.diff) || DIFF : 'normal'; if (k === 'facile') return 1;
+  return Math.max(1, (TUNE[stat][kind] || TUNE[stat].combat)[(G && G.act) || 0] / DIFFS[k][stat]);
 };
 /* Cauchemar : verrouillé tant qu'aucune run n'a été gagnée (boss final vaincu) */
 let WINS = 0; try { WINS = parseInt(localStorage.getItem('sylvaria_wins'), 10) || 0; } catch (e) {}
@@ -4710,7 +4720,7 @@ function quake() {
 }
 /* Hana */
 function plant(e, n) { if (!e || e.hp <= 0 || n <= 0) return; if (has('potterre')) n += 1; e.buds = Math.min(10, e.buds + n); fxQ.push({ k: 'buds', uid: e.uid, n }); }
-function takeBuds(e) { if (!e) return 0; const n = e.buds; e.buds = 0; if (n) fxQ.push({ k: 'bloom', uid: e.uid, n }); if (n && has('ombrelle')) heal(2); if (n && G.powers.cerisier) { G.block += n * G.powers.cerisier; fxQ.push({ k: 'pblock', n: n * G.powers.cerisier }); } if (n && G.powers.eternal && e.hp > 0) plant(e, 2 * G.powers.eternal); return n; }
+function takeBuds(e) { if (!e) return 0; const n = e.buds; e.buds = 0; if (n) fxQ.push({ k: 'bloom', uid: e.uid, n }); if (n && has('ombrelle')) heal(2); if (n) { const b = Math.ceil(n / 2) + n * (G.powers.cerisier || 0); G.block += b; fxQ.push({ k: 'pblock', n: b }); } /* v212 : éclore protège Hana, 1 Garde pour 2 Bourgeons (arrondi au-dessus) */ if (n && G.powers.eternal && e.hp > 0) plant(e, 2 * G.powers.eternal); return n; }
 const allBuds = () => (G && G.enemies ? alive().reduce((t, e) => t + e.buds, 0) : 0);
 function growBuds() {
   const g = 1 + (G.powers.mille || 0);
@@ -4752,7 +4762,7 @@ function rustDrawn(c) {
   if (c.id === 'talon' && !pure()) { G.vuln += 2; fxQ.push({ k: 'pbuff', s: TR('Flétri', 'Withered') }); hint(TR('<b>Talon d’acier</b> : tu es Flétri jusqu’à la fin du tour ennemi (+50 % de dégâts subis).', '<b>Steel Heel</b>: you are Withered until the end of the enemy turn (+50% damage taken).')); }
   if (c.id === 'boulon') { G.energy = Math.max(0, G.energy - 1); hint(TR('<b>Boulon perdu</b> : tu perds 1 Sève ce tour-ci.', '<b>Lost Bolt</b>: you lose 1 Sap this turn.')); }
 }
-function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .25) /* v142 : +25 % de dégâts par acte (avant +30 %) */ * DF().edmg * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
+function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .25) /* v142 : +25 % de dégâts par acte (avant +30 %) */ * DF().edmg * tuneMul('edmg', G.fightKind) * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
 function textCtx(plain, d) {
   const s = plain ? null : season();
   const raf = !plain && G.phase === 'player' && (G.played % 3 === 2 || !!(G.powers && (G.powers.storm || G.powers.kami > 0)));
@@ -4771,7 +4781,7 @@ function startFight(keys, name, kind) {
   const zone = G.masterFight ? 'dojo' : G.campFight && IMG.bg_camp ? 'camp' : (kind === 'boss' && IMG['bg_b_' + bossKey()]) ? 'b_' + bossKey() : zoneOf(G.floor); /* v196 : décor du dojo ; v199 : un décor par boss */
   setZone(zone);
   $('#units').innerHTML = '';
-  const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp;
+  const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp * tuneMul('ehp', kind);
   G.fightKind = kind || 'combat'; G.fightName = name;
   G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight();
   if (G.branchFall && (kind === 'elite' || kind === 'boss')) { G.branchFall = 0; G.assomme = 1; } /* v202 : vol de la caisse de Ricanou */
@@ -5277,7 +5287,7 @@ const KW_EN = {
   'Grondement': ['Rumble', 'Gauge of 8. Each Attack card Wawa plays gives <b>+1</b> Rumble. When full: Quake, then it starts over from zero.'],
   'Séisme': ['Quake', 'Deals 10 damage and 1 Dazed to all enemies.'],
   'Bourgeon': ['Bud', 'Placed on an enemy. Grows +1 at the start of each of your turns. At 10, it blooms by itself: 3 damage per Bud.'],
-  'Éclore': ['Bloom', 'Consumes an enemy’s Buds for an effect per Bud.'],
+  'Éclore': ['Bloom', 'Consumes an enemy’s Buds for an effect per Bud. Also gives 1 Guard per 2 Buds (rounded up).'],
   'Feu': ['Fire', 'Fire card: gain Heat, and hit +1 for every 2 Heat.'],
   'Chaleur': ['Heat', 'Gauge of 10. When full: Overheat.'],
   'Surchauffe': ['Overheat', 'Your attacks deal ×2 and the Burn you apply is doubled, until the end of your next turn. Then you take 6 damage and Heat drops to 0.'],
@@ -5295,7 +5305,7 @@ const trWords = s => { if (LANG !== 'en' || typeof s !== 'string') return s; for
 i18nObj(HEROES, {
   kaze: { title: 'Guardian of the Wind', animal: 'Cheetah', pitch: 'Fast and explosive. Chain your hits to cover your prey in <b>Cuts</b>, then finish it off.', styles: ['Momentum and multi-hits', 'Cuts then Coup de Grâce', 'Mark and Seasons'] },
   wawa: { title: 'Guardian of the Earth', animal: 'Bear', pitch: 'A living wall that hits back. Every <b>Attack</b> makes the earth rumble until the <b>Quake</b>; keep your <b>Guard</b> and <b>daze</b> your enemies.', styles: ['Guard you keep (Anchor)', 'Rumble and Quake', 'Dazed: the enemy skips its turn'] },
-  hana: { title: 'Priestess of Flowers', animal: 'Crane', pitch: 'A patient strategist. Plant <b>Buds</b> on your enemies, let them grow, then make them <b>bloom</b>.', styles: ['Growing Buds', 'Explosive blooms', 'Healing and water'] },
+  hana: { title: 'Priestess of Flowers', animal: 'Crane', pitch: 'A patient strategist. Plant <b>Buds</b> on your enemies, let them grow, then make them <b>bloom</b> to deal damage and shield yourself.', styles: ['Growing Buds', 'Explosive blooms', 'Healing and water'] },
   hiko: { title: 'Fire Monk', animal: 'Red panda', pitch: 'All or nothing. Set your enemies ablaze with <b>Burn</b> and raise your <b>Heat</b> until you <b>Overheat</b>.', styles: ['Burn that eats enemies away', 'Heat and Overheat ×2', 'Fist combos'] },
 }, ['title', 'animal', 'pitch', 'styles']);
 
@@ -5400,9 +5410,9 @@ i18nMap(ACT_NAMES, ['Act I · Edge of the Roots', 'Act II · Bamboo Grove', 'Act
 i18nMap(BOSS_PLACES, ['Boar’s Lair', 'Cobra’s Nest', 'Heart of the Forge']);
 i18nObj(DIFFS, {
   facile: { name: 'Easy', desc: 'Weaker enemies (−20% HP) that hit softer (−25% damage), +15 max HP, more seeds. The only mode that heals you after each fight (10 HP). Campfires restore 100% of your HP.' },
-  normal: { name: 'Normal', desc: 'The intended experience: every fight matters. No healing after fights, campfires restore 50% of your HP.' },
-  difficile: { name: 'Hard', desc: 'Tougher enemies (+20% HP) that hit harder (+20% damage), −5 max HP, fewer seeds, no healing after fights. Campfires restore 25% of your HP.' },
-  cauchemar: { name: 'Nightmare', desc: 'The map spaces are hidden in the mist: you never know where you are stepping. Enemies +40% HP and +35% damage, −10 max HP, no healing after fights, campfires restore 20% of your HP. The Reaper Mantis has 3 phases.' },
+  normal: { name: 'Normal', desc: 'The intended experience: every fight matters, and enemies grow stronger with each act. No healing after fights, campfires restore 50% of your HP.' },
+  difficile: { name: 'Hard', desc: 'Tougher enemies (at least +20% HP) that hit harder (+20% damage), −5 max HP, fewer seeds, no healing after fights. Campfires restore 25% of your HP.' },
+  cauchemar: { name: 'Nightmare', desc: 'The map spaces are hidden in the mist: you never know where you are stepping. Enemies have at least +40% HP and +35% damage, −10 max HP, no healing after fights, campfires restore 20% of your HP. The Reaper Mantis has 3 phases.' },
 }, ['name', 'desc']);
 i18nObj(SEASONS, [
   { name: 'Spring', effect: '+1 card drawn per turn' },
@@ -8831,7 +8841,7 @@ function heroProgHTML(h) {
 }
 function collHTML() {
   const H = HEROES[G.coll]; const ids = Object.keys(CARDS).filter(id => CARDS[id].hero === G.coll && !CARDS[id].up && RAR_NAMES[CARDS[id].rar]);
-  const sig = (LANG === 'en' ? { kaze: 'Momentum, Gust, Mark and <b>Cuts</b>: quick hits pile up, finishers cash them in.', wawa: 'Guard, Anchor, Rumble/Quake and <b>Dazed</b>: 3 Dazed and the enemy skips its turn.', hana: 'Plant <b>Buds</b> on enemies: they grow every turn and bloom into damage.', hiko: 'Heat, Overheat and <b>Burn</b>: fire eats away at enemies on each of their actions.' } : { kaze: 'Élan, Rafale, Marque et <b>Entailles</b> : les coups rapides s’accumulent, les finitions les encaissent.', wawa: 'Garde, Ancrage, Grondement/Séisme et <b>Sonné</b> : 3 Sonné et l’ennemi saute son tour.', hana: 'Plante des <b>Bourgeons</b> sur les ennemis : ils poussent chaque tour et éclosent en dégâts.', hiko: 'Chaleur, Surchauffe et <b>Brûlure</b> : le feu ronge les ennemis à chacune de leurs actions.' })[G.coll] || '';
+  const sig = (LANG === 'en' ? { kaze: 'Momentum, Gust, Mark and <b>Cuts</b>: quick hits pile up, finishers cash them in.', wawa: 'Guard, Anchor, Rumble/Quake and <b>Dazed</b>: 3 Dazed and the enemy skips its turn.', hana: 'Plant <b>Buds</b> on enemies: they grow every turn, then bloom into damage and a little Guard.', hiko: 'Heat, Overheat and <b>Burn</b>: fire eats away at enemies on each of their actions.' } : { kaze: 'Élan, Rafale, Marque et <b>Entailles</b> : les coups rapides s’accumulent, les finitions les encaissent.', wawa: 'Garde, Ancrage, Grondement/Séisme et <b>Sonné</b> : 3 Sonné et l’ennemi saute son tour.', hana: 'Plante des <b>Bourgeons</b> sur les ennemis : ils poussent chaque tour, puis éclosent en dégâts et un peu de Garde.', hiko: 'Chaleur, Surchauffe et <b>Brûlure</b> : le feu ronge les ennemis à chacune de leurs actions.' })[G.coll] || '';
   return `<div class="deckview coll"><div class="dhead"><b>${TR(`Cartes de ${H.name}`, `${H.name}'s cards`)}</b><span>${ids.length} ${TR('cartes', 'cards')} · ${sig}</span><button class="cta ghost" data-act="coll-close">${TR('Fermer', 'Close')}</button></div>${heroProgHTML(G.coll)}
     ${['b', 'c', 'u', 'r', 'l'].map(r => { const L = ids.filter(id => CARDS[id].rar === r).sort((a, b) => CARDS[a].cost - CARDS[b].cost); return L.length ? `<h4 class="rarh">${RAR_NAMES[r]} (${L.length})</h4><div class="dgrid">${L.map(id => `<button class="dcard${cardLocked(id) ? ' lockedc' : ''}" data-act="noop" data-cid="${id}">${cardHTML(id, '', true)}${cardLevel(id) ? `<span class="lvbadge">${cardLocked(id) ? ICON.lock + ' ' : ''}${TR('Niveau', 'Level')} ${cardLevel(id)}</span>` : ''}</button>`).join('')}</div>` : ''; }).join('')}</div>`;
 }
