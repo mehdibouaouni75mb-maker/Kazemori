@@ -1190,6 +1190,10 @@ body.lvon .menubtn{visibility:hidden}
 .skyf:not(.fall):not(.up) .skb{animation:skybob 2.2s ease-in-out infinite}
 .skyf b{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font-family:var(--title);font-size:22px;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 2px 0 #000}
 @keyframes skybob{0%,100%{transform:rotate(12deg)}50%{transform:translateY(-7px) rotate(19deg)}}
+/* v210 (Mehdi, 24/12) : « Se raviser » se distingue des masques */
+.choice.back{padding:7px 18px;font-size:13px;background:#120c08b3;border:1px dashed #a58a55;box-shadow:none;color:#d8c9a8}.choice.back b{display:inline;font-size:15px;margin:0 10px 0 0}.choice.back b::before{content:'↩ '}
+.choices.two .choice.back{grid-column:1/-1;justify-self:center;padding:8px 20px;font-size:13px}.choices.two .choice.back b{font-size:15px}
+.choice.back{position:relative}.choice.back::after{content:'';position:absolute;inset:-6px -20px -26px} /* zone de toucher agrandie sur téléphone */
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -3756,7 +3760,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v208';
+const BUILD_TAG = 'v210';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4005,7 +4009,7 @@ const EVENTS = [
       if (sb) return TR('Le yōkai sans visage décroche ses masques. « Choisis un rôle. Tiens-le pendant tout ton prochain combat, et je double ta mise. Trahis-le, et elle est à moi. »', 'The faceless yōkai takes down his masks. “Choose a role. Hold it through your whole next fight, and I double your stake. Betray it, and it is mine.”');
       return TR('Entre deux troncs, une ruelle de lanternes bleues qui n’existait pas hier. Des yōkai y tiennent boutique : une femme au long cou échange des cartes, une vieille chatte à deux queues vend des rumeurs, et un être sans visage propose des masques. Ici, rien n’est bon marché.', 'Between two trunks, an alley of blue lanterns that was not there yesterday. Yōkai keep shop here: a long-necked woman trades cards, an old two-tailed cat sells rumors, and a faceless being offers masks. Nothing is cheap here.'); },
     choices: () => { const h = G.hero, sb = G.event && G.event.sub;
-      const back = { label: TR('Se raviser', 'Think better of it'), desc: TR('Garde tes graines et reviens aux étals.', 'Keep your seeds and go back to the stalls.'), go: () => { G.event.sub = null; render(); return null; } };
+      const back = { back: 1, /* v210 : bouton de retour, pas un 4e masque */ label: TR('Se raviser', 'Think better of it'), desc: TR('Garde tes graines et reviens aux étals.', 'Keep your seeds and go back to the stalls.'), go: () => { G.event.sub = null; render(); return null; } };
       if (sb) return G.event.masks.filter(id => id !== (sb === 'duo2' ? G.event.m1 : '')).map(id => ({ label: MASKS[id].k + ' ' + MASKS[id].n, desc: MASKS[id].r + (sb === 'duo' ? '' : TR(` Gain : ${maskWin(sb === 'duo2' ? [G.event.m1, id] : [id])} graines.`, ` Prize: ${maskWin(sb === 'duo2' ? [G.event.m1, id] : [id])} seeds.`)),
         go: () => { if (sb === 'duo') { G.event.m1 = id; G.event.sub = 'duo2'; render(); return null; } return maskWear(sb === 'duo2' ? [G.event.m1, id] : [id]); } })).concat([back]);
       const open = s => () => { G.event.masks = G.event.masks || maskDraw(); G.event.sub = s; render(); return null; };
@@ -8802,7 +8806,7 @@ function render() {
     const ev = EVENTS.find(e => e.id === G.event.id);
     const ch = ev.choices();
     html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
-      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${['marche', 'corbeaux', 'plumenoire'].includes(ev.id) && !(ev.id !== 'marche' && G.event.sub) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
+      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${['marche', 'corbeaux', 'plumenoire'].includes(ev.id) && !(ev.id !== 'marche' && G.event.sub) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice${c.back ? ' back' : ''}" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
   } else if (ph === 'shop') {
     const S = G.shop;
     html = topbar(TR('Boutique de Ricanou', 'Ricanou\'s Shop')) + `<div class="merchant">${artHyene()}<div class="bubble">${S.line}</div></div><div class="veil shop"><div class="bigtitle sm">Ricanou<small>${TR('la hyène marchande', 'the merchant hyena')}</small></div>
