@@ -3774,7 +3774,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v211';
+const BUILD_TAG = 'v212';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4577,9 +4577,19 @@ let G, fxQ = [], hintText = '', selected = null;
 /* ---------------- DIFFICULTÉ ---------------- */
 const DIFFS = {
   facile:    { xp: .75, name: 'Facile',    ehp: .8,  edmg: .75, hp: 15, gold: 1.25, heal: 10, rest: 1,  desc: 'Ennemis moins robustes (−20 % PV) et moins forts (−25 % dégâts), +15 PV max, plus de graines. Seul mode avec un soin après chaque combat (10 PV). Le feu de camp rend 100 % des PV.' },
-  normal:    { xp: 1, name: 'Normal',    ehp: 1,   edmg: 1,   hp: 0,  gold: 1,    heal: 0,  rest: .5,  desc: 'L’expérience prévue : chaque combat compte. Pas de soin après les combats, le feu de camp rend 50 % des PV.' },
-  difficile: { xp: 1.3, name: 'Difficile', ehp: 1.2, edmg: 1.2, hp: -5, gold: .85,  heal: 0,  rest: .25, desc: 'Ennemis plus robustes (+20 % PV) et plus forts (+20 % dégâts), −5 PV max, moins de graines, pas de soin après les combats. Le feu de camp rend 25 % des PV.' },
-  cauchemar: { xp: 1.6, name: 'Cauchemar', ehp: 1.4, edmg: 1.35, hp: -10, gold: .75, heal: 0, rest: .2, hidden: true, desc: 'Les cases de la carte sont cachées dans la brume : tu ne sais pas où tu mets les pieds. Ennemis +40 % PV et +35 % dégâts, −10 PV max, aucun soin après les combats, feu de camp à 20 % des PV. La Mante-Faucheuse a 3 phases.' },
+  normal:    { xp: 1, name: 'Normal',    ehp: 1,   edmg: 1,   hp: 0,  gold: 1,    heal: 0,  rest: .5,  desc: 'L’expérience prévue : chaque combat compte, et les ennemis se renforcent à chaque acte. Pas de soin après les combats, le feu de camp rend 50 % des PV.' },
+  difficile: { xp: 1.3, name: 'Difficile', ehp: 1.2, edmg: 1.2, hp: -5, gold: .85,  heal: 0,  rest: .25, desc: 'Ennemis plus robustes (au moins +20 % PV) et plus forts (+20 % dégâts), −5 PV max, moins de graines, pas de soin après les combats. Le feu de camp rend 25 % des PV.' },
+  cauchemar: { xp: 1.6, name: 'Cauchemar', ehp: 1.4, edmg: 1.35, hp: -10, gold: .75, heal: 0, rest: .2, hidden: true, desc: 'Les cases de la carte sont cachées dans la brume : tu ne sais pas où tu mets les pieds. Ennemis : au moins +40 % PV et +35 % dégâts, −10 PV max, aucun soin après les combats, feu de camp à 20 % des PV. La Mante-Faucheuse a 3 phases.' },
+};
+/* v212 (réglage choisi par Mehdi le 24/12) : le Normal était trop facile. Renfort des ennemis par type de combat et par acte (I, II, III).
+   En Difficile et Cauchemar, on garde le plus fort des deux (mode ou renfort), jamais leur produit. Rien en Facile. */
+const TUNE = {
+  ehp:  { combat: [1.15, 1.35, 1.5], elite: [1.2, 1.3, 1.3], boss: [1.1, 1.15, 1] },
+  edmg: { combat: [1.1, 1.15, 1.2],  elite: [1.15, 1.2, 1.2], boss: [1.05, 1.1, 1] },
+};
+const tuneMul = (stat, kind) => {
+  const k = DIFFS[(G && G.diff) || DIFF] ? (G && G.diff) || DIFF : 'normal'; if (k === 'facile') return 1;
+  return Math.max(1, (TUNE[stat][kind] || TUNE[stat].combat)[(G && G.act) || 0] / DIFFS[k][stat]);
 };
 /* Cauchemar : verrouillé tant qu'aucune run n'a été gagnée (boss final vaincu) */
 let WINS = 0; try { WINS = parseInt(localStorage.getItem('sylvaria_wins'), 10) || 0; } catch (e) {}
@@ -4752,7 +4762,7 @@ function rustDrawn(c) {
   if (c.id === 'talon' && !pure()) { G.vuln += 2; fxQ.push({ k: 'pbuff', s: TR('Flétri', 'Withered') }); hint(TR('<b>Talon d’acier</b> : tu es Flétri jusqu’à la fin du tour ennemi (+50 % de dégâts subis).', '<b>Steel Heel</b>: you are Withered until the end of the enemy turn (+50% damage taken).')); }
   if (c.id === 'boulon') { G.energy = Math.max(0, G.energy - 1); hint(TR('<b>Boulon perdu</b> : tu perds 1 Sève ce tour-ci.', '<b>Lost Bolt</b>: you lose 1 Sap this turn.')); }
 }
-function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .25) /* v142 : +25 % de dégâts par acte (avant +30 %) */ * DF().edmg * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
+function enemyAtkValue(e, it) { let d = Math.round(it.atk * (1 + (G.act || 0) * .25) /* v142 : +25 % de dégâts par acte (avant +30 %) */ * DF().edmg * tuneMul('edmg', G.fightKind) * cycDmg(e)) + e.vig; if (e.weak > 0) d = Math.floor(d * .75); if (e.grounded) d = Math.floor(d / 2); if (season().id === 'hiver') d -= 2; if (G.vuln > 0) d = Math.floor(d * 1.5); return Math.max(0, d); }
 function textCtx(plain, d) {
   const s = plain ? null : season();
   const raf = !plain && G.phase === 'player' && (G.played % 3 === 2 || !!(G.powers && (G.powers.storm || G.powers.kami > 0)));
@@ -4771,7 +4781,7 @@ function startFight(keys, name, kind) {
   const zone = G.masterFight ? 'dojo' : G.campFight && IMG.bg_camp ? 'camp' : (kind === 'boss' && IMG['bg_b_' + bossKey()]) ? 'b_' + bossKey() : zoneOf(G.floor); /* v196 : décor du dojo ; v199 : un décor par boss */
   setZone(zone);
   $('#units').innerHTML = '';
-  const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp;
+  const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp * tuneMul('ehp', kind);
   G.fightKind = kind || 'combat'; G.fightName = name;
   G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight();
   if (G.branchFall && (kind === 'elite' || kind === 'boss')) { G.branchFall = 0; G.assomme = 1; } /* v202 : vol de la caisse de Ricanou */
@@ -5400,9 +5410,9 @@ i18nMap(ACT_NAMES, ['Act I · Edge of the Roots', 'Act II · Bamboo Grove', 'Act
 i18nMap(BOSS_PLACES, ['Boar’s Lair', 'Cobra’s Nest', 'Heart of the Forge']);
 i18nObj(DIFFS, {
   facile: { name: 'Easy', desc: 'Weaker enemies (−20% HP) that hit softer (−25% damage), +15 max HP, more seeds. The only mode that heals you after each fight (10 HP). Campfires restore 100% of your HP.' },
-  normal: { name: 'Normal', desc: 'The intended experience: every fight matters. No healing after fights, campfires restore 50% of your HP.' },
-  difficile: { name: 'Hard', desc: 'Tougher enemies (+20% HP) that hit harder (+20% damage), −5 max HP, fewer seeds, no healing after fights. Campfires restore 25% of your HP.' },
-  cauchemar: { name: 'Nightmare', desc: 'The map spaces are hidden in the mist: you never know where you are stepping. Enemies +40% HP and +35% damage, −10 max HP, no healing after fights, campfires restore 20% of your HP. The Reaper Mantis has 3 phases.' },
+  normal: { name: 'Normal', desc: 'The intended experience: every fight matters, and enemies grow stronger with each act. No healing after fights, campfires restore 50% of your HP.' },
+  difficile: { name: 'Hard', desc: 'Tougher enemies (at least +20% HP) that hit harder (+20% damage), −5 max HP, fewer seeds, no healing after fights. Campfires restore 25% of your HP.' },
+  cauchemar: { name: 'Nightmare', desc: 'The map spaces are hidden in the mist: you never know where you are stepping. Enemies have at least +40% HP and +35% damage, −10 max HP, no healing after fights, campfires restore 20% of your HP. The Reaper Mantis has 3 phases.' },
 }, ['name', 'desc']);
 i18nObj(SEASONS, [
   { name: 'Spring', effect: '+1 card drawn per turn' },
