@@ -1172,6 +1172,12 @@ body.lvon .menubtn{visibility:hidden}
 .endturn.maskend{box-shadow:0 0 0 4px #ff3a2a,0 0 18px #ff3a2a}
 .choices.two{display:grid;grid-template-columns:1fr 1fr;width:680px}.choices.two .choice{min-width:0;max-width:none;padding:11px 16px;font-size:14px}.choices.two .choice b{font-size:18px}
 .mnode .evnm{font:700 12px/1.15 system-ui,sans-serif;letter-spacing:0;color:#fff;width:116px;white-space:normal;text-align:center;margin-top:4px;padding:2px 4px;background:#140d09d9;border-radius:6px;z-index:3}
+/* v206 : la petite corneille alliée */
+#ally{position:absolute;left:62px;top:214px;width:92px;height:84px;z-index:6;pointer-events:none}
+#ally .bob{width:100%;height:100%;animation:allybob 2.4s ease-in-out infinite}
+#ally img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 4px #0009)}
+#ally img.ph{transform:scaleX(-1);filter:grayscale(1) brightness(.75) drop-shadow(0 4px 4px #0009)}
+@keyframes allybob{50%{transform:translateY(-9px)}}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -1941,6 +1947,7 @@ ART.marcassin = IMG.marcassin ? () => `<img class="kz-img" src="${IMG.marcassin}
 /* v195 : Ombre de Hiko, en attendant son image Gemini : Hiko assombri et tourné vers le joueur */
 ART.ombrehiko = () => IMG.ombrehiko ? `<img class="kz-img" src="${IMG.ombrehiko}" alt="" draggable="false">` : `<img class="kz-img ombre-ph" src="${IMG.hiko}" alt="" draggable="false">`; SIZE.ombrehiko = [240, 372];
 ART.maitre = () => IMG.maitre ? `<img class="kz-img" src="${IMG.maitre}" alt="" draggable="false">` : `<img class="kz-img maitre-ph" src="${IMG.hiko}" alt="" draggable="false">`; SIZE.maitre = [245, 372]; /* v196 : en attendant l'image Gemini */
+ART.corbeauchef = () => IMG.corbeauchef ? `<img class="kz-img" src="${IMG.corbeauchef}" alt="" draggable="false">` : ART.corbeau(); SIZE.corbeauchef = [285, 255]; /* v206 */
 /* v122 : Gorille-Gatling */
 ART.gorille = () => `<img class="kz-img" src="${IMG.gorille}" alt="" draggable="false">`; ART.gorille2 = () => `<img class="kz-img" src="${IMG.gorille2}" alt="" draggable="false">`;
 SIZE.gorille = [334, 374]; SIZE.gorille2 = [334, 374];
@@ -3479,6 +3486,8 @@ const ENEMIES = {
     ai: e => wpick(e, [[30, 'v', { atk: 6, vuln: 2 }, 1], [25, 'd', { block: 10, atk: 5 }], [30, 'a', { atk: 11 }], [15, 'r', { atk: 5, rust: 'boulon' }, 1]]) },
   corbeau: { name: 'Corbeau-Rouage', desc: 'Des corbeaux aux ailes d’engrenages. Ils attaquent en groupe, par petits coups rapides. Personne ne sait à qui ils rapportent ce qu’ils voient.', hp: [11, 14], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre',
     ai: e => wpick(e, [[55, 'm', { atk: 3, times: 2 }], [45, 'a', { atk: 6 }]]) },
+  corbeauchef: { name: 'Chef des Corbeaux', desc: 'Le plus gros corbeau du camp. Il compte les engrenages, donne les ordres, et lève les yeux au ciel dès qu’une ombre passe.', hp: [40, 40], atkStyle: 'peck', fly: 3, passive: 'En vol : 3 coups le font tomber à terre',
+    ai: e => wpick(e, [[40, 'm', { atk: 4, times: 3 }], [35, 'a', { atk: 11 }, 1], [25, 'o', { block: 8, vig: 2 }]]) }, /* v206 */
   taupe: { name: 'Taupe-Foreuse', desc: 'Une taupe dont les griffes ont été remplacées par une foreuse rouillée. Elle creuse pour se protéger, puis surgit.', hp: [22, 26], atkStyle: 'charge', passive: 'Creuse : Garde un tour sur deux',
     ai: e => wpick(e, [[50, 'd', { block: 7, atk: 4 }], [50, 'a', { atk: 9 }]]) },
   sanglier: { name: 'Sanglier-Locomotive', desc: 'L’Ancien des Racines, un énorme sanglier-chaudière. Il fait monter la pression, puis charge en ligne droite.', boss: true, hp: [104, 110], atkStyle: 'charge', passive: 'Tous les 3 tours : Charge dévastatrice. Entre en Furie si son marcassin tombe',
@@ -3723,7 +3732,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v205';
+const BUILD_TAG = 'v206';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3906,6 +3915,28 @@ const EVENTS = [
       { label: TR('Méditer sur le tatami', 'Meditate on the tatami'), desc: TR('Laisse partir une mauvaise habitude : retire une carte de ton deck.', 'Let go of a bad habit: remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
       { label: h === 'hiko' ? TR('Défier ton maître', 'Challenge your master') : TR('Défier le vieux maître', 'Challenge the old master'), desc: (h === 'hiko' ? TR('Combat d’élite contre Maître Enkō. Il te reconnaît : +2 Chaleur au début du combat. ', 'Elite fight against Master Enkō. He recognizes you: +2 Heat at the start of the fight. ') : TR('Combat d’élite contre l’esprit du maître. ', 'Elite fight against the master’s spirit. ')) + TR('Victoire : plus de chances de cartes rares et légendaires.', 'Victory: better odds of rare and legendary cards.'),
         go: () => { G.masterFight = 1; if (h === 'hiko') G.jizoBoon = { heat: 2, dojo: 1 }; storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: h === 'hiko' ? TR('Il se lève, salue, le poing dans la paume. « Montre-moi ce que la forêt t’a appris depuis que tu es parti. Et ne retiens pas tes coups : moi, je ne retiendrai pas les miens. »', 'He rises and bows, fist in palm. “Show me what the forest has taught you since you left. And don’t hold back your blows: I won’t hold back mine.”') : TR('Le vieux moine saisit son bâton. « Un visiteur… Voyons si tes coups valent mieux que tes manières. »', 'The old monk grabs his staff. “A visitor… Let us see if your blows are better than your manners.”'), pic: '<span class="stk">師</span>', col: '#9fc7d9' }]); startFight(['maitre'], TR('Le dojo abandonné', 'The Abandoned Dojo'), 'elite'); return null; } }]; } }, /* v196 (Mehdi, 24/12) */
+  /* v206 (Mehdi, 24/12) : le camp des Corbeaux-Rouage (e1), acte II ; jeu des engrenages (tenter sa chance ou s'arrêter), corneille alliée */
+  { id: 'corbeaux', act: 1, k: '烏', get title() { return TR('Le camp des Corbeaux-Rouage', 'The Cog Crow Camp'); }, get text() { const E = G.event || {};
+      if (E.sub) return E.gp ? TR(`${E.gn} engrenage${E.gn > 1 ? 's' : ''} en patte : ${E.gp} graines. Le tas grince et penche un peu plus. Les corbeaux se sont tus et te fixent.`, `${E.gn} gear${E.gn > 1 ? 's' : ''} in paw: ${E.gp} seeds. The pile creaks and leans a little more. The crows have gone silent and stare at you.`) : TR('Les corbeaux s’écartent du tas en ricanant. La règle est simple : tire un engrenage sans tout faire tomber, et il est à toi. Mais plus tu en prends, plus le tas tremble.', 'The crows step back from the pile, snickering. The rule is simple: pull out a gear without bringing it all down, and it is yours. But the more you take, the more the pile shakes.');
+      return TR('Au milieu des bambous, une bande de Corbeaux-Rouage campe autour d’un feu. Ils trient un tas d’engrenages dorés et guettent souvent le ciel, comme s’ils attendaient quelqu’un. Dans une cage, une petite corneille aux plumes sans Rouille te regarde.', 'Amid the bamboo, a gang of Cog Crows camps around a fire. They sort a pile of golden gears and often watch the sky, as if waiting for someone. In a cage, a little crow whose feathers bear no Rust looks at you.'); },
+    choices: () => { const h = G.hero, E = G.event || {}, easy = ((G && G.diff) || DIFF) === 'facile', B = ENEMIES[bossKey()].name;
+      if (E.sub) return [
+        { label: TR('Tirer un engrenage', 'Pull out a gear'), desc: TR(`+${GEAR_SEED} graines. ${gearRisk()} % de chances que tout s’écroule : gains perdus et −8 PV.`, `+${GEAR_SEED} seeds. ${gearRisk()}% chance that it all collapses: winnings lost and −8 HP.`), go: gearDraw },
+        E.gp ? { label: TR('S’arrêter là', 'Stop there'), desc: TR(`Garde tes ${E.gp} graines.`, `Keep your ${E.gp} seeds.`), go: () => { const n = E.gp; G.gold += n; return TR(`Tu recules lentement, les engrenages serrés contre toi (+${n} graines). Derrière toi, le tas s’écroule tout seul. Les corbeaux applaudissent des ailes, vexés.`, `You back away slowly, clutching the gears (+${n} seeds). Behind you, the pile collapses on its own. The crows clap their wings, annoyed.`); } }
+          : { label: TR('Se raviser', 'Think better of it'), desc: TR('Ne touche pas au tas.', 'Leave the pile alone.'), go: () => { E.sub = null; render(); return null; } }];
+      const chief = t => ({ name: TR('Le chef des Corbeaux', 'The Crow Chief'), text: t, pic: '<span class="stk">烏</span>', col: '#c79a4a' });
+      const joined = TR(` Elle inflige ${CROW_DMG} dégâts à un ennemi au hasard au début de chaque tour, jusqu’à la fin de l’acte.`, ` She deals ${CROW_DMG} damage to a random enemy at the start of each turn, until the end of the act.`);
+      const prize = TR(' Victoire : un talisman, et la corneille te suit.', ' Victory: a talisman, and the little crow follows you.');
+      const gossip = TR(`Ils parlent du gardien de cet acte, ${B}, et de l’endroit où sa carcasse craque : il commencera le combat Flétri 2 tours. Puis l’un d’eux baisse la voix : « Travaille. Tu sais bien que celui qui ne se pose jamais voit tout. »`, `They talk about the keeper of this act, ${B}, and the spot where its shell cracks: it will start the fight Withered for 2 turns. Then one of them lowers its voice: “Get to work. You know the one who never lands sees everything.”`);
+      return [
+        { label: TR('Jouer aux engrenages', 'Play the gear game'), desc: TR(`Tire des engrenages du tas, ${GEAR_SEED} graines chacun, et arrête-toi avant qu’il s’écroule. Ouvre un 2e choix.`, `Pull gears from the pile, ${GEAR_SEED} seeds each, and stop before it collapses. Opens a second choice.`), go: () => { E.gn = 0; E.gp = 0; E.sub = 'gears'; render(); return null; } },
+        h === 'hiko' ? { label: TR('Défier le chef', 'Challenge the chief'), desc: TR('Un duel d’honneur : combat contre le chef seul.', 'A duel of honor: fight the chief alone.') + prize, go: () => { campFight('duel', chief(TR('Tu salues, le poing dans la paume. Le chef écarte ses hommes d’un coup d’aile. « Un moine ? Un duel, alors. Personne ne s’en mêle. »', 'You bow, fist in palm. The chief sweeps his crew aside with one wing. “A monk? A duel, then. Nobody interferes.”'))); return null; } }
+          : h === 'hana' ? { label: TR('Endormir le camp', 'Lull the camp to sleep'), desc: TR('Hana chante, puis attaque : le chef et deux corbeaux sautent leur 1er tour.', 'Hana sings, then attacks: the chief and two crows skip their first turn.') + prize, go: () => { campFight('camp', chief(TR('Ton chant glisse entre les bambous. Les têtes tombent, une à une. « Qui… qui chante… » marmonne le chef avant de ronfler.', 'Your song drifts between the bamboo. Heads droop, one by one. “Who… who is singing…” mumbles the chief before he starts to snore.'))); return null; } }
+          : { label: TR('Attaquer le camp', 'Attack the camp'), desc: TR('Combat contre le chef et deux Corbeaux-Rouage.', 'Fight the chief and two Cog Crows.') + prize, go: () => { campFight('camp', chief(TR('« Un visiteur ! » croasse le chef en déployant ses ailes de fer. « Plumez-le ! »', '“A visitor!” caws the chief, spreading his iron wings. “Pluck this one!”'))); return null; } },
+        h === 'wawa' ? { label: TR('Arracher la cage', 'Tear the cage open'), desc: TR('Wawa libère la corneille sans payer, mais perd 6 PV.', 'Wawa frees the little crow without paying, but loses 6 HP.') + joined, go: () => { G.hp = Math.max(1, G.hp - 6); crowJoin(); return TR('Tu tords les barreaux comme des brindilles pendant que les corbeaux te picorent le dos (−6 PV). La petite corneille sort, se pose sur ta tête, et n’en bouge plus.', 'You bend the bars like twigs while the crows peck at your back (−6 HP). The little crow hops out, settles on your head, and refuses to move.'); } }
+          : { label: TR('Racheter la corneille', 'Buy the little crow'), ok: G.gold >= 80, desc: G.gold < 80 ? TR('Il te faut 80 graines.', 'You need 80 seeds.') : TR('80 graines.', '80 seeds.') + joined, go: () => { G.gold -= 80; crowJoin(); return TR('Le chef compte les graines deux fois, puis ouvre la cage du bout de l’aile. La petite corneille s’ébroue et vient se poser sur ton épaule.', 'The chief counts the seeds twice, then opens the cage with the tip of his wing. The little crow shakes herself and lands on your shoulder.'); } },
+        { label: h === 'kaze' ? TR('Écouter depuis les bambous', 'Listen from the bamboo') : TR('Écouter près du feu', 'Listen by the fire'), desc: TR('Le boss de l’acte commencera Flétri 2 tours (+50 % de dégâts subis). ', 'The boss of this act will start Withered for 2 turns (+50% damage taken). ') + (h === 'kaze' ? TR('Kaze est trop rapide pour être repéré.', 'Kaze is too fast to be spotted.') : TR('40 % de chances d’être repéré : combat contre deux corbeaux.', '40% chance of being spotted: fight two crows.')), go: () => { G.bossGossip = 1; if (h !== 'kaze' && Math.random() < .4) { campFight('spy', { name: TR('Près du feu', 'By the fire'), text: gossip + TR(' Une brindille craque sous ta patte. Deux corbeaux se retournent.', ' A twig snaps under your paw. Two crows turn around.'), pic: '<span class="stk">火</span>', col: '#d98a4a' }); return null; } return gossip; } },
+        { label: TR('Repartir', 'Move on'), desc: easy ? TR('Rien ne se passe.', 'Nothing happens.') : TR('Rien ne se passe. La forêt n’oublie pas.', 'Nothing happens. The forest does not forget.'), go: () => { if (!easy) G.crowGrudge = 1; return TR('Tu contournes le camp sans un bruit. Derrière toi, la petite corneille pousse un long cri. Un des corbeaux s’envole et suit ta trace.', 'You skirt the camp without a sound. Behind you, the little crow lets out a long cry. One of the crows takes off and follows your trail.').replace(easy ? /( Un des corbeaux s’envole.*| One of the crows takes off.*)$/ : /$^/, ''); } }]; } },
   /* v205 (Mehdi, 24/12) : le marché de nuit des yōkai (e3) ; prix élevés demandés par Mehdi, jeu des masques = un rôle à tenir au prochain combat */
   { id: 'marche', k: '面', get title() { return TR('Le marché de nuit des yōkai', 'The Yōkai Night Market'); }, get text() { const sb = G.event && G.event.sub;
       if (sb === 'duo2') return TR(`Kaze porte déjà un masque : ${MASKS[G.event.m1].n}. Lequel pour le second ? Il faudra tenir les deux rôles.`, `Kaze already wears one mask: ${MASKS[G.event.m1].n}. Which one for the second? Both roles must be held.`);
@@ -4140,6 +4171,40 @@ const TORTUE_RIDDLES = {
 };
 const tortueRiddle = () => TORTUE_RIDDLES[(G && G.diff) || DIFF] || TORTUE_RIDDLES.normal;
 function tortueReward(t) { heal(12); storyShow([{ name: TR('La vieille tortue', 'The Old Turtle'), text: t + ' ' + TR('(+12 PV)', '(+12 HP)'), pic: '<span class="stk">亀</span>', col: '#7fb07a' }]); offerCards(3, 'event', TR('Le cadeau de la tortue', 'The Turtle’s Gift')); return null; }
+/* v206 (Mehdi, 24/12) : le camp des Corbeaux-Rouage (e1) */
+const GEAR_SEED = 30, GEAR_RISK = [10, 25, 40, 55, 70];
+const gearRisk = () => GEAR_RISK[Math.min(G.event.gn || 0, GEAR_RISK.length - 1)];
+function gearDraw() {
+  const E = G.event;
+  if (Math.random() * 100 < gearRisk()) { G.hp = Math.max(1, G.hp - 8); E.gp = 0; return TR('Tu tires… et tout le tas s’écroule sur toi dans un fracas de ferraille (−8 PV). Les corbeaux croassent de rire et ramassent tout.', 'You pull… and the whole pile crashes down on you in a clatter of scrap (−8 HP). The crows caw with laughter and gather everything up.'); }
+  E.gn = (E.gn || 0) + 1; E.gp = (E.gp || 0) + GEAR_SEED; E.sub = 'gears' + E.gn; sfx('graines'); render(); return null;
+}
+/* la petite corneille : alliée jusqu'à la fin de l'acte, 3 dégâts à un ennemi au hasard au début de chaque tour */
+const CROW_DMG = 3;
+const crowOn = () => !!(G && G.crow && G.crow.act === (G.act || 0));
+function crowJoin() { G.crow = { act: G.act || 0 }; }
+function crowStrike() {
+  if (!crowOn()) return; const L = alive(); if (!L.length) return; const e = L[rnd(0, L.length - 1)];
+  fxQ.push({ k: 'crowhit', uid: e.uid }); damageEnemy(e, CROW_DMG, true, 'crow');
+  if (!G.crow.told) { G.crow.told = 1; hint(TR(`<b>La petite corneille</b> se bat à tes côtés : ${CROW_DMG} dégâts à un ennemi au hasard au début de chaque tour, jusqu’à la fin de l’acte.`, `<b>The little crow</b> fights by your side: ${CROW_DMG} damage to a random enemy at the start of each turn, until the end of the act.`)); }
+}
+const crowTalk = (text, name) => ({ name: name || TR('La petite corneille', 'The Little Crow'), text, pic: '<span class="stk">烏</span>', col: '#8fb4d9' });
+/* combats du camp : 'camp' = deux corbeaux et le chef, 'duel' = le chef seul (Hiko), 'spy' = deux corbeaux (repéré) */
+function campFight(mode, talk) {
+  G.campFight = mode; if (mode === 'camp' && G.hero === 'hana') G.campSleep = 1;
+  storyShow([talk]);
+  startFight(mode === 'duel' ? ['corbeauchef'] : mode === 'camp' ? ['corbeau', 'corbeauchef', 'corbeau'] : ['corbeau', 'corbeau'], TR('Camp des Corbeaux', 'Crow Camp'), 'combat');
+}
+function campStart() { /* appelé par startFight, avant le 1er tour */
+  if (G.campFight) { const c = G.enemies.find(e => e.key === 'corbeauchef'); if (c) { c.hp = c.maxHp = Math.round((G.campFight === 'duel' ? 60 : 40) * DF().ehp); G.target = c.uid; } }
+  if (G.campSleep) { G.campSleep = 0; G.enemies.forEach(e => { e.stunned = true; }); fxQ.push({ k: 'pbuff', s: TR('Camp endormi', 'Camp asleep') }); }
+  if (G.bossGossip && G.fightKind === 'boss') { G.bossGossip = 0; G.enemies.forEach(e => { e.vuln = (e.vuln || 0) + 2; }); fxQ.push({ k: 'pbuff', s: TR('Point faible connu', 'Weak spot known') }); }
+}
+function campAfterFight() {
+  const m = G.campFight; if (!m) return; G.campFight = 0; if (m === 'spy') return;
+  crowJoin();
+  setTimeout(() => storyShow([crowTalk(TR('Le chef s’effondre dans un nuage de plumes et de boulons. Tu ouvres la cage : la petite corneille s’ébroue, te regarde de travers, puis se pose sur ton épaule. Elle t’accompagne jusqu’à la fin de l’acte.', 'The chief collapses in a cloud of feathers and bolts. You open the cage: the little crow shakes herself, eyes you sideways, then settles on your shoulder. She will stay with you until the end of the act.'))]), 700);
+}
 /* v205 (Mehdi, 24/12) : le marché de nuit des yōkai (e3) */
 const MASK_STAKE = 100;
 const MASKS = {
@@ -4484,6 +4549,7 @@ function startFight(keys, name, kind) {
   if (G.branchFall && (kind === 'elite' || kind === 'boss')) { G.branchFall = 0; G.assomme = 1; } /* v202 : vol de la caisse de Ricanou */
   G.onsenNow = 0; if (kind === 'boss' && G.onsenBoss) { G.onsenBoss = 0; G.onsenNow = onsenBonus(); } /* v203 : onsen, +1 dégât au prochain boss */
   if (kind === 'elite' && G.monkeyGrudge) { G.monkeyGrudge = 0; const di = Math.max(0, ['facile', 'normal', 'difficile', 'cauchemar'].indexOf((G && G.diff) || DIFF)), mhp = [10, 15, 20][G.act || 0] + 5 * di; for (let k = 0; k < 2 && G.enemies.length < 3; k++) { const m = makeEnemy('singe', 1); m.hp = m.maxHp = mhp; G.enemies.push(m); } G.monkeyCall = 1; } /* v203 : kakis volés, idée d'Hélène */
+  if (kind === 'elite' && G.crowGrudge) { G.crowGrudge = 0; if (G.enemies.length < 3) { G.enemies.push(makeEnemy('corbeau', scale)); G.crowCall = 1; } } /* v206 */
   /* v143 : à l'acte III, le 3e ennemi d'un combat normal arrive en renfort au début du tour 3 */
   G.reinf = null; if (G.fightKind === 'combat' && (G.act || 0) === 2 && G.enemies.length === 3) { G.reinf = G.enemies.pop(); hint(TR(`<b>Renfort</b> : ${G.reinf.def.name} arrivera au début de ton 3e tour.`, `<b>Reinforcement</b>: ${G.reinf.def.name} will arrive at the start of your 3rd turn.`)); } G.target = G.enemies[0].uid; selected = null;
   G.deck = G.deck.filter(id => CARDS[id] || upDef(id)); /* v175 : une carte forgée est recréée après une relance de l'appli */ G.draw = shuffle(G.deck.map(id => ({ uid: uid(), id }))); if (has('clochefelee')) G.draw.splice(rnd(0, G.draw.length), 0, { uid: uid(), id: 'echarde' }); sfx('melange', 250); if (typeof TUTO !== 'undefined' && TUTO.on && !G.fights) TUTO.setupFight(); G.discard = []; G.hand = []; G.exhaust = [];
@@ -4506,6 +4572,7 @@ function startFight(keys, name, kind) {
   if (G.seedHeat) { G.heat += G.seedHeat; fxQ.push({ k: 'pbuff', s: TR(`Graine brûlante : +${G.seedHeat} Chaleur`, `Burning seed: +${G.seedHeat} Heat`) }); G.seedHeat = 0; } /* v196 */
   if (G.dreamEmber && G.hero === 'hiko') { G.heat += 1; fxQ.push({ k: 'pbuff', s: TR('Braise de l’automate : +1 Chaleur', 'Automaton’s ember: +1 Heat') }); } /* v195 */
   if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: b.dojo ? TR(`Maître Enkō : +${b.heat} Chaleur`, `Master Enkō: +${b.heat} Heat`) : b.src ? TR(`Source de sève : +${b.heat} Chaleur`, `Sap Spring: +${b.heat} Heat`) : TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
+  campStart(); /* v206 */
   if (G.mask) { G.mask.on = 1; G.mask.last = null; } /* v205 : jeu des masques */
   G.lanternNow = 0; if (G.lanternDance) { G.lanternDance = 0; const h = G.hero; if (h === 'kaze') G.lanternNow = 1; else if (h === 'wawa') G.rumble = Math.max(G.rumble, 6); else if (h === 'hana') alive().forEach(e => plant(e, 3)); else if (h === 'hiko') G.heat += 5; fxQ.push({ k: 'pbuff', s: TR('Danse des lanternes', 'Lantern dance') }); } /* v204 */
   if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
@@ -4521,6 +4588,7 @@ function startTurn() {
   if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.rafN = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
   maskTurn(); /* v205 */
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
+  if (G.turn === 1 && G.crowCall) { G.crowCall = 0; hint(TR('<b>La forêt n’oublie pas</b> : un Corbeau-Rouage a suivi ta trace depuis le camp et rejoint l’élite !', '<b>The forest does not forget</b>: a Cog Crow has followed your trail from the camp and joins the elite!')); }
   if (G.turn === 1 && G.monkeyCall) { G.monkeyCall = 0; hint(TR('<b>La forêt n’oublie pas</b> : les macaques à qui tu as volé les kakis viennent prêter main-forte à l’élite !', '<b>The forest does not forget</b>: the macaques whose persimmons you stole have come to help the elite!')); }
   if (G.turn === 1 && G.lanternNow) hint(TR('La danse des lanternes : tes <b>3 premières cartes</b> de ce tour sont des <b>Rafales</b>.', 'The lantern dance: your <b>first 3 cards</b> this turn are <b>Gusts</b>.'));
   if (G.turn === 1 && G.onsenNow) hint(TR(`Les macaques de l’onsen veillent sur toi : <b>+${G.onsenNow} dégât${G.onsenNow > 1 ? 's' : ''}</b> par coup pendant ce combat.`, `The hot-spring macaques watch over you: <b>+${G.onsenNow} damage</b> per hit during this fight.`));
@@ -4544,6 +4612,7 @@ function startTurn() {
   if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
+  crowStrike(); /* v206 */
   if (has('oeiltyphon') && G.lastSeason && G.lastSeason !== season().id) loseHp(2); /* Œil du typhon : 2 PV par changement de saison */
   G.phase = 'player'; render();
   if (G.hp <= 0) { lose(); return; }
@@ -5048,6 +5117,7 @@ i18nObj(ENEMIES, {
   marcassin: { name: 'Rusty Piglet', desc: 'The Locomotive Boar’s little one, caught by the Rust. It defends its mother and is not very strong… but if it falls, she goes into a fury.', passive: 'If it falls: the Boar goes into a Fury (+3 Vigor, 10 Guard). If its mother falls, it runs away' },
   louveteau: { name: 'Rusty Wolf Cub', desc: 'A young, half-rusted wolf, called for help by the Iron Wolf.' },
   crapaud: { name: 'Bolt Toad', desc: 'A boiler toad that spits rusty slime. It makes you Withered: you take 50% more damage.', passive: 'Its slime makes you Withered' },
+  corbeauchef: { name: 'Crow Chief', desc: 'The biggest crow in the camp. He counts the gears, gives the orders, and looks up at the sky whenever a shadow passes.', passive: 'Flying: 3 hits knock it to the ground' },
   corbeau: { name: 'Cog Crow', desc: 'Crows with gear wings. They attack in groups, with quick little pecks. No one knows who they report to.', passive: 'Flying: 3 hits knock it to the ground' },
   taupe: { name: 'Drill Mole', desc: 'A mole whose claws were replaced with a rusty drill. It digs in to protect itself, then bursts out.', passive: 'Digs: Guard every other turn' },
   sanglier: { name: 'Locomotive Boar', desc: 'The Elder of the Roots, a huge boiler boar. It builds up pressure, then charges in a straight line.', passive: 'Every 3 turns: devastating Charge. Goes into a Fury if its piglet falls' },
@@ -6175,6 +6245,7 @@ FOE_MOVE.ecureuil = m => {
     c.translate(x, y); c.rotate(q * 14); c.scale(1.6, 1.6); c.fillStyle = '#8a6a3a'; c.strokeStyle = '#140d09'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 4, 11, 13, 0, 0, 6.28); c.fill(); c.stroke(); c.fillStyle = '#5a4428'; c.beginPath(); c.ellipse(0, -8, 13, 6, 0, 0, 6.28); c.fill(); c.stroke(); }, T * .28);
   return { dur: T, hit: T * .72, fr: [k(0, 0, 0, 0, 1), k(.24, 30, 8, 16, .95, I), k(.34, -40, -10, -14, 1.05, O), k(.5, -20, 0, -6, 1), k(1, 0, 0, 0, 1)] };
 };
+FOE_FX.corbeauchef = FOE_FX.corbeau; /* v206 */
 FOE_FX.ecureuil = (e, it, pc) => {
   addV(600, (c, t) => { const x = pc.x + 10 + 140 * t, y = pc.y - 140 - 170 * t + 300 * t * t; c.translate(x, y); c.rotate(t * 12); c.scale(1.6, 1.6); c.fillStyle = '#8a6a3a'; c.strokeStyle = '#140d09'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 4, 11, 13, 0, 0, 6.28); c.fill(); c.stroke(); c.fillStyle = '#5a4428'; c.beginPath(); c.ellipse(0, -8, 13, 6, 0, 0, 6.28); c.fill(); c.stroke(); });
   vRing(pc.x + 10, pc.y - 140, 6, 60, '#ffd27a', 5, 300); vText(pc.x + 40, pc.y - 210, 'コツン！', { size: 60, color: '#ffd27a' });
@@ -8201,6 +8272,7 @@ function winFight0() {
   shadowAfterFight(); /* v195 */
   masterAfterFight(); /* v196 */
   maskAfterFight(); /* v205 */
+  const campWin = G.campFight === 'camp' || G.campFight === 'duel'; campAfterFight(); /* v206 */
   if (G.fightKind === 'boss') {
     bossDown();
     if ((G.act || 0) >= 2 || G.daily) { G.phase = 'win'; if (!G.unlockDone && !G.daily) { G.unlockDone = true; G.newUnlock = unlockNext(); G.newNightmare = addWin(); G.newCycle = cycWin(); } render(); if (!G.daily) purifyTalk(); return; }
@@ -8214,7 +8286,7 @@ function winFight0() {
   }
   const elite = G.fightKind === 'elite';
   const gold = has('bourseperce') && !elite ? 0 : Math.round((elite ? rnd(30, 42) : rnd(14, 22)) * DF().gold) + (has('bourse') ? 15 : 0); G.gold += gold;
-  let relic = null; if (elite) { relic = randomRelic(); gainRelic(relic); }
+  let relic = null; if (elite || campWin) { relic = randomRelic(); gainRelic(relic); }
   G.reward = { cards: rollCards(has('collieravare') ? 2 : 3, G.masterFight ? 'dojo' : elite ? 'elite' : 'normal'), gold, list: true, heal: healed, relic, title: 'Victoire', k: '勝' };
   G.masterFight = 0; /* v196 */
   giveRewardItem(G.fightKind, itemSid);
@@ -8387,6 +8459,8 @@ function syncUnits() {
   if (!p) { p = document.createElement('div'); p.className = 'unit hero-' + G.hero; p.id = 'player'; p.dataset.hero = G.hero; const hk = uk(), hw = Math.round(312 * hk), hh = Math.round(300 * hk); p.style.cssText = `left:${120 + (312 - hw) / 2}px;top:${GROUND - hh}px;width:${hw}px`; p.innerHTML = `<div class="mover"><div class="body" style="width:${hw}px;height:${hh}px"><div class="shadow"></div>${artHero()}</div></div><div class="uinfo"></div>`; U.appendChild(p); }
   p.querySelector('.uinfo').innerHTML = hpHTML(G, 'player') + chipsHTML(G, true);
   p.classList.toggle('overheat', G.over > 0 && (G.phase === 'player' || G.phase === 'enemy'));
+  let al = $('#ally'); if (!crowOn()) { if (al) al.remove(); } /* v206 : la petite corneille */
+  else if (!al) { al = document.createElement('div'); al.id = 'ally'; al.innerHTML = `<div class="bob"><img src="${IMG.corneille || IMG.corbeau}" class="${IMG.corneille ? '' : 'ph'}" alt="${TR('La petite corneille', 'The little crow')}" draggable="false"></div>`; U.appendChild(al); }
   const lay = layoutEnemies(); const tgt = currentTarget();
   const keep = new Set(G.enemies.map(e => e.uid));
   U.querySelectorAll('.enemy').forEach(el => { if (!keep.has(el.dataset.uid)) el.remove(); });
@@ -8589,7 +8663,7 @@ function render() {
     const ev = EVENTS.find(e => e.id === G.event.id);
     const ch = ev.choices();
     html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
-      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${ev.id === 'marche' ? ' two' : ''}">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
+      ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${['marche', 'corbeaux'].includes(ev.id) && !(ev.id === 'corbeaux' && G.event.sub) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
   } else if (ph === 'shop') {
     const S = G.shop;
     html = topbar(TR('Boutique de Ricanou', 'Ricanou\'s Shop')) + `<div class="merchant">${artHyene()}<div class="bubble">${S.line}</div></div><div class="veil shop"><div class="bigtitle sm">Ricanou<small>${TR('la hyène marchande', 'the merchant hyena')}</small></div>
@@ -8757,6 +8831,7 @@ function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.
 function runFx() {
   const q = fxQ; fxQ = []; const per = {};
   q.forEach(f => {
+    if (f.k === 'crowhit') { const al = $('#ally'), tb = document.querySelector(`.enemy[data-uid="${f.uid}"] .body`); if (al && tb && !reduce) { const A = center(al), B = center(tb); al.animate([{ transform: 'none' }, { transform: `translate(${B.x - A.x - 40}px,${B.y - A.y}px) rotate(14deg)`, offset: .45, easing: 'ease-out' }, { transform: 'none' }], { duration: 760, easing: 'ease-in' }); setTimeout(() => vBurst(B.x, B.y, { n: 9, color: '#26304a', speed: 130, size: 9, dur: 520, shape: 'shard' }), 330); } return; }
     if (f.k === 'ehit') { const n = per[f.uid] = (per[f.uid] || 0) + 1; sfx(f.kind === 'burn' ? 'brule' : f.kind === 'bloom' ? 'hana' : G.hero, (n - 1) * 85); setTimeout(() => impactEnemy(f.uid, f.n, f.crit, n, f.kind, f.blocked), (n - 1) * 85); }
     else if (f.k === 'nope') { const el = document.querySelector(`[data-uid="${f.uid}"]`); if (el) retrigger(el, 'hurt'); }
     else if (f.k === 'phase') bossPhaseFx(f.uid);
