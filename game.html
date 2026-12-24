@@ -3709,7 +3709,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v203';
+const BUILD_TAG = 'v204';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3892,6 +3892,29 @@ const EVENTS = [
       { label: TR('Méditer sur le tatami', 'Meditate on the tatami'), desc: TR('Laisse partir une mauvaise habitude : retire une carte de ton deck.', 'Let go of a bad habit: remove a card from your deck.'), go: () => { openDeck('remove', 'map'); return null; } },
       { label: h === 'hiko' ? TR('Défier ton maître', 'Challenge your master') : TR('Défier le vieux maître', 'Challenge the old master'), desc: (h === 'hiko' ? TR('Combat d’élite contre Maître Enkō. Il te reconnaît : +2 Chaleur au début du combat. ', 'Elite fight against Master Enkō. He recognizes you: +2 Heat at the start of the fight. ') : TR('Combat d’élite contre l’esprit du maître. ', 'Elite fight against the master’s spirit. ')) + TR('Victoire : plus de chances de cartes rares et légendaires.', 'Victory: better odds of rare and legendary cards.'),
         go: () => { G.masterFight = 1; if (h === 'hiko') G.jizoBoon = { heat: 2, dojo: 1 }; storyShow([{ name: TR('Maître Enkō', 'Master Enkō'), text: h === 'hiko' ? TR('Il se lève, salue, le poing dans la paume. « Montre-moi ce que la forêt t’a appris depuis que tu es parti. Et ne retiens pas tes coups : moi, je ne retiendrai pas les miens. »', 'He rises and bows, fist in palm. “Show me what the forest has taught you since you left. And don’t hold back your blows: I won’t hold back mine.”') : TR('Le vieux moine saisit son bâton. « Un visiteur… Voyons si tes coups valent mieux que tes manières. »', 'The old monk grabs his staff. “A visitor… Let us see if your blows are better than your manners.”'), pic: '<span class="stk">師</span>', col: '#9fc7d9' }]); startFight(['maitre'], TR('Le dojo abandonné', 'The Abandoned Dojo'), 'elite'); return null; } }]; } }, /* v196 (Mehdi, 24/12) */
+  /* v204 (Mehdi, 24/12) : la fête des lanternes (e3) ; « Danser » = idée d'Hélène (bénédiction propre au Gardien pour le prochain combat ; Wawa : jauge à 6/8, choix de Mehdi) ; roseaux : 2/4/6/8 PV selon la difficulté (Kaze : rien) */
+  { id: 'lanternes', k: '灯', get title() { return TR('La fête des lanternes', 'The Lantern Festival'); }, get text() { const sb = G.event && G.event.sub;
+      if (sb === 'wish') return TR('La marchande te tend un pinceau. Hana trempe le bout de son aile dans l’encre et réfléchit : quel vœu écrire sur le papier ?', 'The vendor hands you a brush. Hana dips the tip of her wing in the ink and thinks: which wish to write on the paper?');
+      if (sb === 'follow') return TR('Au bout des roseaux, la lanterne s’est posée sur l’eau. Sous le papier froissé, un tout petit esprit de lanterne pleure : il s’est perdu loin de la fête.', 'At the end of the reeds, the lantern has settled on the water. Under the crumpled paper, a tiny lantern spirit is crying: it got lost far from the festival.');
+      return TR('Des centaines de lanternes de papier flottent sur un lac, la nuit. Des tanukis et des renards masqués dansent au son des tambours. Une vieille marchande vend des lanternes vierges pour y écrire un vœu. Au loin, une lanterne s’éloigne seule vers les roseaux.', 'Hundreds of paper lanterns float on a lake at night. Masked tanukis and foxes dance to the beat of drums. An old vendor sells blank lanterns to write a wish on. In the distance, a single lantern drifts away toward the reeds.'); },
+    choices: () => { const h = G.hero, sb = G.event && G.event.sub;
+      if (sb === 'wish') return lanternWishes().map(w => ({ label: w[0], desc: w[1], go: () => lanternWish(w[2]) }));
+      if (sb === 'follow') { const p = pure(); return [
+        { label: TR('Le ramener à la fête', 'Bring it back to the festival'), desc: TR('Choisis une carte rare parmi trois.', 'Choose one rare card out of three.'), go: () => { storyShow([{ name: TR('L’esprit de lanterne', 'The Lantern Spirit'), text: TR('Tu le portes jusqu’au lac. Il retrouve les autres lanternes en tintant de joie, et une pluie d’étincelles retombe sur toi.', 'You carry it to the lake. It rejoins the other lanterns, chiming with joy, and a shower of sparks falls on you.'), pic: '<span class="stk">灯</span>', col: '#f0b35a' }]); offerCards(3, 'rare', TR('Le merci des lanternes', 'The Lanterns’ Thanks')); return null; } },
+        p ? { label: TR('Le garder avec toi', 'Keep it with you'), ok: false, desc: TR('Impossible : ton <b>Vœu de pureté</b> t’interdit les talismans.', 'Impossible: your <b>Vow of Purity</b> forbids talismans.'), go: () => null }
+          : { label: TR('Le garder avec toi', 'Keep it with you'), desc: TR('Il devient un talisman au hasard.', 'It becomes a random talisman.'), go: () => { const r = randomRelic(); if (!r) { G.gold += 40; return TR('Il se blottit contre toi, puis s’envole en laissant une poignée de graines (+40 graines).', 'It snuggles against you, then flies off, leaving a handful of seeds (+40 seeds).'); } gainRelic(r); return TR(`Il se blottit contre toi et se change en talisman : ${RELICS[r].name}.`, `It snuggles against you and turns into a talisman: ${RELICS[r].name}.`); } }]; }
+      const cost = lanternReeds(), dance = {
+        kaze: TR('Au prochain combat, tes 3 premières cartes du 1er tour sont toutes des Rafales.', 'In your next fight, your first 3 cards on turn 1 are all Bursts.'),
+        wawa: TR('Au prochain combat, tu commences avec 6 Grondement sur 8.', 'In your next fight, you start with 6 Rumble out of 8.'),
+        hana: TR('Au prochain combat, chaque ennemi commence avec 3 Bourgeons.', 'In your next fight, every enemy starts with 3 Buds.'),
+        hiko: TR('Au prochain combat : +5 Chaleur au début.', 'In your next fight: +5 Heat at the start.') }[h] || '';
+      return [
+        { label: h === 'hana' ? TR('Écrire ton vœu toi-même', 'Write your wish yourself') : TR('Lâcher une lanterne', 'Release a lantern'), ok: G.gold >= 20, desc: G.gold < 20 ? TR('Il te faut 20 graines.', 'You need 20 seeds.') : h === 'hana' ? TR('20 graines. Hana choisit son vœu : 20 PV, 40 graines, une carte améliorée ou un thé. Ouvre un 2e choix.', '20 seeds. Hana chooses her wish: 20 HP, 40 seeds, an upgraded card or a tea. Opens a second choice.') : TR('20 graines. Un vœu au hasard : 20 PV, 40 graines, une carte améliorée ou un thé.', '20 seeds. A random wish: 20 HP, 40 seeds, an upgraded card or a tea.'),
+          go: () => { G.gold -= 20; if (h === 'hana') { G.event.sub = 'wish'; render(); return null; } const L = lanternWishes(); return TR('Tu écris ton vœu, et la lanterne s’élève au-dessus du lac. ', 'You write your wish, and the lantern rises over the lake. ') + lanternWish(L[rnd(0, L.length - 1)][2]); } },
+        { label: TR('Danser', 'Dance'), desc: TR('Les tambours t’entraînent. ', 'The drums carry you away. ') + dance, go: () => { G.lanternDance = 1; return { kaze: TR('Tu tournoies entre les danseurs si vite que les masques des renards s’envolent. Le vent te suit encore quand la musique s’arrête.', 'You whirl among the dancers so fast that the foxes’ masks fly off. The wind still follows you when the music stops.'), wawa: TR('Tu tapes du pied en rythme avec les tambours. Le sol gronde sous les danseurs, qui rient et tapent plus fort.', 'You stomp in time with the drums. The ground rumbles under the dancers, who laugh and drum harder.'), hana: TR('Tu danses sur la pointe des pattes. Partout où tu te poses, des boutons de fleurs pointent entre les pavés.', 'You dance on the tips of your toes. Wherever you land, flower buds peek out between the cobblestones.'), hiko: TR('Tu enchaînes un kata au rythme des tambours. Les lanternes s’embrasent un peu plus fort à chaque coup de poing.', 'You flow through a kata to the beat of the drums. The lanterns burn a little brighter with every punch.') }[h] || TR('Tu danses jusqu’au bout de la nuit.', 'You dance until the end of the night.'); } },
+        { label: TR('Suivre la lanterne qui s’éloigne', 'Follow the drifting lantern'), desc: (h === 'kaze' ? TR('Kaze la rattrape en un bond.', 'Kaze catches up with it in one leap.') : TR(`Les roseaux coupent : perds ${cost} PV.`, `The reeds cut: lose ${cost} HP.`)) + TR(' Ouvre un 2e choix.', ' Opens a second choice.'),
+          go: () => { if (cost) G.hp = Math.max(1, G.hp - cost); G.event.sub = 'follow'; render(); return null; } },
+        { label: TR('Repartir', 'Move on'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Tu laisses la fête derrière toi. Longtemps, tu entends encore les tambours.', 'You leave the festival behind. For a long time, you can still hear the drums.') }]; } },
   /* v203 (Mehdi, 24/12) : le bain chaud des macaques (e2) ; idées d'Hélène : voler les fruits = 2 singes en plus au prochain élite, chasser la Rouille = méthode par Gardien et +1 dégât au prochain boss */
   { id: 'onsen', k: '湯', get title() { return TR('Le bain chaud des macaques', 'The Macaques’ Hot Spring'); }, get text() { return TR('Un onsen fume au milieu de la neige. Une troupe de macaques s’y prélasse, un tas de kakis bien mûrs posé sur un rocher. Mais une pellicule de Rouille flotte à la surface, et l’eau tiédit : les plus vieux singes grelottent déjà.', 'A hot spring steams in the middle of the snow. A troop of macaques lounges in it, a pile of ripe persimmons set on a rock. But a film of Rust floats on the surface and the water is cooling: the oldest monkeys are already shivering.'); },
     choices: () => { const h = G.hero;
@@ -4083,6 +4106,19 @@ const TORTUE_RIDDLES = {
 };
 const tortueRiddle = () => TORTUE_RIDDLES[(G && G.diff) || DIFF] || TORTUE_RIDDLES.normal;
 function tortueReward(t) { heal(12); storyShow([{ name: TR('La vieille tortue', 'The Old Turtle'), text: t + ' ' + TR('(+12 PV)', '(+12 HP)'), pic: '<span class="stk">亀</span>', col: '#7fb07a' }]); offerCards(3, 'event', TR('Le cadeau de la tortue', 'The Turtle’s Gift')); return null; }
+/* v204 : fête des lanternes */
+const lanternReeds = () => G.hero === 'kaze' ? 0 : 2 * (1 + Math.max(0, ['facile', 'normal', 'difficile', 'cauchemar'].indexOf((G && G.diff) || DIFF)));
+function lanternWishes() { return [
+  [TR('Guérir', 'Healing'), TR('Soigne 20 PV.', 'Heal 20 HP.'), 'heal'],
+  [TR('Prospérité', 'Prosperity'), TR('+40 graines.', '+40 seeds.'), 'gold'],
+  [TR('Force', 'Strength'), TR('Améliore une carte au hasard.', 'Upgrade a random card.'), 'up'],
+  [TR('Sérénité', 'Serenity'), TR('Un thé au hasard.', 'A random tea.'), 'tea']]; }
+function lanternWish(k) {
+  if (k === 'up') { const L = G.deck.map((id, i) => i).filter(i => CARDS[baseId(G.deck[i])] && canUpgrade(G.deck[i])); if (L.length) { const i = L[rnd(0, L.length - 1)], nid = G.deck[i] + '+'; upDef(nid); G.deck[i] = nid; return TR(`Le vœu de force se pose sur une de tes cartes : ${cardName(nid)} est améliorée.`, `The wish of strength settles on one of your cards: ${cardName(nid)} is upgraded.`); } k = 'gold'; }
+  if (k === 'tea') { const T = Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'tea'), t = T[rnd(0, T.length - 1)]; if (addItem(t)) return TR(`La marchande te glisse un sachet de thé dans la patte : ${ITEM_NAMES[t][0]}.`, `The vendor slips a tea bag into your paw: ${ITEM_NAMES[t][1]}.`); k = 'gold'; }
+  if (k === 'heal') { heal(20); return TR('Le vœu de guérison retombe en pluie tiède (+20 PV).', 'The wish of healing falls back as a warm rain (+20 HP).'); }
+  G.gold += 40; return TR('Le vœu de prospérité s’exauce : une bourse de graines roule à tes pieds (+40 graines).', 'The wish of prosperity comes true: a pouch of seeds rolls to your feet (+40 seeds).');
+}
 /* v196 : dojo abandonné */
 function dojoKata() {
   const L = G.deck.map((id, i) => i).filter(i => { const d = CARDS[baseId(G.deck[i])]; return d && d.type === 'atk' && canUpgrade(G.deck[i]); });
@@ -4384,6 +4420,7 @@ function startFight(keys, name, kind) {
   if (G.seedHeat) { G.heat += G.seedHeat; fxQ.push({ k: 'pbuff', s: TR(`Graine brûlante : +${G.seedHeat} Chaleur`, `Burning seed: +${G.seedHeat} Heat`) }); G.seedHeat = 0; } /* v196 */
   if (G.dreamEmber && G.hero === 'hiko') { G.heat += 1; fxQ.push({ k: 'pbuff', s: TR('Braise de l’automate : +1 Chaleur', 'Automaton’s ember: +1 Heat') }); } /* v195 */
   if (G.jizoBoon) { const b = G.jizoBoon; G.jizoBoon = null; if (b.heat) { G.heat += b.heat; fxQ.push({ k: 'pbuff', s: b.dojo ? TR(`Maître Enkō : +${b.heat} Chaleur`, `Master Enkō: +${b.heat} Heat`) : b.src ? TR(`Source de sève : +${b.heat} Chaleur`, `Sap Spring: +${b.heat} Heat`) : TR(`Statue moussue : +${b.heat} Chaleur`, `Mossy Statue: +${b.heat} Heat`) }); } if (b.elan) G.jizoElan = b.elan; } /* v189 */
+  G.lanternNow = 0; if (G.lanternDance) { G.lanternDance = 0; const h = G.hero; if (h === 'kaze') G.lanternNow = 1; else if (h === 'wawa') G.rumble = Math.max(G.rumble, 6); else if (h === 'hana') alive().forEach(e => plant(e, 3)); else if (h === 'hiko') G.heat += 5; fxQ.push({ k: 'pbuff', s: TR('Danse des lanternes', 'Lantern dance') }); } /* v204 */
   if (G.sporeWeak) { G.weak = (G.weak || 0) + G.sporeWeak; G.sporeWeak = 0; fxQ.push({ k: 'pbuff', s: TR('Spores : Engourdi', 'Spores: Numb') }); } /* v192 */
   if (kind === 'boss' && (G.act || 0) === 0 && G.boarFreed) { const b = G.enemies.find(e => e.key === 'sanglier'); if (b) b.hp = Math.round(b.maxHp * (G.boarWait ? .7 : .85)); } /* v192 : .7 si on a attendu la mère */
   G.phase = 'player';
@@ -4397,6 +4434,7 @@ function startTurn() {
   if (!G.powers.fortress) G.block = Math.min(G.block, G.anchor); G.energy = Math.max(0, G.maxEnergy - (G.sapDebt || 0)); G.played = 0; G.fanDraws = 0; G.rafN = 0; G.kata = 0; G.lava = 0; G.cedar = 0; G.elan = G.powers.instinct || 0; selected = null;
   if (G.turn === 1) { if (has('grelot')) G.elan += 2; if (has('clochette')) G.energy += 1; }
   if (G.turn === 1 && G.monkeyCall) { G.monkeyCall = 0; hint(TR('<b>La forêt n’oublie pas</b> : les macaques à qui tu as volé les kakis viennent prêter main-forte à l’élite !', '<b>The forest does not forget</b>: the macaques whose persimmons you stole have come to help the elite!')); }
+  if (G.turn === 1 && G.lanternNow) hint(TR('La danse des lanternes : tes <b>3 premières cartes</b> de ce tour sont des <b>Rafales</b>.', 'The lantern dance: your <b>first 3 cards</b> this turn are <b>Bursts</b>.'));
   if (G.turn === 1 && G.onsenNow) hint(TR(`Les macaques de l’onsen veillent sur toi : <b>+${G.onsenNow} dégât${G.onsenNow > 1 ? 's' : ''}</b> par coup pendant ce combat.`, `The hot-spring macaques watch over you: <b>+${G.onsenNow} damage</b> per hit during this fight.`));
   if (G.turn === 1 && G.assomme) { G.assomme = 0; G.energy = Math.max(0, G.energy - 1); G.drawMinus = (G.drawMinus || 0) + 2; fxQ.push({ k: 'pbuff', s: TR('Une branche te tombe dessus : assommé ! −1 Sève, −2 cartes', 'A branch falls on you: stunned! −1 Sap, −2 cards') }); hint(TR('<b>La forêt n’oublie pas</b> : une branche est tombée sur toi. Tu es <b>assommé</b> ce tour-ci (−1 Sève, 2 cartes de moins).', '<b>The forest does not forget</b>: a branch fell on you. You are <b>stunned</b> this turn (−1 Sap, 2 fewer cards).')); }
   if (G.windSap || G.windElan) { G.energy += G.windSap || 0; G.elan += G.windElan || 0; fxQ.push({ k: 'pbuff', s: TR(`Rose des vents : +${G.windSap} Sève`, `Compass Rose: +${G.windSap} Sap`) }); G.windSap = 0; G.windElan = 0; } /* v177 */
@@ -7925,6 +7963,7 @@ async function playCardInner(i, targetUid) {
   sfx('carte');
   const xPaid = d.x ? Math.floor(G.energy) : 0; G.energy = Math.max(0, Math.round((G.energy - costOf(d, card)) * 10) / 10); if (d.x) G.energy = Math.round((G.energy - xPaid) * 10) / 10; if (G.freeNext > 0) G.freeNext--; G.hand.splice(i, 1); G.played++; G.curCard = baseId(card.id); if (G.st) G.st.plays[G.curCard] = (G.st.plays[G.curCard] || 0) + 1;
   let rafale = G.played % 3 === 0 || !!G.powers.storm;
+  if (!rafale && G.lanternNow && G.turn === 1 && G.played <= 3) rafale = true; /* v204 : danse des lanternes (Kaze) */
   if (!rafale && G.powers.kami > 0 && baseId(card.id) !== 'soufflekami') { G.powers.kami--; rafale = true; }
   const ctx = { rafale, target, before: G.played - 1, last: G.hand.length === 0, d, id: card.id, x: d.x ? xPaid + (d.up || 0) : 0 };
   spcOnPlay(card, d, ctx);
@@ -9625,4 +9664,5 @@ setTimeout(() => { if (window.__sylvaria) { window.__sylvaria.intentText = inten
 
 })();
 </script>
+
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script></body></html>
