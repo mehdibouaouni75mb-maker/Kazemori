@@ -3695,8 +3695,9 @@ function pickBoss() { const a = (G && G.act) || 0; if (a === 2 && (CYC(15) || ((
 const bossPlace = () => { const k = BOSS_PLACE_K[bossKey()]; return k ? TR(k[0], k[1]) : BOSS_PLACES[(G && G.act) || 0]; };
 const zoneOf = f => ACTS[(G && G.act) || 0];
 /* Types des cases : tirés au hasard à chaque acte, avec des règles garanties
-   - 1 ou 2 marchands, exactement 3 trésors, 3 ou 4 feux de camp
-   - chaque chemin croise au moins un feu de camp (dans la 2e moitié de l'acte si possible) et un trésor */
+   - v220 (demande de Mehdi) : le dernier étage avant le boss n'a que des feux de camp, plus 2 autres feux en cours d'acte
+   - exactement 3 marchands et 3 trésors
+   - chaque chemin croise au moins un marchand et un trésor (si possible) */
 function pathAvoids(N, bad) {
   const ok = {}; const ids = Object.values(N).sort((a, b) => b.f - a.f);
   for (const n of ids) { if (n.id === 'boss') { ok[n.id] = true; continue; } ok[n.id] = !bad(n) && n.next.some(m => ok[m]); }
@@ -3708,6 +3709,7 @@ function assignTypes(N) {
   const base = () => nodes.forEach(n => {
     if (n.cat) { n.type = 'event'; return; } /* v211 : pont du maneki-neko */
     if (n.f === 0) { n.type = 'combat'; return; }
+    if (n.f === FLOORS - 1) { n.type = 'rest'; return; } /* v220 : feu de camp avant chaque boss */
     let r = Math.random() * 100, ty = 'combat'; for (const [k, w] of W) { if (r < w) { ty = k; break; } r -= w; }
     if (ty === 'elite' && n.f < 4) ty = 'combat';
     n.type = ty;
@@ -3744,13 +3746,12 @@ function assignTypes(N) {
   let best = null, bestScore = -1;
   for (let t = 0; t < 400; t++) {
     base(); noEventChain();
-    const nR = rnd(3, 4), nS = rnd(1, 2);
-    if (!place('rest', nR, 3, FLOORS - 1, Math.floor(FLOORS / 2)) || !place('treasure', 3, 2, FLOORS - 2, 0) || !place('shop', nS, 2, FLOORS - 2, null)) continue;
-    const restAll = !pathAvoids(N, n => n.type === 'rest');
-    const restLate = !pathAvoids(N, n => n.type === 'rest' && n.f >= Math.floor(FLOORS / 2));
+    const nS = 3;
+    if (!place('rest', 2, 3, FLOORS - 4, 3) || !place('treasure', 3, 2, FLOORS - 2, 0) || !place('shop', nS, 2, FLOORS - 2, 0)) continue;
+    const shopAll = !pathAvoids(N, n => n.type === 'shop');
     const tre = !pathAvoids(N, n => n.type === 'treasure');
-    const R = nodes.filter(n => n.type === 'rest'); const spread = R.every(a => R.every(c => a === c || Math.abs(a.f - c.f) >= 2 || a.l !== c.l && Math.abs(a.f - c.f) >= 1));
-    const score = (restAll ? 2 : 0) + (tre ? 2 : 0) + (restLate ? 1 : 0) + (spread ? 1 : 0);
+    const R = nodes.filter(n => n.type === 'rest' && n.f < FLOORS - 1); const spread = R.every(a => R.every(c => a === c || a.l !== c.l && Math.abs(a.f - c.f) >= 1));
+    const score = (shopAll ? 3 : 0) + (tre ? 2 : 0) + (spread ? 1 : 0);
     if (score > bestScore) { bestScore = score; best = nodes.map(n => n.type); }
     if (score === 6) break;
   }
@@ -3792,7 +3793,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v218';
+const BUILD_TAG = 'v220';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3868,7 +3869,7 @@ const EVENTS = [
         { label: TR('La suivre', 'Follow it'), desc: TR('Choisis une carte rare.', 'Choose a rare card.'), go: () => { offerCards(1, 'rare', TR('La luciole de trop', 'The Extra Firefly')); return null; } },
         { label: TR('La laisser', 'Let it go'), desc: TR('Soigne 10 PV.', 'Heal 10 HP.'), go: () => { heal(10); return TR('Tu la laisses tourner à sa façon. Sa lueur douce te réchauffe (+10 PV).', 'You let it circle its own way. Its soft glow warms you (+10 HP).'); } }];
       if (sb === 'stray') return [
-        { label: TR('Le sentier caché', 'The hidden path'), desc: TR('Avance d’un étage sans combat.', 'Move one floor ahead without a fight.'), go: () => fireflySkip() },
+        { label: TR('Le sentier caché', 'The hidden path'), desc: TR('Avance d’un étage sans combat.', 'Move one floor ahead without a fight.'), ok: skipOk(), go: () => fireflySkip() },
         { label: TR('Le tronc creux', 'The hollow trunk'), desc: TR('+30 graines.', '+30 seeds.'), go: () => { G.gold += 30; return TR('La luciole se pose sur le tronc. Dedans, quelqu’un a caché une poignée de graines (+30 graines).', 'The firefly lands on the trunk. Inside, someone has hidden a handful of seeds (+30 seeds).'); } }];
       return [
         { label: TR('Danser avec elles', 'Dance with them'), desc: TR('Choisis une carte parmi trois.', 'Choose one card out of three.'), go: () => { offerCards(3, 'event', TR('La danse des lucioles', 'The Firefly Dance')); return null; } },
@@ -3930,9 +3931,9 @@ const EVENTS = [
   { id: 'feuille', act: 1, k: '葉', get title() { return TR('La feuille de vent', 'The Wind Leaf'); }, get text() { return TR('Une grande feuille d’érable tourbillonne autour de toi. Quelqu’un y a écrit à l’encre : « Suis-moi, je connais un raccourci. »', 'A large maple leaf swirls around you. Someone has written on it in ink: “Follow me, I know a shortcut.”'); },
     choices: () => [
       /* v191 (demande de Mehdi, 23/12) : Kaze la rattrape (3 étages), Hiko la brûle (1 étage + 20 graines), et l’idée d’Hélène pour « Lire le dos » */
-      G.hero === 'kaze' ? { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Kaze la rattrape au vol : avance de 3 étages sur la carte, sans combat ni récompense.', 'Kaze catches it mid-air: move 3 floors ahead on the map, with no fight and no reward.'), go: () => leafSkip(3) }
+      G.hero === 'kaze' ? { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Kaze la rattrape au vol : avance de 3 étages sur la carte, sans combat ni récompense.', 'Kaze catches it mid-air: move 3 floors ahead on the map, with no fight and no reward.'), ok: skipOk(), go: () => leafSkip(3) }
       : G.hero === 'hiko' ? { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Hiko la brûle en l’attrapant : avance d’1 seul étage, mais gagne 20 graines.', 'Hiko burns it as he grabs it: move only 1 floor ahead, but gain 20 seeds.'), go: () => { G.gold += 20; return TR('La feuille s’enflamme entre tes doigts et retombe en cendres dorées (+20 graines). ', 'The leaf catches fire between your fingers and falls as golden ashes (+20 seeds). ') + leafSkip(1); } }
-      : { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Avance de 2 étages sur la carte, sans combat ni récompense.', 'Move 2 floors ahead on the map, with no fight and no reward.'), go: () => leafSkip() },
+      : { label: TR('Suivre la feuille', 'Follow the leaf'), desc: TR('Avance de 2 étages sur la carte, sans combat ni récompense.', 'Move 2 floors ahead on the map, with no fight and no reward.'), ok: skipOk(), go: () => leafSkip() },
       { label: TR('Lire ce qui est écrit au dos', 'Read the back of the leaf'), desc: TR('Soigne 5 PV.', 'Heal 5 HP.'), go: () => { heal(5); return TR('Un symbole s’illumine et t’aveugle. Tu te réveilles peu après, reposé (+5 PV).', 'A symbol lights up and blinds you. You wake up a little later, rested (+5 HP).'); } },
       { label: TR('La laisser filer', 'Let it go'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('La feuille s’envole vers les bambous.', 'The leaf flies off toward the bamboo.') }] },
   { id: 'cendres', act: 2, k: '灰', get title() { return TR('Le sanctuaire de cendres', 'The Ash Shrine'); }, get text() { return TR('Un petit autel noirci où brûle un feu sans bois. Les anciens y jetaient ce qu’ils voulaient oublier, et le feu leur rendait des graines.', 'A small blackened altar where a fire burns without wood. The elders threw in what they wanted to forget, and the fire gave them seeds in return.'); },
@@ -4617,9 +4618,12 @@ function shroomAfterFight() {
   else { G.deck.push('echarde'); G.hp = Math.max(1, G.hp - 5); t = TR('Ton ventre gargouille très fort… Le champignon fait enfin effet : −5 PV et une Écharde de rouille dans ton deck.', 'Your belly rumbles very loudly… The mushroom finally kicks in: −5 HP and a Rust Splinter in your deck.'); }
   if (t) setTimeout(() => { const H = HEROES[G.hero]; storyShow([{ name: H.name, text: t, pic: artHero(), col: H.color, hero: true }]); }, 700);
 }
+/* v220 : les raccourcis s'arrêtent avant le feu de camp du boss, pour ne jamais le faire sauter */
+const skipNext = id => { const N = G.map.nodes; return (id ? N[id].next : []).filter(m => m !== 'boss' && !N[m].cat && N[m].f < FLOORS - 1); };
+const skipOk = () => skipNext(G.map.cur).length > 0;
 function leafSkip(n = 2) {
   const M = G.map; let id = M.cur, hops = 0;
-  for (let k = 0; k < n; k++) { const nx = (id ? M.nodes[id].next : []).filter(m => m !== 'boss' && !M.nodes[m].cat); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
+  for (let k = 0; k < n; k++) { const nx = skipNext(id); if (!nx.length) break; id = pick(nx); M.path.push(id); hops++; }
   if (!hops) return TR('La feuille hésite, puis retombe : il n’y a plus de raccourci ici.', 'The leaf hesitates, then falls: there is no shortcut left here.');
   M.cur = id; G.floor = Math.min(M.nodes[id].f, FLOORS - 1);
   return TR(`La feuille t’emporte dans un tourbillon : tu avances de ${hops} étage${hops > 1 ? 's' : ''} sans croiser personne.`, `The leaf carries you off in a whirlwind: you move ${hops} floor${hops > 1 ? 's' : ''} ahead without meeting anyone.`);
@@ -4632,7 +4636,7 @@ const FIREFLY_MUSE = {
   hiko: ['« Sa lueur ne chauffe pas. Elle brille comme du métal froid. »', '“Its glow gives no warmth. It shines like cold metal.”'] };
 function fireflyMuse() { const L = FIREFLY_MUSE[G.hero]; if (!L) return; setTimeout(() => { const H = HEROES[G.hero]; storyShow([{ name: H.name, text: TR(L[0], L[1]), pic: artHero(), col: H.color, hero: true }]); }, 400); }
 function fireflySkip() {
-  const M = G.map, nx = (M.cur ? M.nodes[M.cur].next : []).filter(m => m !== 'boss' && !M.nodes[m].cat);
+  const M = G.map, nx = skipNext(M.cur);
   if (!nx.length) return TR('La luciole s’éteint au bout du sentier : il n’y a plus de raccourci ici.', 'The firefly goes out at the end of the path: there is no shortcut left here.');
   const id = pick(nx); M.path.push(id); M.cur = id; G.floor = Math.min(M.nodes[id].f, FLOORS - 1);
   return TR('La luciole t’ouvre un sentier que personne n’emprunte : tu avances d’un étage sans croiser personne.', 'The firefly lights a path no one takes: you move one floor ahead without meeting anyone.');
@@ -9980,7 +9984,7 @@ const TUTO_STEPS = [
   { id: 'reward', when: () => G.phase === 'reward' && G.reward && G.reward.stage !== 'cards' && !G.itemPop, target: '.rwlist', next: true, place: 'top',
     text: () => TR(`Victoire ! Voici tes <b>récompenses</b> : les graines sont déjà dans ta bourse et ton premier thé dans ta <b>sacoche</b>. Touche <b>Ajoute une carte</b> pour choisir une nouvelle carte, ou continue sans. Un deck plus petit pioche plus souvent tes meilleures cartes.`, `Victory! Here are your <b>rewards</b>: the seeds are already in your pouch and your first tea is in your <b>bag</b>. Tap <b>Add a card</b> to choose a new card, or continue without one. A smaller deck draws your best cards more often.`) },
   { id: 'map', when: () => G.phase === 'map' && !(G.relicPop && G.relicPop.length), next: true, last: true, get btn() { return TR('Terminer le tutoriel', 'Finish the tutorial'); },
-    text: () => TR(`Voici la <b>carte</b> de l’acte. Avance de gauche à droite jusqu’au <b>boss</b>, au bout du chemin : combats, <b>élites</b> (plus durs, mais ils donnent des talismans), <b>mystères</b>, <b>marchand</b> et <b>feux de camp</b> pour te soigner. Bonne route !`, `This is the act’s <b>map</b>. Move from left to right up to the <b>boss</b>, at the end of the path: fights, <b>elites</b> (tougher, but they give talismans), <b>mysteries</b>, the <b>merchant</b> and <b>campfires</b> to heal. Good luck on the road!`) },
+    text: () => TR(`Voici la <b>carte</b> de l’acte. Avance de gauche à droite jusqu’au <b>boss</b>, au bout du chemin : combats, <b>élites</b> (plus durs, mais ils donnent des talismans), <b>mystères</b>, <b>marchand</b> et <b>feux de camp</b> pour te soigner (il y en a toujours un juste avant le boss). Bonne route !`, `This is the act’s <b>map</b>. Move from left to right up to the <b>boss</b>, at the end of the path: fights, <b>elites</b> (tougher, but they give talismans), <b>mysteries</b>, the <b>merchant</b> and <b>campfires</b> to heal (there is always one right before the boss). Good luck on the road!`) },
 ];
 const TUTO_TIPS = [
   { id: 'saison2', when: () => tutoFight() && G.turn >= 2 && season().id !== SEASONS[G.seasonIdx || 0].id, target: '.seal',
