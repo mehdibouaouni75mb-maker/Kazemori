@@ -3342,7 +3342,7 @@ const CARDS = {
   coudeardent: { hero: 'hiko', rar: 'c', name: 'Coude ardent', cost: 1, type: 'atk', anim: 'crescent', k: '肘', kw: ['Surchauffe'], small: true, text: c => `Inflige ${c.D(G && G.over > 0 ? 10 : 7)} dégâts (10 en Surchauffe).`, play: c => hit(c, G.over > 0 ? 10 : 7) },
   encensfroid: { hero: 'hiko', rar: 'c', name: 'Encens', cost: 1, type: 'tec', anim: 'cool', k: '香', kw: ['Chaleur'], text: () => `Retire <b>3</b> Chaleur. Pioche 2 cartes.`, play: () => { if (!G.over) G.heat = Math.max(0, G.heat - 3); draw(2); } },
   /* v145 : une carte de soin commune pour Kaze, Wawa et Hiko (choix de Mehdi) */
-  brisapais:   { hero: 'kaze', rar: 'c', name: 'Brise apaisante', cost: 1, type: 'tec', anim: 'dew', k: '癒', exhaust: true, kw: ['Épuisée'], text: () => `Soigne <b>5</b> PV. Pioche 1 carte. Épuisée.`, play: () => { heal(5); draw(1); } },
+  brisapais:   { hero: 'kaze', rar: 'c', name: 'Brise apaisante', cost: 1, upDmg: { get 1() { return brisaUp(); }, get 2() { return brisaUp(); } }, upCost: [0, 0, 1], /* v214 (Mehdi) : 1re évolution 7 PV (8 en Facile), 2e évolution −1 Sève */ type: 'tec', anim: 'dew', k: '癒', exhaust: true, kw: ['Épuisée'], text: c => `Soigne ${c.R(5)} PV. Pioche 1 carte. Épuisée.`, play: c => { heal(upB(5, c.d)); draw(1); } },
   mielsauv:    { hero: 'wawa', rar: 'c', name: 'Miel sauvage', cost: 1, type: 'def', anim: 'stone', k: '蜜', exhaust: true, kw: ['Épuisée'], text: c => `Gagne ${c.B(5)} Garde. Soigne <b>4</b> PV. Épuisée.`, play: c => { guard(c, 5); heal(4); } },
   thebraise:   { hero: 'hiko', rar: 'c', name: 'Thé de braise', cost: 0, type: 'tec', anim: 'cool', k: '茶', exhaust: true, kw: ['Chaleur', 'Épuisée'], text: () => `Retire <b>3</b> Chaleur. Soigne <b>4</b> PV. Épuisée.`, play: () => { if (!G.over) G.heat = Math.max(0, G.heat - 3); heal(4); } },
   tourbfeu:    { hero: 'hiko', rar: 'u', name: 'Tourbillon de feu', cost: 1, type: 'atk', anim: 'firestorm', k: '渦', kw: ['Brûlure'], small: true, text: c => `Inflige ${c.D(4, true)} dégâts à tous. Les ennemis qui brûlent déjà : <b>+1</b> Brûlure.`, play: c => { alive().forEach(e => { const had = e.burn > 0; hit(c, 4, e); if (had) burn(e, 1); }); } },
@@ -4639,6 +4639,7 @@ function makeEnemy(key, scale = 1) { const d = ENEMIES[key]; const hp = Math.rou
 const baseId = id => id.replace(/\++$/, '');
 const upLvl = id => (id.match(/\++$/) || [''])[0].length;
 function probeNums(d) { let n = 0; const f = () => { n++; return ''; }; try { d.text({ D: f, B: f, R: f, sid: null, before: 0, last: false, low: false, buds: 0, burnT: 0, cutT: 0, stunT: 0 }); } catch (e) {} return n; }
+const brisaUp = () => ((G && G.diff) || DIFF) === 'facile' ? 3 : 2; /* v214 : soin en plus de Brise apaisante améliorée */
 const upB = (base, d) => d && d.up ? (d.upDmg ? base + d.upDmg[d.up] : base + Math.max(2, Math.round(base * .3)) * d.up) : base;
 function upDef(id) {
   if (CARDS[id]) return CARDS[id];
@@ -5159,7 +5160,7 @@ const CARDS_EN = {
   sanctgrue: { name: 'Crane Sanctuary', text: () => `Your heals are <b>doubled</b>.` },
   coudeardent: { name: 'Blazing Elbow', text: c => `Deal ${c.D(G && G.over > 0 ? 10 : 7)} damage (10 in Overheat).` },
   encensfroid: { name: 'Incense', text: () => `Remove <b>3</b> Heat. Draw 2 cards.` },
-  brisapais: { name: 'Soothing Breeze', text: () => `Heal <b>5</b> HP. Draw 1 card. Exhaust.` },
+  brisapais: { name: 'Soothing Breeze', text: c => `Heal ${c.R(5)} HP. Draw 1 card. Exhaust.` },
   mielsauv: { name: 'Wild Honey', text: c => `Gain ${c.B(5)} Guard. Heal <b>4</b> HP. Exhaust.` },
   thebraise: { name: 'Ember Tea', text: () => `Remove <b>3</b> Heat. Heal <b>4</b> HP. Exhaust.` },
   tourbfeu: { name: 'Fire Whirl', text: c => `Deal ${c.D(4, true)} damage to all. Enemies already burning: <b>+1</b> Burn.` },
