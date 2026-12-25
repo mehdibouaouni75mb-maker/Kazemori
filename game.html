@@ -1206,6 +1206,13 @@ body.lvon .menubtn{visibility:hidden}
 .choice .myst{font-style:italic;color:#cbb6e6}
 .evbody .hfound{font-size:15px;line-height:1.4;padding:9px 14px;border-left:3px solid #cbb6e6;background:#1b1226b8;border-radius:0 8px 8px 0;color:var(--paper-2)}.evbody .hfound b{color:#cbb6e6;margin-right:4px}
 
+/* v218 : bande de balles du Gorille-Gatling (vide avant le rechargement) */
+.gor-vide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;animation:gorvide .5s ease-out}
+.gor-tail{position:absolute;left:87%;top:50%;width:18%;pointer-events:none;transform-origin:50% 0;animation:gortail 2.6s ease-in-out infinite}
+@keyframes gorvide{from{opacity:0}}
+@keyframes gortail{0%,100%{rotate:-6deg}50%{rotate:7deg}}
+@media(prefers-reduced-motion:reduce){.gor-tail,.gor-vide{animation:none}}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -4945,6 +4952,7 @@ function startTurn() {
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   skyBack(); /* v207 */
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
+  const h0 = hintText;
   MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
   G.itemUsed = false; if (G.resin > 0) { G.resin--; G.block += 5; fxQ.push({ k: 'pblock', n: 5 }); }
   if (G.turn > 1) growBuds();
@@ -4957,6 +4965,8 @@ function startTurn() {
   if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
+  const dry = alive().find(e => beltEmpty(e)); /* v218 : sa bande est vide, il va recharger */
+  if (dry) hint((hintText !== h0 ? hintText + ' ' : '') + TR(`<b>Plus de balles</b> : il doit recharger. C’est le moment de frapper !`, `<b>Out of bullets</b>: it has to reload. Time to strike!`));
   crowStrike(); /* v206 */ skyFall(); /* v207 */
   if (has('oeiltyphon') && G.lastSeason && G.lastSeason !== season().id) loseHp(2); /* Œil du typhon : 2 PV par changement de saison */
   G.phase = 'player'; render();
@@ -5828,14 +5838,7 @@ Object.assign(MECH, {
     vSmoke(c.x + 40, c.y - body.offsetHeight * .42, 10, 1800, 0, '60,50,45');
     setTimeout(() => { const sh = body.querySelector('.shadow'); body.innerHTML = ''; if (sh) body.appendChild(sh); body.insertAdjacentHTML('beforeend', ART[e.key]()); el.setAttribute('aria-label', TR('Cibler ', 'Target ') + e.def.name); }, 180);
   },
-  async reload(e, mover) {
-    e.shots = 5; const m = gorMuzzle(mover);
-    mover.animate([tr(0), { ...tr(14, 6, 4), offset: .3 }, { ...tr(10, 4, 3), offset: .7 }, tr(0)], { duration: 700 });
-    vText(m.x, m.y - 150, 'ガチャッ', { size: 60, color: '#ffd27a' }); sfx('douille'); sfx('douille', 260);
-    for (let i = 0; i < 4; i++) vCasing(m.x + 20, m.y - 40);
-    hint(TR(`${e.def.name} recharge son arme : c’est le moment de frapper !`, `${e.def.name} reloads its weapon: time to strike!`));
-    render(); await sleep(650);
-  },
+  async reload(e, mover) { await beltReload(e, mover); },
   async gatling(e, it, mover) {
     if (it.skip) e.skipReload = 0;
     const fury = e.key === 'gorille2', col = fury ? '#ff4a2a' : '#ffd27a', m = gorMuzzle(mover);
@@ -9033,6 +9036,7 @@ function syncUnits() {
     const iEl = el.querySelector('.intent'); iEl.innerHTML = G.phase === 'player' || G.phase === 'enemy' ? intentHTML(e) : ''; const iTop = Math.max(-84, 104 - (GROUND - L.h)); iEl.style.top = iTop + 'px';
     el.querySelector('.uinfo').innerHTML = `<div class="uname${String(e.def.name).length > 20 ? ' long' : ''}" style="top:${iTop + 44}px">${e.def.boss ? '<span class="boss">BOSS</span>' : e.def.elite ? `<span class="elite">${TR('ÉLITE', 'ELITE')}</span>` : ''}${e.def.name}</div>` + hpHTML(e, e.uid) + chipsHTML(e);
     const chE = el.querySelector('.uinfo .chips'); if (chE && chE.offsetHeight > 26) { chE.classList.add('dense'); if (chE.offsetHeight > 40) chE.classList.add('dense2'); }
+    if (e.def.atkStyle === 'gatling') beltSync(e, el); /* v218 */
   });
 }
 function mapHTML() {
@@ -10731,6 +10735,70 @@ async function trainCharge(e, it, mover, strike) {
     if (q <= -.07) { clearInterval(brake); [.24, .66].forEach(fx => { const g = bodyPt(mover, fx, .72); vSmoke(g.x + 60, g.y, 7, 1100, 0, steam); }); const c = bodyPt(mover, .47, .06); vText(c.x + 60, c.y - 20, 'プシュー…', { size: 46, color: '#ffffff' }); }
   }, 30);
   await anim.finished.catch(() => {});
+}
+
+/* ===================== v218 : LA BANDE DE BALLES DU GORILLE-GATLING (demande de Mehdi, 25/12) =====================
+   Pendant ton tour, quand il va recharger : ses bandes sont vides (douilles éteintes), un bout de bande vide pend du canon qui fume. Puis il recharge :
+   une bande neuve sort de sa caisse, entre dans l'arme balle par balle, et les balles dessinées sur lui se rallument de haut en bas. */
+const BELT_ZONES = [[[258, 112], [338, 116], [296, 215], [212, 388], [176, 356], [232, 230]], [[440, 282], [486, 286], [502, 350], [484, 424], [430, 432], [392, 416], [392, 382], [430, 396], [462, 380], [468, 334], [438, 314]]];
+const BELT_ART = {};
+/* calque des balles éteintes, tiré de l'image elle-même : seuls les pixels de laiton des deux bandes */
+function beltArt(key, img) {
+  if (BELT_ART[key]) return BELT_ART[key]; if (!img || !img.naturalWidth) return null;
+  const w = img.naturalWidth, h = img.naturalHeight, f = w / 520, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true });
+  g.beginPath(); BELT_ZONES.forEach(z => { z.forEach(([x, y], i) => i ? g.lineTo(x * f, y * f) : g.moveTo(x * f, y * f)); g.closePath(); }); g.clip(); g.drawImage(img, 0, 0);
+  const D = g.getImageData(0, 0, w, h), d = D.data;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], v = d[i + 1], b = d[i + 2]; if (d[i + 3] < 40 || r < 70 || r - b < 26) { d[i + 3] = 0; continue; } const l = (r * .4 + v * .45 + b * .15) * .4; d[i] = l * .92; d[i + 1] = l * .95; d[i + 2] = l * 1.1 + 6; }
+  g.putImageData(D, 0, 0); return (BELT_ART[key] = cv.toDataURL());
+}
+/* une balle couchée en travers de la bande ; vide = le maillon seul */
+function drawBullet(c, x, y, a, s, vide) {
+  c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.lineWidth = 1.6; c.strokeStyle = '#1c120a'; c.lineJoin = 'round';
+  if (!vide) {
+    const g = c.createLinearGradient(0, -5, 0, 5); g.addColorStop(0, '#fff0b0'); g.addColorStop(.45, '#e0b048'); g.addColorStop(1, '#8a5a18');
+    c.fillStyle = g; c.beginPath(); c.rect(-17, -5, 22, 10); c.fill(); c.stroke(); c.fillStyle = '#c8743a'; c.beginPath(); c.moveTo(5, -4.5); c.quadraticCurveTo(17, -3.5, 20, 0); c.quadraticCurveTo(17, 3.5, 5, 4.5); c.closePath(); c.fill(); c.stroke();
+  }
+  c.fillStyle = vide ? '#6d7078' : '#59503f'; [-11, -1].forEach(u => { c.beginPath(); c.rect(u, -6.4, 4.5, 12.8); vide ? 0 : c.fill(); c.stroke(); }); if (vide) { [['#1c1712', 4.4], ['#8a7f6c', 2.2]].forEach(([col, lw]) => { c.strokeStyle = col; c.lineWidth = lw; [-9, 1].forEach(u => { c.beginPath(); c.ellipse(u, 0, 3, 6, 0, 0, 6.283); c.stroke(); }); }); c.beginPath(); c.moveTo(-9, 6); c.lineTo(1, 6); c.stroke(); }
+  c.restore();
+}
+/* bout de bande vide qui pend sous l'arme */
+function beltTail() {
+  const cv = document.createElement('canvas'); cv.width = 120; cv.height = 300; cv.className = 'gor-tail'; const c = cv.getContext('2d'); c.scale(2, 2);
+  for (let i = 0; i < 11; i++) drawBullet(c, 32 + Math.sin(i * .5) * 7, 10 + i * 13, Math.cos(i * .5) * .3, 1, true); return cv;
+}
+const beltEmpty = e => !!(e.intent && e.intent.reload && !e.intent.stunned && !e.loaded && e.hp > 0 && G.phase !== 'reward' && !has('masquebrume') && !maskHides());
+function beltSync(e, el) {
+  if (!(e.intent && e.intent.reload)) e.loaded = 0;
+  const body = el.querySelector('.body'), old = body.querySelector('.gor-vide'), want = beltEmpty(e); if (!want) { if (old) body.querySelectorAll('.gor-vide, .gor-tail').forEach(x => x.remove()); return; }
+  if (old) return;
+  const img = body.querySelector('img.kz-img'), src = beltArt(e.key, img); if (!src) { if (img) img.addEventListener('load', () => { if (el.isConnected) beltSync(e, el); }, { once: true }); return; }
+  const o = document.createElement('img'); o.className = 'gor-vide'; o.alt = ''; o.draggable = false; o.src = src; body.append(o, beltTail());
+  if (reduce) return;
+  const mover = el.querySelector('.mover'), puff = () => { const m = gorMuzzle(mover); vSmoke(m.x, m.y - 6, 2, 1300, 0, '190,186,180'); };
+  setTimeout(() => { if (!o.isConnected) return; const m = gorMuzzle(mover); vText(m.x - 70, m.y - 64, 'カチッ…', { size: 46, color: '#e8e0d0' }); sfx('clic'); puff(); }, 420);
+  const iv = setInterval(() => { if (!o.isConnected) return clearInterval(iv); if (!document.hidden) puff(); }, 1700);
+}
+async function beltReload(e, mover) {
+  e.shots = 5; const body = mover.querySelector('.body'), say = () => hint(TR(`${e.def.name} a rechargé : sa prochaine rafale repart à 5 balles.`, `${e.def.name} has reloaded: its next burst goes back to 5 bullets.`));
+  if (reduce || !body) { e.loaded = 1; sfx('douille'); say(); render(); await sleep(400); return; }
+  const o = body.querySelector('.gor-vide'), tail = body.querySelector('.gor-tail'), FEED = 1050, S = body.offsetWidth / 334 * 1.12;
+  /* la bande vide tombe */
+  if (tail) tail.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(16px,70px) rotate(38deg)', opacity: 1, offset: .7 }, { transform: 'translate(20px,74px) rotate(60deg)', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' });
+  sfx('douille'); { const m = bodyPt(mover, .9, .55); vCasing(m.x, m.y); vCasing(m.x + 10, m.y + 6); }
+  const jolts = Array.from({ length: 9 }, (_, i) => ({ ...tr(i % 2 ? 9 : 5, i % 2 ? 5 : 2, i % 2 ? 2.4 : 1.4), offset: .2 + i * .065 }));
+  mover.animate([tr(0), ...jolts, { ...tr(16, 7, 5), offset: .8, easing: 'cubic-bezier(.6,0,1,.6)' }, { ...tr(-12, 0, -4), offset: .87, easing: 'cubic-bezier(.2,.7,.3,1)' }, tr(0)], { duration: 1650 });
+  await sleep(260);
+  /* la bande neuve : de la caisse au canon, les balles en travers */
+  const N = 19, SP = .066, V = 1 + N * SP;
+  const at = u => { const A = bodyPt(mover, .84, .2), B = bodyPt(mover, .9, .52), w = body.offsetWidth, h = body.offsetHeight, p = [[A.x, A.y], [A.x + w * .34, A.y - h * .2], [B.x + w * .42, B.y + h * .14], [B.x, B.y]], q = 1 - u; const f = i => q * q * q * p[0][i] + 3 * q * q * u * p[1][i] + 3 * q * u * u * p[2][i] + u * u * u * p[3][i]; return [f(0), f(1)]; };
+  addV(FEED, (c, k) => { const hd = V * k; for (let i = N - 1; i >= 0; i--) { const u = hd - i * SP; if (u < 0 || u > 1) continue; const [x, y] = at(u), [x2, y2] = at(Math.min(1, u + .02)), [x1, y1] = at(Math.max(0, u - .02)); c.globalAlpha = Math.min(1, u * 12, (1 - u) * 14); c.shadowColor = '#ffc24a'; c.shadowBlur = 10; drawBullet(c, x, y + Math.sin(u * 9 + k * 14) * 3, Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, S * 1.12, false); } });
+  if (o) o.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(15% 0 0 0)', offset: .1 }, { clipPath: 'inset(76% 0 0 0)' }], { duration: FEED, fill: 'forwards' });
+  for (let t = 380; t < FEED; t += 90) setTimeout(() => { if (!mover.isConnected) return; const m = bodyPt(mover, .9, .52); vBurst(m.x, m.y, { n: 3, color: '#ffd27a', speed: 80, size: 3, dur: 240, glow: true, shape: 'shard' }); if (t % 180 === 20) sfx('clic'); }, t);
+  await sleep(FEED + 60);
+  /* le capot claque, les canons font un tour : prêt */
+  const m = gorMuzzle(mover), f = bodyPt(mover, .88, .52); e.loaded = 1; vText(m.x + 10, m.y - 170, 'ガチャッ！', { size: 72, color: '#ffd27a' }); sfx('douille'); sfx('gatspin'); shake(6, 200);
+  vRing(f.x, f.y, 8, 90, '#ffe2a0', 6, 340); vBurst(f.x, f.y, { n: 14, color: '#ffd27a', speed: 170, size: 4, dur: 420, glow: true, shape: 'shard' }); vSpin(m.x, m.y, 460, e.key === 'gorille2' ? '#ff4a2a' : '#ffd27a');
+  say(); render(); await sleep(520);
 }
 
 })();
