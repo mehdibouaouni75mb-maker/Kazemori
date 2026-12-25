@@ -1206,13 +1206,6 @@ body.lvon .menubtn{visibility:hidden}
 .choice .myst{font-style:italic;color:#cbb6e6}
 .evbody .hfound{font-size:15px;line-height:1.4;padding:9px 14px;border-left:3px solid #cbb6e6;background:#1b1226b8;border-radius:0 8px 8px 0;color:var(--paper-2)}.evbody .hfound b{color:#cbb6e6;margin-right:4px}
 
-/* v218 : bande de balles du Gorille-Gatling (vide avant le rechargement) */
-.gor-vide{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;animation:gorvide .5s ease-out}
-.gor-tail{position:absolute;left:87%;top:50%;width:18%;pointer-events:none;transform-origin:50% 0;animation:gortail 2.6s ease-in-out infinite}
-@keyframes gorvide{from{opacity:0}}
-@keyframes gortail{0%,100%{rotate:-6deg}50%{rotate:7deg}}
-@media(prefers-reduced-motion:reduce){.gor-tail,.gor-vide{animation:none}}
-
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -2924,8 +2917,6 @@ function ambFrame(now) {
 }
 requestAnimationFrame(ambFrame);
 
-/* v218 : instants (ms) des bouffées de la locomotive, partagés entre le son et l'image */
-const TRAIN_CHUFF = [90, 340, 560, 730, 860, 960, 1040, 1110, 1170];
 /* ---------- Bruitages (synthèse WebAudio, validés par Mehdi le 03/12) ---------- */
 const SFX = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -3044,11 +3035,6 @@ const SFX = (() => {
     tir(t) { const b = bus(.12), d = dist(8, b); noise(t, .05, 'bandpass', 1800, 700, 1.2, .001, .9, .06, d); tone('square', 160, 60, t, .001, .35, .07, b); noise(t, .01, 'highpass', 3000, 3000, .7, .0005, .3, .015, b); },
     douille(t) { for (let i = 0; i < 3; i++) { const f = R(3200, 4400); tone('sine', f, f * .98, t + i * R(.05, .09), .001, .08, .12); } },
     /* v123 : nouveaux ennemis */
-    /* v218 : la locomotive : sifflet, puis bouffées de vapeur de plus en plus serrées */
-    loco(t) { const b = bus(.35); [[660, 0], [830, .01], [990, .02]].forEach(([f, d]) => tone('triangle', f * .94, f, t + .1 + d, .05, .075, .5, b, .12)); noise(t + .1, .5, 'highpass', 2600, 3400, .6, .05, .05, .45, b);
-      TRAIN_CHUFF.forEach((c, i) => { noise(t + c / 1000, .16, 'bandpass', 420 + i * 60, 180, .8, .008, .3 + i * .03, .13, b); tone('sine', 85, 42, t + c / 1000, .004, .28, .11, b); }); },
-    /* long freinage : métal qui crisse, vapeur relâchée */
-    frein(t) { const b = bus(.3); noise(t, .75, 'bandpass', 3400, 1700, 9, .03, .2, .7, b); tone('sawtooth', 1500, 880, t, .04, .022, .62, b); noise(t + .55, .7, 'highpass', 1800, 900, .5, .06, .11, .6, b); },
     boom(t) { const b = bus(.35), d = dist(12, b); tone('sine', 110, 30, t, .002, 1, .8, d); noise(t, .9, 'lowpass', 2500, 120, .7, .002, 1, .8, b); noise(t, .05, 'highpass', 3000, 3000, .7, .001, .5, .06, b); },
     jet(t) { const b = bus(.25); fire(t, .9, .6, b); noise(t, .8, 'bandpass', 900, 500, 1.2, .05, .5, .7, b); },
     huile(t) { noise(t, .35, 'lowpass', 700, 180, 2, .02, .7, .3); tone('sine', 220, 90, t + .05, .01, .3, .25); tone('sine', 160, 70, t + .18, .01, .25, .22); },
@@ -4952,7 +4938,6 @@ function startTurn() {
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   skyBack(); /* v207 */
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0))); G.drawMinus = 0;
-  const h0 = hintText;
   MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
   G.itemUsed = false; if (G.resin > 0) { G.resin--; G.block += 5; fxQ.push({ k: 'pblock', n: 5 }); }
   if (G.turn > 1) growBuds();
@@ -4965,8 +4950,6 @@ function startTurn() {
   if (G.reinf && G.turn >= 3 && alive().length) { const r = G.reinf; G.reinf = null; G.enemies.push(r); hint(TR(`<b>Renfort</b> : ${r.def.name} rejoint le combat !`, `<b>Reinforcement</b>: ${r.def.name} joins the fight!`)); }
   if (G.keepIntents) G.keepIntents = false; /* Vent sans fin : les ennemis gardent l'action annoncée */
   else alive().forEach(e => { if (e.stunned) e.intent = { stunned: true }; else { e.intent = bossAI(e); e.step++; } });
-  const dry = alive().find(e => beltEmpty(e)); /* v218 : sa bande est vide, il va recharger */
-  if (dry) hint((hintText !== h0 ? hintText + ' ' : '') + TR(`<b>Plus de balles</b> : il doit recharger. C’est le moment de frapper !`, `<b>Out of bullets</b>: it has to reload. Time to strike!`));
   crowStrike(); /* v206 */ skyFall(); /* v207 */
   if (has('oeiltyphon') && G.lastSeason && G.lastSeason !== season().id) loseHp(2); /* Œil du typhon : 2 PV par changement de saison */
   G.phase = 'player'; render();
@@ -5838,7 +5821,14 @@ Object.assign(MECH, {
     vSmoke(c.x + 40, c.y - body.offsetHeight * .42, 10, 1800, 0, '60,50,45');
     setTimeout(() => { const sh = body.querySelector('.shadow'); body.innerHTML = ''; if (sh) body.appendChild(sh); body.insertAdjacentHTML('beforeend', ART[e.key]()); el.setAttribute('aria-label', TR('Cibler ', 'Target ') + e.def.name); }, 180);
   },
-  async reload(e, mover) { await beltReload(e, mover); },
+  async reload(e, mover) {
+    e.shots = 5; const m = gorMuzzle(mover);
+    mover.animate([tr(0), { ...tr(14, 6, 4), offset: .3 }, { ...tr(10, 4, 3), offset: .7 }, tr(0)], { duration: 700 });
+    vText(m.x, m.y - 150, 'ガチャッ', { size: 60, color: '#ffd27a' }); sfx('douille'); sfx('douille', 260);
+    for (let i = 0; i < 4; i++) vCasing(m.x + 20, m.y - 40);
+    hint(TR(`${e.def.name} recharge son arme : c’est le moment de frapper !`, `${e.def.name} reloads its weapon: time to strike!`));
+    render(); await sleep(650);
+  },
   async gatling(e, it, mover) {
     if (it.skip) e.skipReload = 0;
     const fury = e.key === 'gorille2', col = fury ? '#ff4a2a' : '#ffd27a', m = gorMuzzle(mover);
@@ -6541,7 +6531,7 @@ const FOE_FX = {
   lanterne(e, it, pc, mover) { const m = bodyPt(mover, .5, .45); vJet(m.x, m.y, pc.x + 20, pc.y - 20, 800, { w: 40, n: 22, grav: -60, cols: ['#ffffff', '#cfefff', '#7ab8ff90', '#7ab8ff00'] }); vBurst(pc.x, pc.y - 30, { n: 10, color: '#cfefff', speed: 60, size: 9, grav: -80, dur: 1100, glow: true, delay: 250 }); vText(pc.x + 30, pc.y - 150, 'ヒュ～', { size: 56, color: '#cfefff' }); },
   samourai(e, it, pc, mover, k) { vSlash(pc.x + 40, pc.y - 10, Math.PI, 520, '#ffffff', 8, 0, 420); vSlash(pc.x + 40, pc.y - 10, Math.PI, 520, '#9ad6ff', 3, 20, 500); vFlash('#ffffff', .3, 200); if (!k) { vText(pc.x + 30, pc.y - 160, '斬！', { size: 96, color: '#ffffff' }); slowMo(260, .35); } sfx('croc'); },
   /* coups normaux des boss */
-  sanglier(e, it, pc) { vSmoke(pc.x + 50, pc.y - 30, 8, 900, 0, '240,240,240'); vRing(pc.x + 20, pc.y, 20, 170, '#ffffff', 10, 420); vSlash(pc.x + 120, pc.y, Math.PI, 220, '#c8c0b0', 22, 0, 240); if (!trainHit) vText(pc.x + 40, pc.y - 160, 'プシュー！', { size: 64, color: '#ffffff' }); shake(10, 320); },
+  sanglier(e, it, pc) { vSmoke(pc.x + 50, pc.y - 30, 8, 900, 0, '240,240,240'); vRing(pc.x + 20, pc.y, 20, 170, '#ffffff', 10, 420); vSlash(pc.x + 120, pc.y, Math.PI, 220, '#c8c0b0', 22, 0, 240); vText(pc.x + 40, pc.y - 160, 'プシュー！', { size: 64, color: '#ffffff' }); shake(10, 320); },
   naja(e, it, pc) { sfx('zap'); for (let i = 0; i < 3; i++) vLightning(pc.x + rf(-60, 60), pc.y - 100, pc.x + rf(-40, 40), pc.y + 60, '#ffe24a', i * 50, 220); vSlash(pc.x, pc.y - 20, Math.PI - .15, 170, '#ffffff', 12, 0, 220); vSlash(pc.x, pc.y + 20, Math.PI + .15, 170, '#ffffff', 12, 0, 220); vFlash('#ffe24a', .15, 200); },
   mante(e, it, pc) { vSlash(pc.x, pc.y, Math.PI - .8, 300, '#ff3a2a', 18, 0, 300); vSlash(pc.x, pc.y, Math.PI + .8, 300, '#ff3a2a', 18, 60, 300); vSlash(pc.x, pc.y, Math.PI - .8, 280, '#ffffff', 7, 20, 280); vSlash(pc.x, pc.y, Math.PI + .8, 280, '#ffffff', 7, 80, 280); sfx('croc'); },
 };
@@ -8759,7 +8749,7 @@ async function endTurnInner() {
     }
     if (it.reload) await MECH.reload(e, mover);
     if (it.suck) await MECH.suck(e, it, mover);
-    if (it.atk && !it.spc && !(it.charge && e.stumble) && !isTrain(e, it)) await foeWindup(e, mover, it);
+    if (it.atk && !it.spc && !(it.charge && e.stumble)) await foeWindup(e, mover, it);
     if (it.spc) await bossSpecial(e, it, mover);
     else if (it.atk && it.boom) await MECH.grenade(e, it, mover);
     else if (it.atk && it.cone) await MECH.cone(e, it, mover);
@@ -8785,8 +8775,7 @@ async function endTurnInner() {
         }
         comboMute = false;
       };
-      if (isTrain(e, it)) await trainCharge(e, it, mover, strike);
-      else if (times > 1 && !reduce) await foeCombo(e, it, mover, times, strike);
+      if (times > 1 && !reduce) await foeCombo(e, it, mover, times, strike);
       else for (let k = 0; k < times; k++) {
         if (e.hp <= 0) break;
         const A = (!it.melee && FOE_MOVE[e.key] && !reduce) ? FOE_MOVE[e.key](mover) : foeAtkAnim(st, mover);
@@ -9036,7 +9025,6 @@ function syncUnits() {
     const iEl = el.querySelector('.intent'); iEl.innerHTML = G.phase === 'player' || G.phase === 'enemy' ? intentHTML(e) : ''; const iTop = Math.max(-84, 104 - (GROUND - L.h)); iEl.style.top = iTop + 'px';
     el.querySelector('.uinfo').innerHTML = `<div class="uname${String(e.def.name).length > 20 ? ' long' : ''}" style="top:${iTop + 44}px">${e.def.boss ? '<span class="boss">BOSS</span>' : e.def.elite ? `<span class="elite">${TR('ÉLITE', 'ELITE')}</span>` : ''}${e.def.name}</div>` + hpHTML(e, e.uid) + chipsHTML(e);
     const chE = el.querySelector('.uinfo .chips'); if (chE && chE.offsetHeight > 26) { chE.classList.add('dense'); if (chE.offsetHeight > 40) chE.classList.add('dense2'); }
-    if (e.def.atkStyle === 'gatling') beltSync(e, el); /* v218 */
   });
 }
 function mapHTML() {
@@ -10686,119 +10674,6 @@ async function foeCombo(e, it, mover, n, strike) {
   if (e.hp <= 0) return; /* tombé sur tes épines : sa mort part d'ici */
   if (iai && img) setTimeout(() => { img.src = IMG.samourai; const p = bodyPt(mover, .3, .56); vText(p.x - 10, p.y - 120, 'チン', { size: 52, color: '#e8f4ff' }); sfx('clic'); }, HOLD);
   await anim.finished.catch(() => {});
-}
-
-/* ===================== v218 : LA CHARGE DU SANGLIER-LOCOMOTIVE (demande de Mehdi, 25/12) =====================
-   Son coup unique à 19 : il recule sous pression, siffle, démarre lourdement, accélère, percute, puis freine longtemps en poussant tout devant lui. */
-const isTrain = (e, it) => e.key === 'sanglier' && it.atk && (it.times || 1) === 1 && !it.spc && !it.melee && !reduce;
-let trainHit = 0;
-/* gerbe d'étincelles rasantes, vers l'arrière */
-function trainSparks(x, y, n, sp) { vBurst(x, y, { n, color: '#ffc24a', speed: sp, size: 4, dur: 380, glow: true, shape: 'shard', dir: -.32, spread: .38, grav: 70 }); }
-async function trainCharge(e, it, mover, strike) {
-  const body = mover.querySelector('.body'), p0 = center($('#player .body')), W = body ? body.offsetWidth : 440, c0 = center(body || mover);
-  const HIT = 1240, T = 2750, D = Math.max(80, c0.x - p0.x - W * .5 - 22), live = () => e.hp > 0 && mover.isConnected, later = (t, f) => setTimeout(() => { if (live()) f(); }, t);
-  const steam = e.fury ? '255,190,150' : '236,236,236', foot = fx => bodyPt(mover, fx, .97), X = 100 * W / 440;
-  sfx('loco');
-  const f = (t, x, y, r, sx, sy, sk, easing = 'linear') => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) skewX(${sk}deg) scale(${sx},${sy})`, offset: t / T, easing });
-  const S = 'cubic-bezier(.4,0,.3,1)';
-  const fr = [f(0, 0, 0, 0, 1, 1, 0, S), f(300, X * .62, 3, 2.5, .95, 1.02, 0, S), f(380, X * .66, 6, 3, .93, .97, 0), f(440, X * .62, 3, 3, .95, 1, 0), f(500, X * .68, 7, 3.4, .92, .96, 0), f(570, X * .66, 4, 3, .94, 1, 0)];
-  /* les roues s'arrachent, puis tout s'emballe : la distance suit une courbe très creusée */
-  for (let i = 1; i <= 12; i++) { const q = i / 12, g = Math.pow(q, 2.7), hop = i === 12 ? 0 : (i % 2 ? -5 : 2) * (1 - q * .4); fr.push(f(570 + (HIT - 570) * q, X * .66 - (X * .66 + D) * g, hop, 3 - 7 * q, .94 + .14 * q, 1 - .05 * q, 7 * q)); }
-  fr.push(f(HIT + 70, -D - 14, 3, -5, .95, 1.05, 0, 'cubic-bezier(.1,.6,.25,1)'), f(HIT + 620, -D - 54, 0, -2.5, 1.02, .98, -5, S), f(HIT + 740, -D - 50, 0, 1.6, .98, 1.02, 1, S), f(HIT + 860, -D - 50, 0, 0, 1, 1, 0, 'cubic-bezier(.45,0,.35,1)'), f(T, 0, 0, 0, 1, 1, 0));
-  const anim = mover.animate(fr, { duration: T });
-  /* la chaudière rougit pendant la montée en pression et reste brûlante jusqu'au choc */
-  if (body) body.animate([{ filter: 'brightness(1) drop-shadow(0 0 0 #ff5a1a00)' }, { filter: 'brightness(1.35) drop-shadow(0 0 26px #ff5a1a)', offset: .22 }, { filter: 'brightness(1.2) drop-shadow(0 0 20px #ff5a1a)', offset: .45 }, { filter: 'brightness(1) drop-shadow(0 0 0 #ff5a1a00)' }], { duration: T });
-  later(130, () => { const c = bodyPt(mover, .47, .06); vText(c.x - 30, c.y - 34, 'ポォーッ！', { size: 62, color: '#fff2d8' }); });
-  /* phare braqué sur toi */
-  addV(HIT - 160, (c, k) => { if (!live()) return; const p = bodyPt(mover, .41, .17), a = Math.min(1, k * 4) * (1 - Math.max(0, k - .85) / .15) * .34; const g = c.createLinearGradient(p.x, 0, p.x - 560, 0); g.addColorStop(0, `rgba(255,214,130,${a * .3})`); g.addColorStop(.5, `rgba(255,214,130,${a * .12})`); g.addColorStop(1, 'rgba(255,214,130,0)'); c.fillStyle = g; for (let i = 0; i < 6; i++) { const z = 1 - i * .16; c.beginPath(); c.moveTo(p.x, p.y - 7); c.lineTo(p.x - 560, p.y + 90 - 110 * z); c.lineTo(p.x - 560, p.y + 90 + 110 * z); c.lineTo(p.x, p.y + 9); c.closePath(); c.fill(); } c.globalAlpha = Math.min(1, a * 3); c.shadowColor = '#ffd27a'; c.shadowBlur = 26; c.fillStyle = '#fff3cf'; c.beginPath(); c.arc(p.x, p.y, 8, 0, 6.283); c.fill(); }, 120);
-  /* chaque coup de piston : une bouffée à la cheminée, un choc au sol, des étincelles dès que ça file */
-  TRAIN_CHUFF.forEach((t, i) => later(t, () => { const c = bodyPt(mover, .47, .05); vSmoke(c.x, c.y, 5 + (i >> 1), 1100, 0, steam); if (t < 560) { const g = foot(.75); vBurst(g.x, g.y, { n: 9, color: '#9a7a52', speed: 130, size: 7, dur: 500, dir: -.5, spread: .6 }); } shake(2 + i * .6, 110); }));
-  /* traînée de vapeur basse et étincelles sous les sabots, de plus en plus serrées */
-  for (let t = 700; t < HIT; t += 55) later(t, () => { const g = foot(.92), h = foot(.3), q = (t - 570) / (HIT - 570); trainSparks(g.x, g.y, 4 + Math.round(q * 8), 120 + 220 * q); if (q > .4) trainSparks(h.x, h.y, 5, 200 * q); vSmoke(g.x + 20, g.y + 14, 2, 900, 0, steam); });
-  /* lignes de vitesse */
-  const L = Array.from({ length: 16 }, () => ({ y: rf(-.45, .45), l: rf(110, 300), o: rf(0, .7), w: rf(1.5, 4) }));
-  addV(430, (c, k) => { if (!live()) return; const m = center(body || mover), H = body ? body.offsetHeight : 270; c.lineCap = 'round'; c.strokeStyle = '#fff1d6'; for (const s of L) { const q = (k * 1.6 + s.o) % 1; c.globalAlpha = Math.min(1, k * 2) * (1 - q) * .65; c.lineWidth = s.w; const x = m.x + W * .3 + q * 260; c.beginPath(); c.moveTo(x, m.y + s.y * H); c.lineTo(x + s.l * (.5 + k), m.y + s.y * H); c.stroke(); } }, HIT - 430);
-  await sleep(HIT); if (!live()) return;
-  const c = center($('#player .body')), pc = { x: c.x, y: c.y };
-  /* le choc */
-  vFlash('#fff4dc', .5, 200); punch(pc.x + 40, pc.y, .07); vCrack(pc.x - 120, pc.x + 330, foot(.3).y + 4, 1300);
-  vBurst(pc.x + 60, pc.y + 90, { n: 28, color: '#8a7a66', speed: 270, size: 10, grav: 420, dur: 850, dir: -Math.PI / 2, spread: 1.5 });
-  sfx('boom'); trainHit = 1; strike(0, pc); trainHit = 0; if (enemyAtkValue(e, it) < 25) vText(pc.x + 60, pc.y - 170, '轟！', { size: 120, color: '#ff7a2a' }); shake(17, 480);
-  if (!live()) return; /* tes épines l'ont achevé : sa mort part d'ici */
-  /* long freinage : sabots bloqués, deux gerbes d'étincelles, puis la pression retombe */
-  sfx('frein');
-  /* suivi sur l'horloge de l'animation : le ralenti des gros coups ralentit aussi les étincelles */
-  let last = HIT, puff = 0;
-  const brake = setInterval(() => {
-    const t = +anim.currentTime || 0, q = 1 - (t - HIT) / 600; if (!live() || anim.playState === 'finished') return clearInterval(brake);
-    if (q > 0 && t - last >= 38) { last = t; [.24, .68, .93].forEach(fx => { const g = foot(fx); vBurst(g.x, g.y, { n: 2 + Math.round(6 * q), color: q > .5 ? '#ffe08a' : '#ff9a3a', speed: 90 + 210 * q, size: 4, dur: 420, glow: true, shape: 'shard', dir: Math.PI + .3, spread: .4, grav: 80 }); }); if (puff++ % 2) { const g = foot(.5); vSmoke(g.x, g.y, 2, 800, 0, '170,160,150'); } }
-    if (q <= -.07) { clearInterval(brake); [.24, .66].forEach(fx => { const g = bodyPt(mover, fx, .72); vSmoke(g.x + 60, g.y, 7, 1100, 0, steam); }); const c = bodyPt(mover, .47, .06); vText(c.x + 60, c.y - 20, 'プシュー…', { size: 46, color: '#ffffff' }); }
-  }, 30);
-  await anim.finished.catch(() => {});
-}
-
-/* ===================== v218 : LA BANDE DE BALLES DU GORILLE-GATLING (demande de Mehdi, 25/12) =====================
-   Pendant ton tour, quand il va recharger : ses bandes sont vides (douilles éteintes), un bout de bande vide pend du canon qui fume. Puis il recharge :
-   une bande neuve sort de sa caisse, entre dans l'arme balle par balle, et les balles dessinées sur lui se rallument de haut en bas. */
-const BELT_ZONES = [[[258, 112], [338, 116], [296, 215], [212, 388], [176, 356], [232, 230]], [[440, 282], [486, 286], [502, 350], [484, 424], [430, 432], [392, 416], [392, 382], [430, 396], [462, 380], [468, 334], [438, 314]]];
-const BELT_ART = {};
-/* calque des balles éteintes, tiré de l'image elle-même : seuls les pixels de laiton des deux bandes */
-function beltArt(key, img) {
-  if (BELT_ART[key]) return BELT_ART[key]; if (!img || !img.naturalWidth) return null;
-  const w = img.naturalWidth, h = img.naturalHeight, f = w / 520, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true });
-  g.beginPath(); BELT_ZONES.forEach(z => { z.forEach(([x, y], i) => i ? g.lineTo(x * f, y * f) : g.moveTo(x * f, y * f)); g.closePath(); }); g.clip(); g.drawImage(img, 0, 0);
-  const D = g.getImageData(0, 0, w, h), d = D.data;
-  for (let i = 0; i < d.length; i += 4) { const r = d[i], v = d[i + 1], b = d[i + 2]; if (d[i + 3] < 40 || r < 70 || r - b < 26) { d[i + 3] = 0; continue; } const l = (r * .4 + v * .45 + b * .15) * .4; d[i] = l * .92; d[i + 1] = l * .95; d[i + 2] = l * 1.1 + 6; }
-  g.putImageData(D, 0, 0); return (BELT_ART[key] = cv.toDataURL());
-}
-/* une balle couchée en travers de la bande ; vide = le maillon seul */
-function drawBullet(c, x, y, a, s, vide) {
-  c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.lineWidth = 1.6; c.strokeStyle = '#1c120a'; c.lineJoin = 'round';
-  if (!vide) {
-    const g = c.createLinearGradient(0, -5, 0, 5); g.addColorStop(0, '#fff0b0'); g.addColorStop(.45, '#e0b048'); g.addColorStop(1, '#8a5a18');
-    c.fillStyle = g; c.beginPath(); c.rect(-17, -5, 22, 10); c.fill(); c.stroke(); c.fillStyle = '#c8743a'; c.beginPath(); c.moveTo(5, -4.5); c.quadraticCurveTo(17, -3.5, 20, 0); c.quadraticCurveTo(17, 3.5, 5, 4.5); c.closePath(); c.fill(); c.stroke();
-  }
-  c.fillStyle = vide ? '#6d7078' : '#59503f'; [-11, -1].forEach(u => { c.beginPath(); c.rect(u, -6.4, 4.5, 12.8); vide ? 0 : c.fill(); c.stroke(); }); if (vide) { [['#1c1712', 4.4], ['#8a7f6c', 2.2]].forEach(([col, lw]) => { c.strokeStyle = col; c.lineWidth = lw; [-9, 1].forEach(u => { c.beginPath(); c.ellipse(u, 0, 3, 6, 0, 0, 6.283); c.stroke(); }); }); c.beginPath(); c.moveTo(-9, 6); c.lineTo(1, 6); c.stroke(); }
-  c.restore();
-}
-/* bout de bande vide qui pend sous l'arme */
-function beltTail() {
-  const cv = document.createElement('canvas'); cv.width = 120; cv.height = 300; cv.className = 'gor-tail'; const c = cv.getContext('2d'); c.scale(2, 2);
-  for (let i = 0; i < 11; i++) drawBullet(c, 32 + Math.sin(i * .5) * 7, 10 + i * 13, Math.cos(i * .5) * .3, 1, true); return cv;
-}
-const beltEmpty = e => !!(e.intent && e.intent.reload && !e.intent.stunned && !e.loaded && e.hp > 0 && G.phase !== 'reward' && !has('masquebrume') && !maskHides());
-function beltSync(e, el) {
-  if (!(e.intent && e.intent.reload)) e.loaded = 0;
-  const body = el.querySelector('.body'), old = body.querySelector('.gor-vide'), want = beltEmpty(e); if (!want) { if (old) body.querySelectorAll('.gor-vide, .gor-tail').forEach(x => x.remove()); return; }
-  if (old) return;
-  const img = body.querySelector('img.kz-img'), src = beltArt(e.key, img); if (!src) { if (img) img.addEventListener('load', () => { if (el.isConnected) beltSync(e, el); }, { once: true }); return; }
-  const o = document.createElement('img'); o.className = 'gor-vide'; o.alt = ''; o.draggable = false; o.src = src; body.append(o, beltTail());
-  if (reduce) return;
-  const mover = el.querySelector('.mover'), puff = () => { const m = gorMuzzle(mover); vSmoke(m.x, m.y - 6, 2, 1300, 0, '190,186,180'); };
-  setTimeout(() => { if (!o.isConnected) return; const m = gorMuzzle(mover); vText(m.x - 70, m.y - 64, 'カチッ…', { size: 46, color: '#e8e0d0' }); sfx('clic'); puff(); }, 420);
-  const iv = setInterval(() => { if (!o.isConnected) return clearInterval(iv); if (!document.hidden) puff(); }, 1700);
-}
-async function beltReload(e, mover) {
-  e.shots = 5; const body = mover.querySelector('.body'), say = () => hint(TR(`${e.def.name} a rechargé : sa prochaine rafale repart à 5 balles.`, `${e.def.name} has reloaded: its next burst goes back to 5 bullets.`));
-  if (reduce || !body) { e.loaded = 1; sfx('douille'); say(); render(); await sleep(400); return; }
-  const o = body.querySelector('.gor-vide'), tail = body.querySelector('.gor-tail'), FEED = 1050, S = body.offsetWidth / 334 * 1.12;
-  /* la bande vide tombe */
-  if (tail) tail.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(16px,70px) rotate(38deg)', opacity: 1, offset: .7 }, { transform: 'translate(20px,74px) rotate(60deg)', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' });
-  sfx('douille'); { const m = bodyPt(mover, .9, .55); vCasing(m.x, m.y); vCasing(m.x + 10, m.y + 6); }
-  const jolts = Array.from({ length: 9 }, (_, i) => ({ ...tr(i % 2 ? 9 : 5, i % 2 ? 5 : 2, i % 2 ? 2.4 : 1.4), offset: .2 + i * .065 }));
-  mover.animate([tr(0), ...jolts, { ...tr(16, 7, 5), offset: .8, easing: 'cubic-bezier(.6,0,1,.6)' }, { ...tr(-12, 0, -4), offset: .87, easing: 'cubic-bezier(.2,.7,.3,1)' }, tr(0)], { duration: 1650 });
-  await sleep(260);
-  /* la bande neuve : de la caisse au canon, les balles en travers */
-  const N = 19, SP = .066, V = 1 + N * SP;
-  const at = u => { const A = bodyPt(mover, .84, .2), B = bodyPt(mover, .9, .52), w = body.offsetWidth, h = body.offsetHeight, p = [[A.x, A.y], [A.x + w * .34, A.y - h * .2], [B.x + w * .42, B.y + h * .14], [B.x, B.y]], q = 1 - u; const f = i => q * q * q * p[0][i] + 3 * q * q * u * p[1][i] + 3 * q * u * u * p[2][i] + u * u * u * p[3][i]; return [f(0), f(1)]; };
-  addV(FEED, (c, k) => { const hd = V * k; for (let i = N - 1; i >= 0; i--) { const u = hd - i * SP; if (u < 0 || u > 1) continue; const [x, y] = at(u), [x2, y2] = at(Math.min(1, u + .02)), [x1, y1] = at(Math.max(0, u - .02)); c.globalAlpha = Math.min(1, u * 12, (1 - u) * 14); c.shadowColor = '#ffc24a'; c.shadowBlur = 10; drawBullet(c, x, y + Math.sin(u * 9 + k * 14) * 3, Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, S * 1.12, false); } });
-  if (o) o.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(15% 0 0 0)', offset: .1 }, { clipPath: 'inset(76% 0 0 0)' }], { duration: FEED, fill: 'forwards' });
-  for (let t = 380; t < FEED; t += 90) setTimeout(() => { if (!mover.isConnected) return; const m = bodyPt(mover, .9, .52); vBurst(m.x, m.y, { n: 3, color: '#ffd27a', speed: 80, size: 3, dur: 240, glow: true, shape: 'shard' }); if (t % 180 === 20) sfx('clic'); }, t);
-  await sleep(FEED + 60);
-  /* le capot claque, les canons font un tour : prêt */
-  const m = gorMuzzle(mover), f = bodyPt(mover, .88, .52); e.loaded = 1; vText(m.x + 10, m.y - 170, 'ガチャッ！', { size: 72, color: '#ffd27a' }); sfx('douille'); sfx('gatspin'); shake(6, 200);
-  vRing(f.x, f.y, 8, 90, '#ffe2a0', 6, 340); vBurst(f.x, f.y, { n: 14, color: '#ffd27a', speed: 170, size: 4, dur: 420, glow: true, shape: 'shard' }); vSpin(m.x, m.y, 460, e.key === 'gorille2' ? '#ff4a2a' : '#ffd27a');
-  say(); render(); await sleep(520);
 }
 
 })();
