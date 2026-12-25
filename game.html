@@ -1202,6 +1202,9 @@ body.lvon .menubtn{visibility:hidden}
 .choice .memk{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:9px;border-radius:50%;font:normal 14px/1 var(--brush);color:#1a120b;background:#9fd08a;box-shadow:0 0 10px #9fd08a88;vertical-align:3px}
 .evbody .memt{font-style:normal;color:#a9d695}
 .choices .choice b:not(:first-child){display:inline;font:inherit;font-weight:700;color:inherit;margin:0} /* v215 : un mot en gras dans la description ne passe plus à la ligne */
+/* v216 : choix mystérieux */
+.choice .myst{font-style:italic;color:#cbb6e6}
+.evbody .hfound{font-size:15px;line-height:1.4;padding:9px 14px;border-left:3px solid #cbb6e6;background:#1b1226b8;border-radius:0 8px 8px 0;color:var(--paper-2)}.evbody .hfound b{color:#cbb6e6;margin-right:4px}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -3780,7 +3783,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v215';
+const BUILD_TAG = 'v216';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -3894,8 +3897,8 @@ const EVENTS = [
     choices: () => G.event && G.event.sub ? [
       { label: TR('Fuir', 'Run away'), desc: TR('Rien ne se passe. Le marcassin reste coincé.', 'Nothing happens. The piglet stays trapped.'), go: () => (mem('marcassin', 'left'), TR('Tu détales avant que la locomotive n’arrive. Derrière toi, le petit couine de plus belle.', 'You bolt before the locomotive arrives. Behind you, the little one squeals even louder.')) },
       { label: TR('L’attendre', 'Wait for her'), desc: TR('Perds 10 PV. Au boss, le Sanglier-Locomotive commencera avec 30 % de PV en moins.', 'Lose 10 HP. At the boss, the Locomotive Boar will start with 30% less HP.'), go: () => { mem('marcassin', 'freed'); G.hp = Math.max(1, G.hp - 10); G.boarFreed = true; G.boarWait = true; return TR('Le Sanglier-Locomotive surgit dans un nuage de vapeur et te bouscule au passage (−10 PV). D’un coup de défense, il brise le piège, puis te fixe longtemps. Sa chaudière tousse et crache de la Rouille : ce face-à-face l’a épuisé.', 'The Locomotive Boar bursts out in a cloud of steam and knocks you aside (−10 HP). With one blow of its tusk, it breaks the trap, then stares at you for a long time. Its boiler coughs and spits Rust: this face-off has worn it out.'); } }] : [
-      memC('marcassin') ? { mem: 1, label: TR('Le libérer', 'Free it'), desc: (boarCost() ? TR(`Perds ${boarCost()} PV : il se débat. `, `Lose ${boarCost()} HP: it struggles. `) : TR('Il te fait confiance : aucune blessure. ', 'It trusts you: no injury. ')) + TR('La forêt n’oublie jamais un tel geste.', 'The forest never forgets such a deed.'), go: () => { const n = boarCost(); mem('marcassin', 'freed'); G.hp = Math.max(1, G.hp - n); G.boarFreed = true;
-        return (n ? TR(`Il mord, il rue, il hurle. Il ne croit plus à l’aide de personne. Tu tiens bon et les mâchoires d’acier finissent par céder (−${n} PV).`, `It bites, it kicks, it screams. It no longer believes anyone will help. You hold on until the steel jaws give way (−${n} HP).`) : TR('Il cesse aussitôt de couiner et te tend la patte. Tu ouvres le piège sans une égratignure, comme si vous l’aviez toujours fait.', 'It stops squealing at once and holds out its leg. You open the trap without a scratch, as if you had always done it together.')) + ' ' + TR('Le marcassin file vers les racines. Au loin, la chaudière gronde… puis se calme.', 'The piglet dashes off toward the roots. In the distance, the boiler rumbles… then quiets down.'); } } : { label: TR('Le libérer', 'Free it'), desc: G.hero === 'wawa' ? TR('Wawa écarte les mâchoires sans une égratignure. Le petit te fixe longuement avant de disparaître… La forêt n’oublie jamais un tel geste.', 'Wawa pries the jaws apart without a scratch. The little one stares at you for a long moment before vanishing… The forest never forgets such a deed.') : TR(`Perds ${G.hero === 'kaze' ? 3 : 6} PV. Le petit te fixe longuement avant de disparaître… La forêt n’oublie jamais un tel geste.`, `Lose ${G.hero === 'kaze' ? 3 : 6} HP. The little one stares at you for a long moment before vanishing… The forest never forgets such a deed.`), go: () => {
+      memC('marcassin') ? { mem: 1, label: TR('Le libérer', 'Free it'), desc: (boarCost() ? TR(`Perds ${boarCost()} PV : il se débat. `, `Lose ${boarCost()} HP: it struggles. `) : TR('Il te fait confiance : aucune blessure. ', 'It trusts you: no injury. ')) + TR('Au boss, le Sanglier-Locomotive arrivera seul, avec 15 % de PV en moins.', 'At the boss, the Locomotive Boar will come alone, with 15% less HP.'), go: () => { const n = boarCost(); mem('marcassin', 'freed'); G.hp = Math.max(1, G.hp - n); G.boarFreed = true;
+        return (n ? TR(`Il mord, il rue, il hurle. Il ne croit plus à l’aide de personne. Tu tiens bon et les mâchoires d’acier finissent par céder (−${n} PV).`, `It bites, it kicks, it screams. It no longer believes anyone will help. You hold on until the steel jaws give way (−${n} HP).`) : TR('Il cesse aussitôt de couiner et te tend la patte. Tu ouvres le piège sans une égratignure, comme si vous l’aviez toujours fait.', 'It stops squealing at once and holds out its leg. You open the trap without a scratch, as if you had always done it together.')) + ' ' + TR('Le marcassin file vers les racines. Au loin, la chaudière gronde… puis se calme.', 'The piglet dashes off toward the roots. In the distance, the boiler rumbles… then quiets down.'); } } : { label: TR('Le libérer', 'Free it'), desc: G.hero === 'wawa' ? TR('Wawa écarte les mâchoires sans une égratignure. Au boss, le Sanglier-Locomotive arrivera seul, avec 15 % de PV en moins.', 'Wawa pries the jaws apart without a scratch. At the boss, the Locomotive Boar will come alone, with 15% less HP.') : TR(`Perds ${G.hero === 'kaze' ? 3 : 6} PV. Au boss, le Sanglier-Locomotive arrivera seul, avec 15 % de PV en moins.`, `Lose ${G.hero === 'kaze' ? 3 : 6} HP. At the boss, the Locomotive Boar will come alone, with 15% less HP.`), go: () => {
         const h = G.hero, lose = h === 'wawa' ? 0 : h === 'kaze' ? 3 : 6; mem('marcassin', 'freed'); G.hp = Math.max(1, G.hp - lose); G.boarFreed = true;
         const a = h === 'wawa' ? TR('De tes grosses pattes, tu écartes les mâchoires d’acier sans une égratignure.', 'With your big paws, you pry the steel jaws apart without a scratch.')
           : h === 'kaze' ? TR('D’un geste éclair, tu bloques le ressort : le piège ne t’effleure qu’à peine (−3 PV).', 'In a lightning-fast move, you jam the spring: the trap barely grazes you (−3 HP).')
@@ -3903,7 +3906,7 @@ const EVENTS = [
           : TR('Tu chauffes le métal jusqu’à ce qu’il plie, et te brûles les paumes au passage (−6 PV).', 'You heat the metal until it bends, burning your palms in the process (−6 HP).');
         return a + ' ' + TR('Le marcassin file vers les racines. Au loin, la chaudière gronde… puis se calme.', 'The piglet dashes off toward the roots. In the distance, the boiler rumbles… then quiets down.'); } },
       { label: TR('Appeler sa mère', 'Call its mother'), desc: TR('Risqué… Ouvre un 2e choix.', 'Risky… Opens a second choice.'), go: () => { G.event.sub = 'call'; render(); return null; } },
-      { label: TR('L’ignorer', 'Ignore it'), desc: TR('Rien ne se passe… pour l’instant.', 'Nothing happens… for now.'), go: () => { mem('marcassin', 'left'); G.boarLeft = true; return TR('Tu passes ton chemin. Derrière toi, la Rouille gagne le petit animal. Tu le reverras peut-être aux côtés de sa mère.', 'You move on. Behind you, the Rust takes over the little animal. You may see it again at its mother’s side.'); } }] },
+      { label: TR('L’ignorer', 'Ignore it'), desc: TR('Rien pour l’instant. Au boss, il se battra aux côtés de sa mère.', 'Nothing for now. At the boss, it will fight at its mother’s side.'), go: () => { mem('marcassin', 'left'); G.boarLeft = true; return TR('Tu passes ton chemin. Derrière toi, la Rouille gagne le petit animal. Tu le reverras peut-être aux côtés de sa mère.', 'You move on. Behind you, the Rust takes over the little animal. You may see it again at its mother’s side.'); } }] },
   { id: 'miroir', k: '鏡', get title() { return TR('Le miroir de la rivière', 'The River Mirror'); }, get text() { return G.mirrorGrudge ? TR('L’eau se fige d’un coup. Ton reflet te reconnaît et ses yeux brûlent : « Tu m’as tourné le dos. Je t’avais dit que je ne t’oublierais pas ! »', 'The water freezes all at once. Your reflection recognizes you, and its eyes burn: “You turned your back on me. I told you I would not forget you!”') : TR('L’eau est si calme que ton reflet te regarde sans bouger. Il tend la patte : « Donne-moi un peu de toi, et je te rendrai deux de tes techniques. »', 'The water is so still that your reflection stares back without moving. It reaches out a paw: “Give me a little of yourself, and I will give you back two of your techniques.”') + mirrorLine(); },
     /* v191 (demande de Mehdi, 23/12) : réplique du reflet selon le Gardien, « Briser le reflet », et l’idée d’Hélène : si on part, le miroir revient plus tard et se venge */
     choices: () => G.mirrorGrudge ? [
@@ -3951,7 +3954,7 @@ const EVENTS = [
     /* v192 (demande de Mehdi, 23/12) : « Le manger » selon le Gardien (idées d’Hélène, Hiko le fait griller) + « Tendre l’oreille » */
     choices: () => [
       { label: TR('Le manger', 'Eat it'), desc: G.hero === 'hiko' ? TR('Hiko le fait griller d’abord : un grand soin ou une carte rare, jamais de malédiction.', 'Hiko grills it first: a big heal or a rare card, never a curse.') : TR('Au hasard : un grand soin, une carte rare… ou une malédiction.', 'At random: a big heal, a rare card… or a curse.'), go: shroomEat },
-      { mem: !!memC('champignon'), label: TR('Tendre l’oreille', 'Listen closely'), desc: memC('champignon') ? TR('Il te connaît, maintenant. Pas de mauvaise surprise.', 'It knows you now. No nasty surprise.') : TR('Qu’est-ce qu’il peut bien murmurer ?', 'What could it possibly be whispering?'), go: shroomListen },
+      { mem: !!memC('champignon'), label: TR('Tendre l’oreille', 'Listen closely'), desc: memC('champignon') ? TR('Il te connaît, maintenant. Pas de mauvaise surprise.', 'It knows you now. No nasty surprise.') : TR('Au hasard : une blague, un secret, ou des spores (Engourdi 2 tours au prochain combat).', 'At random: a joke, a secret, or spores (Numb for 2 turns in your next fight).'), go: shroomListen },
       { label: TR('Le laisser', 'Leave it'), desc: TR('Rien ne se passe.', 'Nothing happens.'), go: () => TR('Le murmure s’éteint dans ton dos.', 'The whisper fades behind you.') }] },
   { id: 'lune', k: '月', get title() { return TR('La lune rousse', 'The Russet Moon'); }, get text() { return G.event && G.event.sub === 'kata' ? TR('Sous la lumière rousse, ton ombre se détache du sol et se met en garde face à toi. « Mon maître disait : sous la lune rousse, même ton ombre a quelque chose à t’apprendre. »', 'Under the russet light, your shadow peels away from the ground and takes a stance before you. “My master used to say: under the russet moon, even your shadow has something to teach you.”') : TR('Le ciel s’assombrit : la lune devient rousse. Les esprits disent qu’à cet instant, on peut lui offrir un talisman et en recevoir un plus précieux.', 'The sky darkens: the moon turns russet. The spirits say that at this moment, you can offer it a talisman and receive a more precious one.'); },
     /* v195 (Mehdi, 23/12) : Hiko, moine shaolin, « Pratiquer le kata sous la lune » → combattre son ombre (élite) ou la saluer */
@@ -6836,6 +6839,194 @@ function dailyAct(act, t) {
   return false;
 }
 
+/* v216 (Mehdi, 25/12) : choix mystérieux. Tant qu'un choix n'a jamais été fait dans la difficulté en cours, une phrase
+   d'ambiance remplace son effet : claire en Facile, imagée en Normal, vague en Difficile, « … » en Cauchemar.
+   Découverte par sauvegarde ET par difficulté (demande de Mehdi), commune aux Gardiens.
+   Toujours visibles : prix en graines, raison d'un choix grisé, « Combat », « Ouvre un 2e choix », choix 憶.
+   Lignes : [bouton FR, bouton EN, Gardien ('' = tous), [Facile, Normal, Difficile] FR, idem EN] ; # = un nombre, * = n'importe quel nom. */
+const HINTS = {
+  jizo: [
+    ["Prier", "Pray", "", ["Tu te sentirais soigné.", "La pierre est tiède sous tes pattes.", "Elle écoute."], ["You would feel healed.", "The stone is warm under your paws.", "It is listening."]],
+    ["Offrir # graines", "Offer # seeds", "", ["Elle te donnerait un objet précieux.", "Quelque chose brille derrière la statue.", "Elle rend toujours."], ["It would give you something precious.", "Something glimmers behind the statue.", "It always gives back."]],
+    ["Lire l’inscription", "Read the inscription", "", ["Ces mots chassent les malédictions, ou rendent plus solide.", "Ces mots pèsent lourd. Ils pourraient t’alléger.", "Des mots plus vieux que toi."], ["These words drive out curses, or make you sturdier.", "These words are heavy. They might lighten you.", "Words older than you."]],
+    ["Garder la mousse dorée", "Keep the golden moss", "", ["Une nouvelle carte pousserait dans ton deck.", "Elle cherche déjà où prendre racine.", "Elle est vivante."], ["A new card would grow in your deck.", "It is already looking for a place to take root.", "It is alive."]],
+  ],
+  source: [
+    ["Boire une gorgée", "Take a sip", "", ["Tu deviendrais plus solide pour toujours.", "Une seule gorgée, et tes os semblent plus denses.", "Elle a un goût de racine."], ["You would be sturdier forever.", "One sip, and your bones feel denser.", "It tastes of roots."]],
+    ["S’y plonger", "Dive in", "", ["Tu guérirais tout, mais une malédiction te suivrait.", "L’eau refermerait tes plaies… mais la Rouille te frôle.", "L’eau t’appelle. La Rouille aussi."], ["You would heal fully, but a curse would follow you.", "The water would close your wounds… but the Rust brushes past you.", "The water calls you. So does the Rust."]],
+    ["Arracher le boulon", "Pull out the bolt", "", ["Une malédiction partirait. Tu risques de te blesser.", "La racine frémit. Elle attend ça depuis longtemps.", "Il tient bon."], ["A curse would leave. You may get hurt.", "The root shivers. It has waited a long time for this.", "It holds tight."]],
+    ["Le garder", "Keep it", "", ["Il vaut des graines, mais il porte malheur.", "Il se vendrait bien. Il te pique déjà la patte.", "Il est lourd."], ["It is worth seeds, but it brings bad luck.", "It would sell well. It is already pricking your paw.", "It is heavy."]],
+    ["Arracher le boulon", "Pull out the bolt", "wawa", ["Une malédiction partirait, sans te blesser.", "La racine frémit. Elle attend ça depuis longtemps.", "Il tient bon."], ["A curse would leave, and you would not get hurt.", "The root shivers. It has waited a long time for this.", "It holds tight."]],
+  ],
+  tanuki: [
+    ["Parier # graines", "Bet # seeds", "", ["Une chance sur deux de repartir plus riche.", "Ses pattes vont vite. Ses yeux aussi.", "Il sourit trop."], ["One chance in two to leave richer.", "His paws are quick. So are his eyes.", "He smiles too much."]],
+    ["Lui donner une carte", "Give him a card", "", ["Ton deck serait plus léger.", "Il fait disparaître tout ce qu’on lui tend.", "Il ne rend rien."], ["Your deck would be lighter.", "He makes everything you hand him disappear.", "He gives nothing back."]],
+    ["Suivre la bonne coupelle", "Follow the right cup", "", ["Tes yeux de renard t’aideraient à gagner.", "Tu as vu la graine bouger. Tu crois.", "Ne cligne pas."], ["Your fox eyes would help you win.", "You saw the seed move. You think.", "Don’t blink."]],
+    ["Combat de sumo", "Sumo match", "", ["Des graines si tu gagnes, une bosse si tu perds.", "Son ventre est plus dur qu’il n’en a l’air.", "Il gonfle déjà."], ["Seeds if you win, a bump if you lose.", "His belly is harder than it looks.", "He is already puffing up."]],
+    ["Deviner sa ruse", "Guess his trick", "", ["Tu gagnerais des graines à coup sûr.", "Sa manche fait un drôle de pli.", "Tu sais."], ["You would win seeds for sure.", "There is an odd fold in his sleeve.", "You know."]],
+    ["Lui chauffer les coupelles", "Heat up his cups", "", ["Il lâcherait une carte dans sa fuite.", "Son sac est plein de choses volées.", "Ça va sentir le brûlé."], ["He would drop a card as he runs.", "His bag is full of stolen things.", "Something will burn."]],
+  ],
+  automate: [
+    ["Fouiller les engrenages", "Search the gears", "", ["Des graines, mais tu te couperais.", "Les graines brillent entre des dents de fer.", "Ça coupe."], ["Seeds, but you would cut yourself.", "The seeds glitter between iron teeth.", "It is sharp."]],
+    ["Arracher le cœur", "Tear out the heart", "", ["Une carte rare, et une malédiction avec.", "Il bat encore. Il ne te le pardonnera pas.", "Il bat encore."], ["A rare card, and a curse with it.", "It is still beating. It will not forgive you.", "It is still beating."]],
+    ["Le nettoyer avec ta queue", "Clean it with your tail", "", ["Il te protégerait au prochain combat.", "Il se souviendrait de qui l’a relevé.", "Il a l’air seul."], ["It would protect you in your next fight.", "It would remember who helped it up.", "It looks lonely."]],
+    ["Faire pousser des fleurs dedans", "Grow flowers inside it", "", ["Il te protégerait au prochain combat.", "Il se souviendrait de qui l’a relevé.", "Il a l’air seul."], ["It would protect you in your next fight.", "It would remember who helped it up.", "It looks lonely."]],
+    ["Lui demander d’où il vient", "Ask where it came from", "", ["Il parlerait, et te donnerait quelques graines.", "Sa voix grince. Sa poitrine tinte.", "Il a tout vu."], ["It would speak, and give you a few seeds.", "Its voice creaks. Its chest jingles.", "It has seen everything."]],
+    ["Le démonter", "Take it apart", "", ["Tu trouverais un objet utile.", "Une pièce, au fond, n’est pas de la même forge.", "Il ne dira rien."], ["You would find something useful.", "One part, deep down, comes from another forge.", "It will not say a word."]],
+  ],
+  lucioles: [
+    ["Danser avec elles", "Dance with them", "", ["Tu apprendrais une nouvelle carte.", "Leurs motifs ressemblent à des gestes.", "Suis le rythme."], ["You would learn a new card.", "Their patterns look like moves.", "Follow the rhythm."]],
+    ["Méditer en silence", "Meditate in silence", "", ["Tu oublierais une carte de ton deck.", "Une pensée de trop demande à partir.", "Fais le vide."], ["You would forget a card from your deck.", "One thought too many is asking to leave.", "Empty your mind."]],
+    ["La suivre", "Follow it", "", ["Une carte rare t’attend au bout.", "Elle seule connaît un autre chemin.", "Elle est différente."], ["A rare card awaits at the end.", "It alone knows another way.", "It is different."]],
+    ["La laisser", "Let it go", "", ["Sa lueur te soignerait un peu.", "Sa lueur est douce comme une couverture.", "Elle est bien ici."], ["Its glow would heal you a little.", "Its glow is soft as a blanket.", "It is happy here."]],
+    ["Le sentier caché", "The hidden path", "", ["Tu éviterais un combat.", "L’herbe n’y est pas piétinée.", "Personne n’y passe."], ["You would avoid a fight.", "The grass there is untrodden.", "No one goes that way."]],
+    ["Le tronc creux", "The hollow trunk", "", ["Il cache quelques graines.", "Quelque chose roule à l’intérieur.", "Ça sonne creux."], ["It hides a few seeds.", "Something rolls inside.", "It sounds hollow."]],
+  ],
+  forgeron: [
+    ["Accepter son aide", "Accept his help", "", ["Un talisman, mais ta santé s’userait pour de bon.", "Sa forge prend toujours un peu de celui qui s’approche.", "Rien n’est gratuit."], ["A talisman, but your health would wear down for good.", "His forge always takes a little from those who come close.", "Nothing is free."]],
+    ["Accepter son aide", "Accept his help", "wawa", ["Un talisman, et l’effort te rendrait plus solide.", "L’enclume pèse le poids d’un Gardien.", "Elle est lourde."], ["A talisman, and the effort would make you sturdier.", "The anvil weighs as much as a Guardian.", "It is heavy."]],
+    ["Lui acheter du matériel", "Buy some gear", "", ["Tu repartirais avec un talisman.", "Sous l’établi, une toile couvre ses plus belles pièces.", "Il a de tout."], ["You would leave with a talisman.", "Under the bench, a cloth covers his finest work.", "He has a bit of everything."]],
+    ["Lui confier une carte", "Entrust him with a card", "", ["Une de tes cartes deviendrait bien plus forte.", "Trois coups de marteau, et plus rien n’est pareil.", "Il a de la mémoire dans les mains."], ["One of your cards would become much stronger.", "Three hammer blows, and nothing is the same.", "His hands remember."]],
+  ],
+  graine: [
+    ["La planter dans ton deck", "Plant it in your deck", "", ["Une carte qui grandit avec toi.", "Elle grandirait à chacune de tes victoires.", "Elle est patiente."], ["A card that grows with you.", "It would grow with each of your victories.", "It is patient."]],
+    ["Replanter la graine", "Replant the seed", "", ["Elle te rendrait des graines un peu plus loin.", "La terre rend toujours, avec un peu de retard.", "Reviens plus tard."], ["It would give you seeds a little further on.", "The earth always gives back, a little late.", "Come back later."]],
+    ["La croquer", "Eat it", "", ["Elle te soignerait.", "Elle sent la noisette et le soleil.", "Elle t’a entendu."], ["It would heal you.", "It smells of hazelnut and sunshine.", "It heard you."]],
+    ["Lui demander un vœu", "Ask it for a wish", "", ["Une carte déjà améliorée.", "Elle veut devenir forte, comme toi.", "Elle rêve grand."], ["A card that is already upgraded.", "It wants to become strong, like you.", "It dreams big."]],
+    ["La laisser grandir", "Let it grow", "", ["Tu deviendrais plus solide.", "Ses racines parleraient de toi.", "Merci, dit-elle."], ["You would become sturdier.", "Its roots would speak of you.", "Thank you, it says."]],
+  ],
+  marcassin: [
+    ["Le libérer", "Free it", "", ["Tu te blesserais un peu, mais sa mère s’en souviendrait.", "Les mâchoires sont tranchantes. Une mère écoute au loin.", "On te regarde."], ["You would get hurt a little, but its mother would remember.", "The jaws are sharp. A mother is listening in the distance.", "Someone is watching."]],
+    ["L’attendre", "Wait for her", "", ["Tu serais blessé, mais elle arriverait affaiblie au combat.", "Elle fonce sans s’arrêter. Sa chaudière tousse.", "Le sol tremble."], ["You would be hurt, but she would come to the fight weakened.", "She charges without stopping. Her boiler is coughing.", "The ground shakes."]],
+    ["L’ignorer", "Ignore it", "", ["Rien pour l’instant, mais sa mère s’en souviendrait.", "Rien ne se passe… pour l’instant.", "Il t’a vu."], ["Nothing for now, but its mother would remember.", "Nothing happens… for now.", "It saw you."]],
+    ["Le libérer", "Free it", "wawa", ["Sans une égratignure, et sa mère s’en souviendrait.", "Ces mâchoires ne font pas le poids. Une mère écoute au loin.", "On te regarde."], ["Not a scratch, and its mother would remember.", "These jaws are no match for you. A mother is listening in the distance.", "Someone is watching."]],
+  ],
+  miroir: [
+    ["Toucher le reflet", "Touch the reflection", "", ["Contre des PV, il doublerait deux de tes cartes.", "Sa patte est glacée. Il connaît tous tes gestes.", "Il veut un peu de toi."], ["For some HP, it would copy two of your cards.", "Its paw is icy. It knows all your moves.", "It wants a little of you."]],
+    ["Briser le reflet", "Shatter the reflection", "", ["Une carte rare ou une malédiction, au hasard.", "Certains éclats brillent. D’autres coupent.", "Sept ans, dit-on."], ["A rare card or a curse, at random.", "Some shards shine. Others cut.", "Seven years, they say."]],
+  ],
+  feuille: [
+    ["Suivre la feuille", "Follow the leaf", "", ["Un raccourci : ni combat, ni récompense.", "Le vent file au-dessus des combats… et des trésors.", "Elle va vite."], ["A shortcut: no fight, no reward.", "The wind flies over the fights… and the treasures.", "It is fast."]],
+    ["Lire ce qui est écrit au dos", "Read the back of the leaf", "", ["Tu te reposerais un peu.", "L’encre brille, et tes paupières sont lourdes.", "L’encre bouge."], ["You would rest a little.", "The ink glows, and your eyelids are heavy.", "The ink is moving."]],
+    ["Suivre la feuille", "Follow the leaf", "hiko", ["Un petit raccourci sans combat, et quelques graines.", "Elle brûlerait vite entre tes doigts. Ses cendres brillent.", "Elle va vite."], ["A small shortcut with no fight, and a few seeds.", "It would burn fast between your fingers. Its ashes glitter.", "It is fast."]],
+  ],
+  cendres: [
+    ["Jeter une carte au feu", "Throw a card in the fire", "", ["Une carte contre des graines, selon sa rareté.", "Plus l’offrande est belle, plus le feu est généreux.", "Il a faim."], ["A card for seeds, based on its rarity.", "The finer the offering, the kinder the fire.", "It is hungry."]],
+    ["Te réchauffer", "Warm yourself", "", ["Tu te soignerais un peu.", "La chaleur détend tes vieilles blessures.", "Il fait bon."], ["You would heal a little.", "The warmth eases your old wounds.", "It is cozy here."]],
+    ["Prier les anciens", "Pray to the elders", "", ["Un petit soin, et une protection au prochain combat.", "Des ombres se placent autour de toi, comme un rempart.", "Ils sont encore là."], ["A small heal, and protection in your next fight.", "Shadows gather around you like a wall.", "They are still here."]],
+  ],
+  reveur: [
+    ["Lui donner de ta Sève", "Give it some of your Sap", "", ["Un talisman, mais tu serais affaibli au prochain combat.", "Il te rendrait son cœur. Tu te sentirais vidé.", "Il a soif."], ["A talisman, but you would be weaker in your next fight.", "It would give you its heart. You would feel drained.", "It is thirsty."]],
+    ["Lui donner de ta Sève", "Give it some of your Sap", "hana", ["Un talisman, sans rien perdre.", "Une branche ne demande qu’à pousser.", "Il a soif."], ["A talisman, at no cost.", "A branch is longing to grow.", "It is thirsty."]],
+    ["Lui laisser ta force", "Leave it your strength", "", ["Un talisman rare, contre un peu de ta santé, pour toujours.", "Ses racines gardent un trésor. Elles boivent aussi.", "Il a besoin de plus."], ["A rare talisman, for a little of your health, forever.", "Its roots guard a treasure. They drink, too.", "It needs more."]],
+    ["Lui apprendre à respirer", "Teach it to breathe", "", ["Chaque combat commencerait avec plus de Chaleur.", "Sa dernière braise cherche une main.", "Inspire."], ["Every fight would start with more Heat.", "Its last ember is looking for a hand.", "Breathe in."]],
+  ],
+  champignon: [
+    ["Le manger", "Eat it", "", ["Un soin, une carte rare ou une malédiction.", "Il sent bon. Trop bon. Trois taches, trois goûts.", "Il a envie que tu le fasses."], ["A heal, a rare card or a curse.", "It smells good. Too good. Three spots, three flavors.", "It wants you to."]],
+    ["Le manger", "Eat it", "hiko", ["Un soin ou une carte rare, sans danger.", "Le feu ne laisse que le meilleur.", "Bien cuit."], ["A heal or a rare card, with no danger.", "Fire leaves only the best.", "Well done."]],
+    ["Tendre l’oreille", "Listen closely", "", ["Un secret, une blague… ou une mauvaise surprise.", "Il se gonfle un peu avant de parler.", "Approche…"], ["A secret, a joke… or a nasty surprise.", "It swells a little before speaking.", "Come closer…"]],
+  ],
+  lune: [
+    ["Offrir *", "Offer *", "", ["Il deviendrait un talisman plus précieux, au hasard.", "La lune ne garde que ce qu’elle remplace.", "Elle choisit."], ["It would become a more precious talisman, at random.", "The moon keeps only what it replaces.", "It chooses."]],
+    ["Combattre ton ombre", "Fight your shadow", "", ["Combat difficile. Tes Attaques en sortiraient plus fortes.", "Combat. Elle connaît tes coups, et ceux qui te manquent.", "Combat. Elle ne retiendra rien."], ["Hard fight. Your Attacks would come out stronger.", "Fight. It knows your moves, and the ones you lack.", "Fight. It will not hold back."]],
+    ["Saluer ton ombre", "Bow to your shadow", "", ["Ta première Attaque frapperait deux fois.", "Deux souffles, un seul geste.", "Elle s’incline aussi."], ["Your first Attack would strike twice.", "Two breaths, a single move.", "It bows, too."]],
+  ],
+  dojo: [
+    ["S’entraîner", "Train", "", ["Une de tes cartes deviendrait plus forte.", "Le mannequin garde la trace de mille leçons.", "Recommence."], ["One of your cards would become stronger.", "The dummy bears the marks of a thousand lessons.", "Again."]],
+    ["Reprendre tes anciens katas", "Resume your old katas", "", ["Deux de tes cartes deviendraient plus fortes.", "Tes poings se souviennent mieux que toi.", "Recommence."], ["Two of your cards would become stronger.", "Your fists remember better than you do.", "Again."]],
+    ["Méditer sur le tatami", "Meditate on the tatami", "", ["Tu oublierais une carte de ton deck.", "Une mauvaise habitude attend que tu la lâches.", "Lâche prise."], ["You would forget a card from your deck.", "A bad habit is waiting for you to drop it.", "Let go."]],
+    ["Défier le vieux maître", "Challenge the old master", "", ["Combat difficile, avec de meilleures cartes à la clé.", "Combat. Il n’enseigne qu’à ceux qui tiennent debout.", "Combat. Il s’est déjà levé."], ["Hard fight, with better cards at stake.", "Fight. He teaches only those left standing.", "Fight. He is already on his feet."]],
+    ["Défier ton maître", "Challenge your master", "", ["Combat difficile, avec de meilleures cartes à la clé.", "Combat. Il n’enseigne qu’à ceux qui tiennent debout.", "Combat. Il s’est déjà levé."], ["Hard fight, with better cards at stake.", "Fight. He teaches only those left standing.", "Fight. He is already on his feet."]],
+  ],
+  temple: [
+    ["Tirer un vœu", "Draw a fortune", "", ["Le plus souvent un soin, parfois un talisman ou un malheur.", "Beaucoup de papiers sont pliés. Certains sont noircis.", "Le sort est déjà écrit."], ["Mostly a heal, sometimes a talisman or bad luck.", "Many papers are folded. Some are blackened.", "Fate is already written."]],
+    ["Le nouer à l’arbre", "Tie it to the tree", "", ["Tu te blesserais un peu, et le malheur resterait ici.", "La branche griffe, mais elle garde ce qu’on lui donne.", "Serre fort."], ["You would get hurt a little, and the bad luck would stay here.", "The branch scratches, but it keeps what it is given.", "Pull it tight."]],
+    ["Chasser la Rouille au sabre", "Drive off the Rust with your blade", "", ["Ta lame frapperait moins fort, mais entaillerait plus.", "Le fil s’ébrèche. Les blessures n’en seraient que pires.", "Ta lame grince."], ["Your blade would hit softer, but cut deeper.", "The edge chips. The wounds would only be worse.", "Your blade creaks."]],
+    ["Arracher la Rouille à pleines griffes", "Tear the Rust off with your claws", "", ["Une nouvelle carte pour voler la Garde des ennemis.", "Tes griffes apprennent à percer les carapaces.", "Elles s’aiguisent."], ["A new card to steal enemies’ Guard.", "Your claws are learning to pierce shells.", "They are getting sharper."]],
+    ["Plier un vœu en grue", "Fold a wish into a crane", "", ["Une carte te quitterait un combat, puis reviendrait plus forte.", "Elle s’envolerait. Elle reviendrait plus belle.", "Fais-lui confiance."], ["A card would leave you for one fight, then return stronger.", "It would fly away. It would come back more beautiful.", "Trust it."]],
+    ["Sonner la cloche", "Ring the bell", "", ["Tes prochains ennemis seraient sonnés dès le début.", "On l’entendrait jusque chez tes prochains ennemis.", "Elle dormait."], ["Your next enemies would be stunned from the start.", "Your next enemies would hear it from there.", "It was asleep."]],
+    ["Le garder", "Keep it", "", ["Des graines, mais le malheur te suivrait.", "Une bourse est cousue au dos. Le papier te pique.", "Le malheur est léger."], ["Seeds, but the bad luck would follow you.", "A pouch is sewn to the back. The paper pricks you.", "Bad luck weighs little."]],
+  ],
+  plumenoire: [
+    ["Arracher la plume", "Pull out the feather", "", ["Tu te couperais, mais elle serait à toi.", "Son bord est plus fin qu’une lame.", "Ne la touche pas trop vite."], ["You would cut yourself, but it would be yours.", "Its edge is finer than a blade.", "Don’t touch it too fast."]],
+    ["Faire la course avec la plume", "Race the feather", "", ["Plus de Sève au début des prochains combats.", "Le vent qu’elle laisse te porterait longtemps.", "Cours."], ["More Sap at the start of your next fights.", "The wind it leaves would carry you for a long time.", "Run."]],
+    ["Poser une pierre à la place vide", "Set a stone in the empty spot", "", ["Tu deviendrais plus solide.", "Le cercle se referme. Tes pattes s’ancrent.", "Il en manquait une."], ["You would become sturdier.", "The circle closes. Your paws take root.", "One was missing."]],
+    ["Planter une fleur à la place vide", "Plant a flower in the empty spot", "", ["Tes prochains ennemis porteraient des Bourgeons.", "Ses graines s’accrocheraient à ceux que tu croises.", "Elle voyagera."], ["Your next enemies would carry Buds.", "Its seeds would cling to those you meet.", "It will travel."]],
+    ["Reforger la plume", "Reforge the feather", "", ["Une carte forte, sans te blesser.", "Le fer se souvient du ciel, et de la main qui le lance.", "Elle est encore chaude."], ["A strong card, without getting hurt.", "Iron remembers the sky, and the hand that throws it.", "It is still warm."]],
+    ["T’asseoir dans le cercle", "Sit in the circle", "", ["Tu te soignerais.", "Ici, le vent ne souffle pas.", "Une place t’attend."], ["You would heal.", "Here, the wind does not blow.", "A place awaits you."]],
+    ["La garder", "Keep it", "", ["Une nouvelle carte pour ton deck.", "Elle ne pèse rien, et pourtant tu la sens vibrer.", "Quelqu’un la cherche."], ["A new card for your deck.", "It weighs nothing, and yet you feel it quiver.", "Someone is looking for it."]],
+    ["La replanter", "Plant it back", "", ["Tu trouverais quelques graines.", "Quelque chose dort au fond du trou.", "Elle était bien ici."], ["You would find a few seeds.", "Something sleeps at the bottom of the hole.", "It belonged here."]],
+  ],
+  lanternes: [
+    ["Lâcher une lanterne", "Release a lantern", "", ["Une bonne surprise au hasard.", "Le lac choisit quel vœu il exauce.", "Elle monte."], ["A nice surprise at random.", "The lake chooses which wish to grant.", "It rises."]],
+    ["Danser", "Dance", "", ["Tu commencerais mieux le prochain combat.", "Les tambours resteraient longtemps dans tes pattes.", "Encore un tour."], ["You would start your next fight stronger.", "The drums would stay in your paws for a long time.", "One more turn."]],
+    ["Suivre la lanterne qui s’éloigne", "Follow the drifting lantern", "", ["Les roseaux te blesseraient un peu.", "Les roseaux sont hauts, et leurs feuilles coupent.", "Elle s’éloigne."], ["The reeds would hurt you a little.", "The reeds are tall, and their leaves cut.", "It is drifting away."]],
+    ["Le ramener à la fête", "Bring it back to the festival", "", ["Il te remercierait avec une carte rare.", "Toutes les lanternes te regarderaient.", "Il a froid."], ["It would thank you with a rare card.", "All the lanterns would look at you.", "It is cold."]],
+    ["Le garder avec toi", "Keep it with you", "", ["Il deviendrait un talisman.", "Il tiendrait dans ta sacoche, bien au chaud.", "Il s’accroche."], ["It would become a talisman.", "It would fit in your bag, nice and warm.", "It clings to you."]],
+    ["Suivre la lanterne qui s’éloigne", "Follow the drifting lantern", "kaze", ["Tu la rattraperais sans une égratignure.", "Les roseaux sont hauts, mais tu sautes plus haut.", "Elle s’éloigne."], ["You would catch up with it without a scratch.", "The reeds are tall, but you leap higher.", "It is drifting away."]],
+  ],
+  onsen: [
+    ["Se baigner", "Bathe", "", ["Tu te soignerais.", "L’eau est tiède, mais les muscles s’y dénouent.", "On te fait une place."], ["You would heal.", "The water is lukewarm, but muscles loosen in it.", "They make room for you."]],
+    ["Réchauffer le bain", "Warm up the bath", "", ["Un soin, et un cadeau qui rend plus solide.", "Les vieux singes n’oublieraient pas ta chaleur.", "Ils grelottent."], ["A heal, and a gift that makes you sturdier.", "The old monkeys would not forget your warmth.", "They are shivering."]],
+    ["Voler les kakis", "Steal the persimmons", "", ["Tu deviendrais plus solide, mais la troupe s’en souviendrait.", "Ils sont mûrs. Les singes savent compter.", "La forêt n’oublie pas."], ["You would become sturdier, but the troop would remember.", "They are ripe. Monkeys can count.", "The forest does not forget."]],
+    ["Chasser la Rouille à toute vitesse", "Chase the Rust at full speed", "", ["Tu frapperais plus fort au prochain boss.", "Le vieux chef t’observe et hoche déjà la tête.", "L’eau attend."], ["You would hit harder at the next boss.", "The old leader watches you, already nodding.", "The water is waiting."]],
+    ["Plonger en boulet de canon", "Cannonball dive", "", ["Tu frapperais plus fort au prochain boss.", "Le vieux chef t’observe et hoche déjà la tête.", "L’eau attend."], ["You would hit harder at the next boss.", "The old leader watches you, already nodding.", "The water is waiting."]],
+    ["Faire pousser une fleur qui boit la Rouille", "Grow a flower that drinks the Rust", "", ["Tu frapperais plus fort au prochain boss.", "Le vieux chef t’observe et hoche déjà la tête.", "L’eau attend."], ["You would hit harder at the next boss.", "The old leader watches you, already nodding.", "The water is waiting."]],
+    ["Faire bouillir la Rouille", "Boil the Rust away", "", ["Tu frapperais plus fort au prochain boss.", "Le vieux chef t’observe et hoche déjà la tête.", "L’eau attend."], ["You would hit harder at the next boss.", "The old leader watches you, already nodding.", "The water is waiting."]],
+  ],
+  caravane: [
+    ["Courir chercher une roue", "Run and fetch a wheel", "", ["Il baisserait ses prix au prochain marchand.", "Un marchand n’oublie jamais une dette.", "Il ricane."], ["He would lower his prices at the next merchant.", "A merchant never forgets a debt.", "He snickers."]],
+    ["Soulever la charrette", "Lift the cart", "", ["Il baisserait ses prix au prochain marchand.", "Un marchand n’oublie jamais une dette.", "Il ricane."], ["He would lower his prices at the next merchant.", "A merchant never forgets a debt.", "He snickers."]],
+    ["Tresser une roue de lianes", "Weave a wheel of vines", "", ["Il baisserait ses prix au prochain marchand.", "Un marchand n’oublie jamais une dette.", "Il ricane."], ["He would lower his prices at the next merchant.", "A merchant never forgets a debt.", "He snickers."]],
+    ["Souder l’essieu à la flamme", "Weld the axle with your flame", "", ["Il baisserait ses prix au prochain marchand.", "Un marchand n’oublie jamais une dette.", "Il ricane."], ["He would lower his prices at the next merchant.", "A merchant never forgets a debt.", "He snickers."]],
+    ["Voler une caisse", "Steal a crate", "", ["Beaucoup de graines, ou un talisman rare.", "Elle tinte. Les branches au-dessus craquent.", "La forêt n’oublie pas."], ["Plenty of seeds, or a rare talisman.", "It jingles. The branches above are creaking.", "The forest does not forget."]],
+  ],
+  tortue: [
+    ["Répondre à l’énigme", "Answer the riddle", "", ["Une bonne réponse serait récompensée, une mauvaise te blesserait.", "Elle est généreuse avec les sages, et rit des autres.", "Réfléchis bien."], ["A right answer would be rewarded, a wrong one would hurt.", "She is generous with the wise, and laughs at the rest.", "Think carefully."]],
+    ["Bondir sur la carapace", "Leap across the shell", "", ["Tu passerais avec une petite blessure.", "La mousse est humide.", "Ça glisse."], ["You would cross with a small injury.", "The moss is damp.", "It is slippery."]],
+    ["Traverser à la nage", "Swim across", "", ["Tu passerais, mais le courant te blesserait.", "L’eau est noire et va vite.", "Elle est froide."], ["You would cross, but the current would hurt you.", "The water is dark and fast.", "It is cold."]],
+    ["Saluer ta vieille amie", "Greet your old friend", "", ["Un soin et une nouvelle carte.", "Elle reconnaît déjà ton pas.", "Elle t’attendait."], ["A heal and a new card.", "She already knows your footsteps.", "She was waiting for you."]],
+  ],
+  corbeaux: [
+    ["Attaquer le camp", "Attack the camp", "", ["Combat. Un talisman et une alliée si tu gagnes.", "Combat. Le chef cache quelque chose, et la cage a une clé.", "Combat. Ils sont trois."], ["Fight. A talisman and an ally if you win.", "Fight. The chief is hiding something, and the cage has a key.", "Fight. There are three of them."]],
+    ["Endormir le camp", "Lull the camp to sleep", "", ["Combat. Un talisman et une alliée si tu gagnes.", "Combat. Le chef cache quelque chose, et la cage a une clé.", "Combat. Ils sont trois."], ["Fight. A talisman and an ally if you win.", "Fight. The chief is hiding something, and the cage has a key.", "Fight. There are three of them."]],
+    ["Défier le chef", "Challenge the chief", "", ["Combat. Un talisman et une alliée si tu gagnes.", "Combat. Le chef cache quelque chose, et la cage a une clé.", "Combat. Ils sont trois."], ["Fight. A talisman and an ally if you win.", "Fight. The chief is hiding something, and the cage has a key.", "Fight. There are three of them."]],
+    ["Racheter la corneille", "Buy the little crow", "", ["Elle se battrait à tes côtés.", "Elle suit chaque ennemi du regard.", "Elle attend."], ["She would fight at your side.", "Her eyes follow every enemy.", "She is waiting."]],
+    ["Arracher la cage", "Tear the cage open", "", ["Elle se battrait à tes côtés.", "Elle suit chaque ennemi du regard.", "Elle attend."], ["She would fight at your side.", "Her eyes follow every enemy.", "She is waiting."]],
+    ["Écouter près du feu", "Listen by the fire", "", ["Le point faible du boss, avec un risque de combat.", "Ils parlent du gardien de cet acte. Combat si une brindille craque.", "Combat, peut-être. Chut."], ["The boss’s weak spot, with a risk of a fight.", "They are talking about this act’s keeper. Fight if a twig snaps.", "Fight, maybe. Hush."]],
+    ["Écouter depuis les bambous", "Listen from the bamboo", "", ["Le point faible du boss, avec un risque de combat.", "Ils parlent du gardien de cet acte. Combat si une brindille craque.", "Combat, peut-être. Chut."], ["The boss’s weak spot, with a risk of a fight.", "They are talking about this act’s keeper. Fight if a twig snaps.", "Fight, maybe. Hush."]],
+    ["Défier le chef", "Challenge the chief", "hiko", ["Combat contre le chef seul. Un talisman et une alliée si tu gagnes.", "Combat. Le chef cache quelque chose, et la cage a une clé.", "Combat. Il est seul."], ["Fight the chief alone. A talisman and an ally if you win.", "Fight. The chief is hiding something, and the cage has a key.", "Fight. He is alone."]],
+    ["Arracher la cage", "Tear the cage open", "wawa", ["Elle se battrait à tes côtés, mais tu te blesserais un peu.", "Elle suit chaque ennemi du regard. Les autres suivent tes pattes.", "Elle attend."], ["She would fight at your side, but you would get hurt a little.", "Her eyes follow every enemy. The others are eyeing your paws.", "She is waiting."]],
+    ["Écouter depuis les bambous", "Listen from the bamboo", "kaze", ["Le point faible du boss, sans être repéré.", "Ils parlent du gardien de cet acte. Personne ne t’a vu.", "Chut."], ["The boss’s weak spot, without being spotted.", "They are talking about this act’s keeper. No one has seen you.", "Hush."]],
+  ],
+};
+const FOUND_KEY = 'sylvaria_decouvertes'; /* { difficulté: { 'énigme|bouton FR|Gardien': 1 } } */
+const mysDk = () => { const d = (G && G.diff) || DIFF; return ['facile', 'normal', 'difficile'].includes(d) ? d : 'cauchemar'; };
+function mysRow(ev, label) {
+  const L = HINTS[ev.id]; if (!L) return null;
+  const n = label.replace(/\d+/g, '#'), hit = r => [r[0], r[1]].some(x => x.endsWith('*') ? n.startsWith(x.slice(0, -1)) : x === n);
+  return L.find(r => r[2] === G.hero && hit(r)) || L.find(r => !r[2] && hit(r)) || null;
+}
+function mysText(r, dk) { /* en Cauchemar, seul un combat s'annonce */
+  const T = LANG === 'en' ? r[4] : r[3]; if (dk !== 'cauchemar') return T[['facile', 'normal', 'difficile'].indexOf(dk)];
+  const m = /^(Combat|Fight)[^.]*\./.exec(T[2]); return m ? m[0] + ' …' : '…';
+}
+function mysFound(c) { if (!c || !c.hk) return; const F = lsGet(FOUND_KEY, {}); (F[c.hk[0]] = F[c.hk[0]] || {})[c.hk[1]] = 1; lsSet(FOUND_KEY, F); }
+EVENTS.forEach(ev => {
+  if (!HINTS[ev.id]) return; const ch0 = ev.choices;
+  ev.choices = () => {
+    const dk = mysDk(), F = lsGet(FOUND_KEY, {})[dk] || {};
+    return ch0().map(c => {
+      if (!c || c.ok === false || c.mem) return c;
+      const r = mysRow(ev, c.label); if (!r) return c;
+      const k = ev.id + '|' + r[0] + '|' + r[2]; if (F[k]) return c;
+      const price = /^Offrir #|^Parier #/.test(r[0]) ? null : /(\d+) (graines|seeds)/.exec(/Paie|paie|Pay |pay |Parie |Bet |^\d+ (graines|seeds)\./.test(c.desc) ? c.desc : '');
+      const more = /Ouvre un 2e choix|Opens a second choice/.test(c.desc) ? ' ' + TR('Ouvre un 2e choix.', 'Opens a second choice.') : '';
+      return Object.assign({}, c, { real: c.desc, hk: [dk, k], desc: (price ? TR(`${price[1]} graines. `, `${price[1]} seeds. `) : '') + `<em class="myst">${mysText(r, dk)}</em>` + more });
+    });
+  };
+});
+
 /* =========================================================================
    Cycles (v116) : 15 niveaux de difficulté à débloquer, par Gardien.
    - Une victoire en Normal (ou plus dur) débloque le Cycle 1 de ce Gardien ;
@@ -9007,7 +9198,7 @@ function render() {
   } else if (ph === 'event') {
     const ev = EVENTS.find(e => e.id === G.event.id);
     const ch = ev.choices();
-    html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>
+    html = topbar(TR('Mystère', 'Mystery')) + `<div class="veil event"><div class="evart${IMG['ev_'+ev.id]?' evpic':''}">${IMG['ev_'+ev.id]?`<img src="${IMG['ev_'+ev.id]}" alt="">`:(evIcon(ev.id) || ev.k)}${G.event.result && G.event.fx ? evFxHTML(G.event.fx) : ''}</div><div class="evbody"><h2>${ev.title}</h2><p>${G.event.result || ev.text}</p>${G.event.result && G.event.found ? `<p class="hfound"><b>${TR('Effet découvert', 'Effect discovered')}</b> ${G.event.found}</p>` : ''}
       ${G.event.result ? `<button class="cta" data-act="ev-next">${TR('Continuer', 'Continue')}</button>` : `<div class="choices col${ev.id === 'maneki' ? (ch.length > 2 ? ' two' : '') + (ch.length > 7 ? ' many' : '') : (['marche', 'corbeaux', 'plumenoire'].includes(ev.id) && !(ev.id !== 'marche' && G.event.sub)) || (['automate', 'forgeron', 'reveur'].includes(ev.id) && !G.event.sub && ch.length > (ev.id === 'reveur' ? 3 : 4)) ? ' two' : ''}">${ch.map((c, i) => `<button class="choice${c.back ? ' back' : ''}" data-act="ev" data-i="${i}" ${c.ok === false ? 'disabled' : ''}><b>${c.label}${c.mem ? `<i class="memk" title="${TR('La forêt s’en souvient', 'The forest remembers')}">憶</i>` : ''}</b>${c.desc}</button>`).join('')}</div>`}</div></div>`;
   } else if (ph === 'shop') {
     const S = G.shop;
@@ -9484,7 +9675,7 @@ document.addEventListener('click', ev => {
     if (O.crane) { const cid = id + '+'; upDef(cid); G.deck.splice(i, 1); G.crane = cid; G.overlay = null; goMap(); /* v208 : grue de papier */
       heroSay('« Vole, petite. Et reviens-moi plus belle. »', '“Fly, little one. And come back to me more beautiful.”'); toast(TR(`${CARDS[id].name} s’envole : de retour, améliorée, après le prochain combat.`, `${CARDS[id].name} flies away: back, upgraded, after your next fight.`)); return; }
     const nid = id + '+'; upDef(nid); G.deck[i] = nid; G.overlay = null; toast(TR(`${CARDS[nid].name} : carte améliorée !`, `${CARDS[nid].name}: card upgraded!`)); goMap(); }
-  else if (act === 'ev') { const ev2 = EVENTS.find(e => e.id === G.event.id); const jl0 = jrnPre(ev2, i); const r = ev2.choices()[i].go(); jrnChoice(ev2, jl0, r); fxQ = []; if (r !== null && G.phase === 'event') { G.event.result = r; render(); } }
+  else if (act === 'ev') { const ev2 = EVENTS.find(e => e.id === G.event.id); const jl0 = jrnPre(ev2, i); const c0 = ev2.choices()[i]; if (!c0 || c0.ok === false) return; const r = c0.go(); jrnChoice(ev2, jl0, r); mysFound(c0); if (c0.real && r !== null && G.event) G.event.found = c0.real; /* v216 */ fxQ = []; if (r !== null && G.phase === 'event') { G.event.result = r; render(); } }
   else if (act === 'ev-next') goMap();
   else if (act === 'tr-leg') { G.treasure.leg = false; offerCards(1, 'legend', TR('Trésor', 'Treasure')); }
   else if (act === 'buy-card') { const c = G.shop.cards[i]; if (c.sold) return; if (G.gold < c.price) { G.shop.line = TR('« Pas assez de graines, mon mignon… Hé hé. »', '“Not enough seeds, sweetie… Heh heh.”'); render(); return; } G.gold -= c.price; c.sold = true; G.deck.push(c.id); G.shop.line = TR('« Excellent choix ! Hé hé hé ! »', '“Excellent choice! Heh heh heh!”'); render(); }
