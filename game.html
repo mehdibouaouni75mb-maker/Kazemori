@@ -3515,7 +3515,7 @@ function randomRelic() { if (pure()) return null; const L = Object.keys(RELICS).
 const ENEMIES = {
   scara: { name: 'Scarabouille', atkStyle: 'charge', desc: 'Un scarabée dont la carapace a été remplacée par de l’acier rouillé. Il alterne attaques et protection.', hp: [13, 16], ai: e => wpick(e, [[40, 'a', { atk: 7 }], [40, 'd', { block: 8, atk: 3 }], [20, 'r', { atk: 4, rust: 'rouilledust' }, 1]]) },
   champi: { name: 'Champi-Spore', desc: 'Un champignon gonflé de spores de Rouille. Attention : il explose quand il tombe.', hp: [20, 24], passive: 'Explose à sa mort : 6 dégâts', ai: e => wpick(e, [[45, 'w', { atk: 4, weak: 2 }, 1], [55, 'a', { atk: 9 }]]),
-    onDeath: () => { damagePlayer(6); hint(TR('Le Champi-Spore explose : 6 dégâts !', 'The Spore Shroom explodes: 6 damage!')); } },
+    onDeath: () => { damagePlayer(6); fxQ[fxQ.length - 1].late = 600; /* v217 : le coup arrive quand il éclate */ hint(TR('Le Champi-Spore explose : 6 dégâts !', 'The Spore Shroom explodes: 6 damage!')); } },
   loup: { name: 'Loup de Fer', desc: 'Ancien gardien de la forêt changé en machine par la Rouille. Il se renforce, puis frappe très fort.', elite: true, hp: [74, 78], passive: 'Son hurlement donne le Vertige (coûts aléatoires). Sous 50 % PV, appelle un louveteau',
     ai: e => (!e.summoned && e.hp <= e.maxHp / 2) ? { summon: true } : [{ vig: 3, block: 8, dizzy: 1, rustP: 'chaine' }, { atk: 14 }, { atk: 7, times: 2 }][e.step % 3] },
   golem: { name: 'Golem-Spore', desc: 'Une brute de fer rouillé gorgée de spores toxiques. Il cogne lentement mais très fort, et ses spores t’affaiblissent.', elite: true, hp: [62, 68], passive: 'Ses spores donnent le Vertige (coûts aléatoires). Tous les 3 tours : +4 Vigueur et 12 Garde',
@@ -3783,7 +3783,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v216';
+const BUILD_TAG = 'v217';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4953,7 +4953,7 @@ function startTurn() {
   G.phase = 'player'; render();
   if (G.hp <= 0) { lose(); return; }
   if (G.lastSeason !== season().id) { G.lastSeason = season().id; showBanner(); }
-  if (!alive().length) { busy = true; setTimeout(() => { busy = false; winFight(); }, 1000); }
+  if (!alive().length) { busy = true; deathWait(1000).then(() => { busy = false; winFight(); }); }
 }
 /* ---------------- ICÔNES DE TALISMANS ---------------- */
 const RICON = {
@@ -5582,7 +5582,7 @@ function useItem(i) {
   else hint(TR(`Tu utilises <b>${I.name}</b>.`, `You use <b>${I.name}</b>.`));
   render();
   if (G.hp <= 0) return lose();
-  if (!alive().length) { busy = true; setTimeout(() => { busy = false; winFight(); }, 900); }
+  if (!alive().length) { busy = true; deathWait(900).then(() => { busy = false; winFight(); }); }
 }
 function infuseText(it) {
   if (ITEMS[it.id].kind !== 'tea') return TR('Ne s’infuse pas : même effet à tout moment.', 'Does not steep: same effect at any time.');
@@ -8694,7 +8694,7 @@ async function playCardInner(i, targetUid) {
   else if (d.echo) G.draw.push(card); else (d.type === 'rit' || d.exhaust ? G.exhaust : G.discard).push(card);
   busy = false; render();
   if (G.hp <= 0) { lose(); return true; }
-  if (!alive().length) { busy = true; await sleep(1000); busy = false; winFight(); }
+  if (!alive().length) { busy = true; await deathWait(1000); busy = false; winFight(); }
   return true;
 }
 async function endTurnInner() {
@@ -8788,7 +8788,7 @@ async function endTurnInner() {
   }
   if (G.phase !== 'enemy') return;
   busy = false;
-  if (!alive().length) { busy = true; await sleep(800); busy = false; return winFight(); }
+  if (!alive().length) { busy = true; await deathWait(800); busy = false; return winFight(); }
   startTurn();
 }
 function winFight() { return withSeed('w' + (G.act || 0) + '-' + G.fights, winFight0); }
@@ -9011,6 +9011,7 @@ function syncUnits() {
     }
     el.style.left = L.x + 'px';
     el.classList.toggle('targeted', !!(tgt && tgt.uid === e.uid && alive().length > 1));
+    if (e.hp <= 0 && !e.fled && !e.dying) KZDeath.run(e, el); /* v217 */
     el.classList.toggle('dead', e.hp <= 0);
     el.classList.toggle('flying', !!(e.def.fly && !e.grounded && e.hp > 0)); el.classList.toggle('grounded', !!(e.grounded && e.hp > 0)); el.classList.toggle('fury', !!e.fury); el.classList.toggle('countering', !!(e.intent && e.intent.counter && !e.stunned && G.phase === 'player'));
     const iEl = el.querySelector('.intent'); iEl.innerHTML = G.phase === 'player' || G.phase === 'enemy' ? intentHTML(e) : ''; const iTop = Math.max(-84, 104 - (GROUND - L.h)); iEl.style.top = iTop + 'px';
@@ -9372,7 +9373,7 @@ function runFx() {
     if (f.k === 'ehit') { const n = per[f.uid] = (per[f.uid] || 0) + 1; sfx(f.kind === 'burn' ? 'brule' : f.kind === 'bloom' ? 'hana' : G.hero, (n - 1) * 85); setTimeout(() => impactEnemy(f.uid, f.n, f.crit, n, f.kind, f.blocked), (n - 1) * 85); }
     else if (f.k === 'nope') { const el = document.querySelector(`[data-uid="${f.uid}"]`); if (el) retrigger(el, 'hurt'); }
     else if (f.k === 'phase') bossPhaseFx(f.uid);
-    else if (f.k === 'phit') { sfx(f.n > 0 ? 'touche' : 'garde'); impactPlayer(f.n, f.blocked); }
+    else if (f.k === 'phit') { const go = () => { sfx(f.n > 0 ? 'touche' : 'garde'); impactPlayer(f.n, f.blocked); }; if (f.late && !reduce) setTimeout(go, f.late); else go(); }
     else if (['pblock', 'pheal', 'pbuff', 'overheat', 'overend', 'heat'].includes(f.k)) {
       const el = $('#player .body'); if (!el) return; const c = center(el);
       if (f.k === 'pblock') { sfx('garde'); spawnNum('+' + f.n + ' Garde', 'blk', c.x - 30, c.y - 60); fxGuard(c, f.n); }
@@ -10401,6 +10402,176 @@ Object.assign(MECH, {
   };
 }
 setTimeout(() => { if (window.__sylvaria) { window.__sylvaria.intentText = intentText; window.__sylvaria.MECH = MECH; } }, 0);
+
+/* ===================== v217 : UNE MORT SELON LA MATIÈRE =====================
+   machine : l'image se fend et tombe en pièces, boulons et engrenages
+   plante : gonfle, tremble, éclate en spores ; esprit : brûle de bas en haut en flammes bleues
+   animaux de chair : la Rouille saute. Ennemi normal : guéri, il s'enfuit (fuite) ; élite ou boss : il s'envole en lumière (libere) */
+const DEATH_KIND = { champi: 'plante', lanterne: 'esprit', ombrehiko: 'esprit', maitre: 'esprit' };
+['scara', 'loup', 'golem', 'fourmi', 'samourai', 'araignee', 'mukade', 'cigale', 'mante', 'mante2', 'mante3'].forEach(k => { DEATH_KIND[k] = 'machine'; });
+/* hauteur des bonds en fuite : les lents rasent le sol, le crapaud saute haut */
+const FLEE_HOP = { limace: 0, tortue: 12, salamandre: 14, taupe: 20, crapaud: 90 };
+const KZDeath = {
+  until: 0, /* fin de la dernière mort en cours : la récompense attend ce moment */
+  LEN: { machine: 2150, plante: 2050, esprit: 2150, libere: 2400, fuite: 2100 },
+  kind: e => DEATH_KIND[e.key] || (e.def.boss || e.def.elite ? 'libere' : 'fuite'),
+  /* image de l'ennemi à sa taille d'écran, posée en bas de son cadre comme object-fit:contain */
+  sprite(el, c, ground) {
+    const b = el.querySelector('.body'), im = el.querySelector('img.kz-img'); if (!b || !im || !im.naturalWidth) return null;
+    const W = b.offsetWidth, H = b.offsetHeight, s = Math.min(W / im.naturalWidth, H / im.naturalHeight), w = Math.round(im.naturalWidth * s), h = Math.round(im.naturalHeight * s); if (!w || !h) return null;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h);
+    return { cv, im, w, h, x: c.x - w / 2, y: c.y + H / 2 - h, ground };
+  },
+  /* appelé avant que l'ennemi perde ses classes : sa place exacte (en vol, à terre, en plein élan) est relevée ici */
+  run(e, el) {
+    e.dying = 1; if (reduce) return;
+    const b = el.querySelector('.body'); if (!b) return;
+    const c = center(b), ground = el.offsetTop + b.offsetHeight + 4, kind = KZDeath.kind(e), now = performance.now(), quiet = now - (KZDeath.last || -999) < 250;
+    if (!quiet) KZDeath.last = now;
+    KZDeath.until = Math.max(KZDeath.until, now + 130 + KZDeath.LEN[kind]);
+    setTimeout(() => { if (!el.isConnected) return; try { const S = KZDeath.sprite(el, c, ground); if (!S) return; S.fly = !!e.def.fly; S.hop = FLEE_HOP[e.key]; S.quiet = quiet; KZDeath[kind](S); S.im.style.visibility = 'hidden'; } catch (err) { console.error('mort', err); } }, 130);
+  },
+  /* chute, rebonds et repos au sol */
+  fall(p, dt, ground) {
+    if (p.rest) return; p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    if (p.y + p.half > ground + p.dz && p.vy > 0) { p.y = ground + p.dz - p.half; p.vy *= -.36; p.vx *= .6; p.vr *= .45; if (Math.abs(p.vy) < 60) { p.rest = 1; } }
+  },
+  machine(S) {
+    const cell = Math.max(38, Math.min(70, Math.sqrt(S.w * S.h / 15))), nx = Math.max(3, Math.round(S.w / cell)), ny = Math.max(2, Math.round(S.h / cell)), V = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) V.push([S.w * i / nx + (i && i < nx ? rf(-.42, .42) * cell : 0), S.h * j / ny + (j && j < ny ? rf(-.42, .42) * cell : 0)]);
+    const at = (i, j) => V[j * (nx + 1) + i], P = [];
+    const F = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1), z = Math.random(); if (z < .35) F.push([a, b, c], [a, c, d]); else if (z < .7) F.push([a, b, d], [b, c, d]); else F.push([a, b, c, d]); }
+    for (const q of F) {
+      const x0 = Math.floor(Math.min(...q.map(a => a[0]))), y0 = Math.floor(Math.min(...q.map(a => a[1]))), w = Math.ceil(Math.max(...q.map(a => a[0]))) - x0, h = Math.ceil(Math.max(...q.map(a => a[1]))) - y0;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true });
+      g.beginPath(); q.forEach((a, k) => g[k ? 'lineTo' : 'moveTo'](a[0] - x0, a[1] - y0)); g.closePath(); g.save(); g.clip(); g.drawImage(S.cv, -x0, -y0); g.restore();
+      g.globalCompositeOperation = 'source-atop'; g.strokeStyle = '#1a100a'; g.lineWidth = 3; g.stroke();
+      const D = g.getImageData(0, 0, w, h).data; let n = 0; for (let k = 3; k < D.length; k += 16) if (D[k] > 90) n++; if (n < 24) continue;
+      const fx = (x0 + w / 2) / S.w - .5, fy = (y0 + h / 2) / S.h;
+      const hot = document.createElement('canvas'); hot.width = w; hot.height = h; const hg = hot.getContext('2d'); hg.drawImage(cv, 0, 0); hg.globalCompositeOperation = 'source-in'; hg.strokeStyle = '#ff9a3a'; hg.lineWidth = 5; hg.lineJoin = 'round'; hg.beginPath(); q.forEach((a, k) => hg[k ? 'lineTo' : 'moveTo'](a[0] - x0, a[1] - y0)); hg.closePath(); hg.stroke();
+      P.push({ cv, hot, w, h, x: S.x + x0 + w / 2, y: S.y + y0 + h / 2, half: Math.min(w, h) * .32, vx: fx * 420 + rf(-70, 110), vy: -rf(160, 420) - (1 - fy) * 160, r: 0, vr: rf(-7, 7), dz: rf(-6, 22) });
+    }
+    const steel = ['#8a6f52', '#8f8578', '#b0703c', '#6d5a48'], B = Array.from({ length: 20 }, (_, i) => ({ t: i % 4 === 0 ? 'g' : 'b', s: i % 4 === 0 ? rf(11, 18) : rf(5, 9), col: steel[i % 4], x: S.x + S.w * rf(.2, .8), y: S.y + S.h * rf(.2, .7), half: 6, vx: rf(-330, 330), vy: rf(-640, -240), r: rf(0, 6), vr: rf(-14, 14), dz: rf(0, 26) }));
+    const cx = S.x + S.w / 2, cy = S.y + S.h * .55, CR = 190, T = 2300; let last = 0;
+    addV(T, (c, k) => {
+      const t = k * T, dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t;
+      if (t < CR) { /* fissures incandescentes */
+        const j = 2 + 5 * t / CR; c.translate(rf(-j, j), rf(-j, j) * .5); c.drawImage(S.cv, S.x, S.y); c.globalCompositeOperation = 'lighter'; c.globalAlpha = t / CR;
+        P.forEach(p => c.drawImage(p.hot, p.x - p.w / 2, p.y - p.h / 2)); return;
+      }
+      const fade = k > .76 ? (1 - k) / .24 : 1;
+      for (let n = 0; n < 2; n++) { P.forEach(p => KZDeath.fall(p, dt / 2, S.ground)); B.forEach(p => KZDeath.fall(p, dt / 2, S.ground)); }
+      c.globalAlpha = fade;
+      P.forEach(p => { c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.drawImage(p.cv, -p.w / 2, -p.h / 2); const ho = 1 - (t - CR) / 700; if (ho > 0) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = ho; c.drawImage(p.hot, -p.w / 2, -p.h / 2); } c.restore(); });
+      B.forEach(p => { c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.col; c.strokeStyle = '#140d09'; c.lineWidth = 2;
+        if (p.t === 'g') { c.beginPath(); for (let i = 0; i < 32; i++) { const a = i / 32 * 6.283, r = p.s * (i % 4 < 2 ? 1 : .74); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.moveTo(p.s * .32, 0); c.arc(0, 0, p.s * .32, 0, 6.283, true); c.fill('evenodd'); c.stroke(); }
+        else { c.fillRect(-p.s * .32, 0, p.s * .64, p.s * 1.7); c.strokeRect(-p.s * .32, 0, p.s * .64, p.s * 1.7); c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * 1.047) * p.s, Math.sin(i * 1.047) * p.s * .62); c.closePath(); c.fill(); c.stroke(); }
+        c.restore(); });
+    });
+    vSmoke(cx, S.ground - 20, 9, 1300, CR, '92,84,78'); vFlash('#ffb45a', .16, 180, CR);
+    vBurst(cx, cy, { n: 30, color: '#ffd27a', speed: 270, size: 4, shape: 'shard', glow: true, dur: 520, delay: CR }); vRing(cx, cy, 20, 170, '#ffb45a', 7, 380, CR);
+    vBurst(cx, S.ground, { n: 16, color: '#9a7a52', speed: 150, size: 8, dir: -Math.PI / 2, spread: 1.4, grav: 160, dur: 700, delay: CR + 420 });
+    if (!S.quiet) vText(cx + 130, S.y - 60, 'ガシャン！', { size: 62, color: '#ffd27a', delay: CR }); if (!S.quiet) setTimeout(() => { sfx('boom'); shake(8, 260); }, CR);
+  },
+  plante(S) {
+    const cx = S.x + S.w / 2, by = S.y + S.h, SW = 430, T = 2150, D = S.cv.getContext('2d').getImageData(0, 0, S.w, S.h).data, P = [], st = Math.max(4, Math.round(Math.sqrt(S.w * S.h / 1500)));
+    for (let y = 0; y < S.h; y += st) for (let x = 0; x < S.w; x += st) { const i = (y * S.w + x) * 4; if (D[i + 3] < 120) continue;
+      const dx = x - S.w / 2, dy = y - S.h * .55, L = Math.hypot(dx, dy) || 1, v = rf(60, 230); P.push({ x: S.x + x, y: S.y + y, dx: dx / L * v, dy: dy / L * v, up: rf(20, 150), sw: rf(8, 34), ph: rf(0, 6.28), s: st * rf(.55, 1), life: rf(.6, 1), col: `rgb(${D[i]},${D[i + 1]},${D[i + 2]})`, sp: Math.random() < .5 }); }
+    addV(SW, (c, k) => { const e = k * k, w = Math.sin(k * 46) * .035 * k, sx = 1 + .3 * e + w, sy = 1 + .16 * e - w; c.translate(cx + rf(-5, 5) * e, by); c.scale(sx, sy); c.drawImage(S.cv, -S.w / 2, -S.h); c.globalCompositeOperation = 'lighter'; c.globalAlpha = e * .55; c.drawImage(S.cv, -S.w / 2, -S.h); });
+    addV(T - SW, (c, k) => { const e = eo(k); for (const p of P) { const q = k / p.life; if (q >= 1) continue; const x = p.x + p.dx * e + Math.sin(k * 5 + p.ph) * p.sw * k, y = p.y + p.dy * e - p.up * k * k; c.globalAlpha = q > .55 ? (1 - q) / .45 : 1; c.fillStyle = p.sp && k > .08 ? '#d6f28a' : p.col; const r = p.s * (1 - q * .55) * .62; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); } }, SW);
+    const cy = S.y + S.h * .5; vSmoke(cx, cy + 50, 11, 1700, SW, '150,190,80'); vSmoke(cx, cy, 7, 1300, SW, '206,226,130');
+    vBurst(cx, cy, { n: 34, color: '#eaffa0', speed: 260, size: 5, grav: -50, dur: 1700, glow: true, delay: SW }); vRing(cx, cy, 20, 210, '#d6f28a', 8, 480, SW);
+    if (!S.quiet) vText(cx + 130, S.y - 50, 'ボフッ！', { size: 72, color: '#d6f28a', delay: SW }); if (!S.quiet) setTimeout(() => { shake(9, 280); sfx('boom'); }, SW);
+  },
+  esprit(S) {
+    const cx = S.x + S.w / 2, T = 1650, N = Math.ceil(S.w / 5), ph = Array.from({ length: N }, () => rf(-1, 1)), D = S.cv.getContext('2d').getImageData(0, 0, S.w, S.h).data;
+    /* colonnes pleines : du haut au bas de l'image, pour ne poser des flammes que sur le corps */
+    const col = Array.from({ length: N }, (_, i) => { const x = Math.min(S.w - 1, i * 5 + 2); let a = -1, b = -1; for (let y = 0; y < S.h; y += 3) if (D[(y * S.w + x) * 4 + 3] > 100) { if (a < 0) a = y; b = y; } return [a, b]; });
+    const tint = document.createElement('canvas'); tint.width = S.w; tint.height = S.h; const g = tint.getContext('2d'); g.drawImage(S.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#4fb4ff'; g.fillRect(0, 0, S.w, S.h);
+    const fl = document.createElement('canvas'); fl.width = fl.height = 64; const f = fl.getContext('2d'), G2 = f.createRadialGradient(32, 32, 1, 32, 32, 32); G2.addColorStop(0, '#ffffff'); G2.addColorStop(.25, '#b8ecff'); G2.addColorStop(.55, '#2f8fffa0'); G2.addColorStop(1, '#1040ff00'); f.fillStyle = G2; f.fillRect(0, 0, 64, 64);
+    addV(T, (c, k) => {
+      const line = S.h * (1.08 - 1.3 * k), tm = k * T / 1000, up = -10 * k;
+      for (let i = 0; i < N; i++) { const [a, b] = col[i]; if (a < 0) continue; const h = line + ph[i] * 9 + Math.sin(i * .5 + tm * 9) * 12, w = Math.min(5, S.w - i * 5); if (h <= a) continue;
+        c.globalAlpha = 1; c.drawImage(S.cv, i * 5, 0, w, Math.min(h, S.h), S.x + i * 5, S.y + up, w, Math.min(h, S.h)); c.globalAlpha = Math.min(.75, .15 + k * .9); c.drawImage(tint, i * 5, 0, w, Math.min(h, S.h), S.x + i * 5, S.y + up, w, Math.min(h, S.h)); }
+      c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < N; i += 2) { const [a, b] = col[i]; if (a < 0) continue; const y = Math.min(b, line + ph[i] * 9); if (y < a - 12) continue;
+        for (let n = 0; n < 3; n++) { const q = (tm * 2.1 + n / 3 + ph[i]) % 1, z = q < 0 ? q + 1 : q, r = 34 * (1 - z * .75); c.globalAlpha = (1 - z) * .42; c.drawImage(fl, S.x + i * 5 - r / 2 + Math.sin(tm * 7 + i) * 6 * z, S.y + y - r * .8 - z * 66, r, r * 1.7); } }
+    });
+    /* hitodama : trois feux follets qui montent */
+    [[-.28, 0, 1], [.24, 170, .8], [0, 330, 1.25]].forEach(([dx, dl, sz], n) => addV(1250, (c, k) => {
+      c.globalCompositeOperation = 'lighter'; const X = q => cx + dx * S.w + Math.sin(q * 7 + n * 2) * 26, Y = q => S.y + S.h * .5 - q * (S.h * .55 + 150);
+      for (let i = 0; i < 12; i++) { const q = k - i * .016; if (q < 0) continue; const r = 46 * sz * (1 - i / 14); c.globalAlpha = Math.sin(Math.min(1, k * 1.02) * Math.PI) * (i ? .3 : 1); c.drawImage(fl, X(q) - r / 2, Y(q) - r / 2, r, r); }
+    }, 620 + dl));
+    vBurst(cx, S.y + S.h * .7, { n: 26, color: '#8fdcff', speed: 150, size: 4, dir: -Math.PI / 2, spread: 1, grav: -140, dur: 1500, glow: true, delay: 260 }); vRing(cx, S.ground - 6, 20, 150, '#7ad0ff', 5, 800, 0, .25);
+    if (!S.quiet) vText(cx + 130, S.y - 20, 'スゥ…', { size: 60, color: '#bfeaff', delay: 520, dur: 1000 }); if (!S.quiet) setTimeout(() => sfx('jet'), 60);
+  },
+};
+/* ---- animaux de chair (choix de Mehdi, 25/12) : aucune mort ne découpe l'animal ---- */
+Object.assign(KZDeath, {
+  /* la Rouille saute : écailles rouillées, boulons et engrenages qui retombent au sol */
+  rust(S, dl = 0, T = 2000) {
+    const mk = (n, f) => Array.from({ length: n }, (_, i) => ({ x: S.x + S.w * rf(.12, .88), y: S.y + S.h * rf(.25, .75), half: 6, vx: rf(-340, 340), vy: rf(-560, -180), r: rf(0, 6), vr: rf(-12, 12), dz: rf(0, 26), ...f(i) }));
+    const cols = ['#7a3f1e', '#94532a', '#5a4a3e', '#a86a3a'], big = Math.max(1, Math.min(2, S.w / 230)), A = mk(Math.round(18 * big), i => { const n = 4 + i % 3, R = rf(8, 21); return { col: cols[i % 4], half: R * .4, pts: Array.from({ length: n }, (_, k) => [Math.cos(k / n * 6.283) * R * rf(.6, 1), Math.sin(k / n * 6.283) * R * rf(.4, .8)]) }; }), B = mk(Math.round(12 * big), i => ({ g: i % 3 === 0, s: i % 3 === 0 ? rf(11, 17) : rf(5, 8), col: ['#8a6f52', '#8f8578', '#b0703c'][i % 3] }));
+    let last = 0;
+    addV(T, (c, k) => {
+      const t = k * T, dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; const L = A.concat(B); for (let n = 0; n < 2; n++) L.forEach(p => KZDeath.fall(p, dt / 2, S.ground));
+      c.globalAlpha = k > .75 ? (1 - k) / .25 : 1; c.strokeStyle = '#140d09'; c.lineWidth = 2;
+      L.forEach(p => { c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.col; c.beginPath();
+        if (p.pts) { p.pts.forEach(a => c.lineTo(a[0], a[1])); c.closePath(); c.fill(); c.stroke(); }
+        else if (p.g) { for (let i = 0; i < 32; i++) { const a = i / 32 * 6.283, r = p.s * (i % 4 < 2 ? 1 : .74); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.moveTo(p.s * .32, 0); c.arc(0, 0, p.s * .32, 0, 6.283, true); c.fill('evenodd'); c.stroke(); }
+        else { c.rect(-p.s * .32, 0, p.s * .64, p.s * 1.7); c.fill(); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * 1.047) * p.s, Math.sin(i * 1.047) * p.s * .62); c.closePath(); c.fill(); c.stroke(); }
+        c.restore(); });
+    }, dl);
+    vBurst(S.x + S.w / 2, S.y + S.h * .5, { n: 24, color: '#c8703a', speed: 230, size: 5, shape: 'shard', dur: 520, delay: dl }); if (!S.quiet) setTimeout(() => { sfx('garde'); shake(6, 220); }, dl);
+  },
+  tint(S, col) { const t = document.createElement('canvas'); t.width = S.w; t.height = S.h; const g = t.getContext('2d'); g.drawImage(S.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, S.w, S.h); return t; },
+  /* points pris sur le corps */
+  pts(S, n) { const D = S.cv.getContext('2d').getImageData(0, 0, S.w, S.h).data, P = []; for (let i = 0; i < 9000 && P.length < n; i++) { const x = Math.floor(Math.random() * S.w), y = Math.floor(Math.random() * S.h); if (D[(y * S.w + x) * 4 + 3] > 120) P.push([x, y]); } return P; },
+  /* élites et boss : l'esprit libéré : la Rouille tombe, l'animal devient lumière et s'envole en pétales */
+  libere(S) {
+    const cx = S.x + S.w / 2, W = KZDeath.tint(S, '#fff3c8'), T = 2500, halo = document.createElement('canvas'); halo.width = S.w + 80; halo.height = S.h + 80; const h = halo.getContext('2d'); h.filter = 'blur(16px)'; h.drawImage(KZDeath.tint(S, '#ffd27a'), 40, 40);
+    KZDeath.rust(S, 120);
+    addV(T, (c, k) => {
+      const t = k * T, w = Math.min(1, Math.max(0, (t - 250) / 450)), q = Math.max(0, (t - 750) / (T - 750)), y = S.y - 150 * q * q * (3 - 2 * q), x = S.x + Math.sin(q * 5) * 12, a = q < .35 ? 1 : 1 - (q - .35) / .65;
+      if (t < 160) c.translate(rf(-5, 5), rf(-3, 3));
+      c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = w * a * .8; c.drawImage(halo, x - 40, y - 40); c.restore();
+      if (w < 1) { c.globalAlpha = 1; c.drawImage(S.cv, x, y); } c.globalAlpha = w * a * (.92 - q * .3); c.drawImage(W, x, y);
+      if (w > 0) { c.globalAlpha = a * .4 * w; c.drawImage(S.cv, x, y); }
+    });
+    const P = KZDeath.pts(S, 90).map(p => ({ x: p[0], y: p[1], d: rf(0, .45), up: rf(170, 380), sw: rf(20, 70), ph: rf(0, 6.28), s: rf(1, 2.1), r: rf(0, 6) }));
+    addV(2300, (c, k) => P.forEach(p => { const q = (k - p.d) / .55; if (q <= 0 || q >= 1) return; c.save(); c.globalAlpha = q < .15 ? q / .15 : q > .6 ? (1 - q) / .4 : 1; c.translate(S.x + p.x + Math.sin(q * 5 + p.ph) * p.sw + q * 50, S.y + p.y - p.up * q - 40 * k); c.rotate(p.r + q * 7); drawPetal(c, p.s); c.restore(); }), 750);
+    vBurst(cx, S.y + S.h * .5, { n: 24, color: '#ffe9a8', speed: 160, size: 4, dir: -Math.PI / 2, spread: 1.2, grav: -120, dur: 1500, glow: true, delay: 700 }); if (!S.quiet) setTimeout(() => sfx('soin'), 700);
+  },
+  /* ennemis normaux : guéri, il s'enfuit : la Rouille saute, il s'ébroue, se retourne et détale */
+  fuite(S) {
+    const T = 2150, by = S.y + S.h, H = S.hop == null ? 58 : S.hop, HN = H > 70 ? 3 : 4, dist = Math.max(760, 1380 - S.x); KZDeath.rust(S, 120); let hop = -1;
+    const cl = document.createElement('canvas'); cl.width = S.w; cl.height = S.h; const g = cl.getContext('2d'); g.filter = 'saturate(1.25) brightness(1.22)'; g.drawImage(S.cv, 0, 0);
+    addV(T, (c, k) => {
+      const t = k * T; let x = S.x + S.w / 2, y = by, sx = 1, sy = 1, r = 0;
+      if (t < 160) x += rf(-5, 5);
+      else if (t < 420) { const q = (t - 160) / 260; y -= Math.sin(q * Math.PI) * (H ? 46 : 10); r = -.08 * Math.sin(q * Math.PI); }
+      else if (t < 900) { r = Math.sin((t - 420) / 480 * Math.PI * 7) * .055; sx = 1 + Math.sin((t - 420) / 480 * Math.PI * 14) * .03; }
+      else if (t < 1080) { const q = (t - 900) / 180; sx = Math.cos(q * Math.PI); y -= Math.sin(q * Math.PI) * 18; if (Math.abs(sx) < .06) sx = .06; }
+      else if (S.fly) { const q = (t - 1080) / (T - 1080), e = q * q; x += dist * (.35 * q + .65 * e); y -= 300 * e + Math.sin(q * 26) * 13; r = -.24 * Math.min(1, q * 3); sx = -1; sy = 1 + Math.sin(q * 38) * .06; }
+      else {
+        const q = (t - 1080) / (T - 1080), n = Math.floor(q * HN), u = q * HN - n; x += dist * q * (.45 + .55 * q); sx = -1;
+        if (H) { y -= Math.sin(u * Math.PI) * H; r = -.16 * Math.min(1, H / 50) * Math.cos(u * Math.PI); } else sx = -1 - Math.sin(u * Math.PI) * .12;
+        if (n !== hop) { hop = n; vBurst(x, by - 4, { n: 9, color: '#a08a6a', speed: 110, size: 7, dir: -Math.PI * .75, spread: .8, grav: 120, dur: 480 }); }
+      }
+      c.translate(x, y); c.rotate(r); c.scale(sx, sy); c.drawImage(t < 160 ? S.cv : cl, -S.w / 2, -S.h);
+    });
+    vFlash('#fff3c8', .14, 260, 130); vBurst(S.x + S.w / 2, S.y + S.h * .4, { n: 20, color: '#ffe9a8', speed: 150, size: 4, dur: 800, glow: true, delay: 420 }); if (!S.quiet) vText(S.x + S.w * .5 + 110, S.y - 30, 'ブルルッ', { size: 56, color: '#fff3d0', delay: 440 });
+  },
+});
+/* fin de combat : laisse la dernière mort se jouer (un toucher dans le vide passe la suite) */
+function deathWait(min) {
+  const total = Math.max(min, KZDeath.until - performance.now()), first = Math.min(400, min), rest = total - first; if (reduce || total === min) return sleep(min);
+  return sleep(first).then(() => new Promise(done => {
+    const end = () => { clearTimeout(h); removeEventListener('click', skip, true); VFX = []; /* rien ne déborde sur la récompense */ done(); };
+    const skip = ev => { if (ev.target.closest && ev.target.closest('button, a, input, .overlay')) return; ev.stopPropagation(); end(); };
+    const h = setTimeout(end, rest); addEventListener('click', skip, true);
+  }));
+}
 
 })();
 </script>
