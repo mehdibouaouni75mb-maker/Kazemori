@@ -2917,6 +2917,8 @@ function ambFrame(now) {
 }
 requestAnimationFrame(ambFrame);
 
+/* v218 : instants (ms) des bouffées de la locomotive, partagés entre le son et l'image */
+const TRAIN_CHUFF = [90, 340, 560, 730, 860, 960, 1040, 1110, 1170];
 /* ---------- Bruitages (synthèse WebAudio, validés par Mehdi le 03/12) ---------- */
 const SFX = (() => {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -3035,6 +3037,11 @@ const SFX = (() => {
     tir(t) { const b = bus(.12), d = dist(8, b); noise(t, .05, 'bandpass', 1800, 700, 1.2, .001, .9, .06, d); tone('square', 160, 60, t, .001, .35, .07, b); noise(t, .01, 'highpass', 3000, 3000, .7, .0005, .3, .015, b); },
     douille(t) { for (let i = 0; i < 3; i++) { const f = R(3200, 4400); tone('sine', f, f * .98, t + i * R(.05, .09), .001, .08, .12); } },
     /* v123 : nouveaux ennemis */
+    /* v218 : la locomotive : sifflet, puis bouffées de vapeur de plus en plus serrées */
+    loco(t) { const b = bus(.35); [[660, 0], [830, .01], [990, .02]].forEach(([f, d]) => tone('triangle', f * .94, f, t + .1 + d, .05, .075, .5, b, .12)); noise(t + .1, .5, 'highpass', 2600, 3400, .6, .05, .05, .45, b);
+      TRAIN_CHUFF.forEach((c, i) => { noise(t + c / 1000, .16, 'bandpass', 420 + i * 60, 180, .8, .008, .3 + i * .03, .13, b); tone('sine', 85, 42, t + c / 1000, .004, .28, .11, b); }); },
+    /* long freinage : métal qui crisse, vapeur relâchée */
+    frein(t) { const b = bus(.3); noise(t, .75, 'bandpass', 3400, 1700, 9, .03, .2, .7, b); tone('sawtooth', 1500, 880, t, .04, .022, .62, b); noise(t + .55, .7, 'highpass', 1800, 900, .5, .06, .11, .6, b); },
     boom(t) { const b = bus(.35), d = dist(12, b); tone('sine', 110, 30, t, .002, 1, .8, d); noise(t, .9, 'lowpass', 2500, 120, .7, .002, 1, .8, b); noise(t, .05, 'highpass', 3000, 3000, .7, .001, .5, .06, b); },
     jet(t) { const b = bus(.25); fire(t, .9, .6, b); noise(t, .8, 'bandpass', 900, 500, 1.2, .05, .5, .7, b); },
     huile(t) { noise(t, .35, 'lowpass', 700, 180, 2, .02, .7, .3); tone('sine', 220, 90, t + .05, .01, .3, .25); tone('sine', 160, 70, t + .18, .01, .25, .22); },
@@ -6531,7 +6538,7 @@ const FOE_FX = {
   lanterne(e, it, pc, mover) { const m = bodyPt(mover, .5, .45); vJet(m.x, m.y, pc.x + 20, pc.y - 20, 800, { w: 40, n: 22, grav: -60, cols: ['#ffffff', '#cfefff', '#7ab8ff90', '#7ab8ff00'] }); vBurst(pc.x, pc.y - 30, { n: 10, color: '#cfefff', speed: 60, size: 9, grav: -80, dur: 1100, glow: true, delay: 250 }); vText(pc.x + 30, pc.y - 150, 'ヒュ～', { size: 56, color: '#cfefff' }); },
   samourai(e, it, pc, mover, k) { vSlash(pc.x + 40, pc.y - 10, Math.PI, 520, '#ffffff', 8, 0, 420); vSlash(pc.x + 40, pc.y - 10, Math.PI, 520, '#9ad6ff', 3, 20, 500); vFlash('#ffffff', .3, 200); if (!k) { vText(pc.x + 30, pc.y - 160, '斬！', { size: 96, color: '#ffffff' }); slowMo(260, .35); } sfx('croc'); },
   /* coups normaux des boss */
-  sanglier(e, it, pc) { vSmoke(pc.x + 50, pc.y - 30, 8, 900, 0, '240,240,240'); vRing(pc.x + 20, pc.y, 20, 170, '#ffffff', 10, 420); vSlash(pc.x + 120, pc.y, Math.PI, 220, '#c8c0b0', 22, 0, 240); vText(pc.x + 40, pc.y - 160, 'プシュー！', { size: 64, color: '#ffffff' }); shake(10, 320); },
+  sanglier(e, it, pc) { vSmoke(pc.x + 50, pc.y - 30, 8, 900, 0, '240,240,240'); vRing(pc.x + 20, pc.y, 20, 170, '#ffffff', 10, 420); vSlash(pc.x + 120, pc.y, Math.PI, 220, '#c8c0b0', 22, 0, 240); if (!trainHit) vText(pc.x + 40, pc.y - 160, 'プシュー！', { size: 64, color: '#ffffff' }); shake(10, 320); },
   naja(e, it, pc) { sfx('zap'); for (let i = 0; i < 3; i++) vLightning(pc.x + rf(-60, 60), pc.y - 100, pc.x + rf(-40, 40), pc.y + 60, '#ffe24a', i * 50, 220); vSlash(pc.x, pc.y - 20, Math.PI - .15, 170, '#ffffff', 12, 0, 220); vSlash(pc.x, pc.y + 20, Math.PI + .15, 170, '#ffffff', 12, 0, 220); vFlash('#ffe24a', .15, 200); },
   mante(e, it, pc) { vSlash(pc.x, pc.y, Math.PI - .8, 300, '#ff3a2a', 18, 0, 300); vSlash(pc.x, pc.y, Math.PI + .8, 300, '#ff3a2a', 18, 60, 300); vSlash(pc.x, pc.y, Math.PI - .8, 280, '#ffffff', 7, 20, 280); vSlash(pc.x, pc.y, Math.PI + .8, 280, '#ffffff', 7, 80, 280); sfx('croc'); },
 };
@@ -8749,7 +8756,7 @@ async function endTurnInner() {
     }
     if (it.reload) await MECH.reload(e, mover);
     if (it.suck) await MECH.suck(e, it, mover);
-    if (it.atk && !it.spc && !(it.charge && e.stumble)) await foeWindup(e, mover, it);
+    if (it.atk && !it.spc && !(it.charge && e.stumble) && !isTrain(e, it)) await foeWindup(e, mover, it);
     if (it.spc) await bossSpecial(e, it, mover);
     else if (it.atk && it.boom) await MECH.grenade(e, it, mover);
     else if (it.atk && it.cone) await MECH.cone(e, it, mover);
@@ -8775,7 +8782,8 @@ async function endTurnInner() {
         }
         comboMute = false;
       };
-      if (times > 1 && !reduce) await foeCombo(e, it, mover, times, strike);
+      if (isTrain(e, it)) await trainCharge(e, it, mover, strike);
+      else if (times > 1 && !reduce) await foeCombo(e, it, mover, times, strike);
       else for (let k = 0; k < times; k++) {
         if (e.hp <= 0) break;
         const A = (!it.melee && FOE_MOVE[e.key] && !reduce) ? FOE_MOVE[e.key](mover) : foeAtkAnim(st, mover);
@@ -10673,6 +10681,55 @@ async function foeCombo(e, it, mover, n, strike) {
   }
   if (e.hp <= 0) return; /* tombé sur tes épines : sa mort part d'ici */
   if (iai && img) setTimeout(() => { img.src = IMG.samourai; const p = bodyPt(mover, .3, .56); vText(p.x - 10, p.y - 120, 'チン', { size: 52, color: '#e8f4ff' }); sfx('clic'); }, HOLD);
+  await anim.finished.catch(() => {});
+}
+
+/* ===================== v218 : LA CHARGE DU SANGLIER-LOCOMOTIVE (demande de Mehdi, 25/12) =====================
+   Son coup unique à 19 : il recule sous pression, siffle, démarre lourdement, accélère, percute, puis freine longtemps en poussant tout devant lui. */
+const isTrain = (e, it) => e.key === 'sanglier' && it.atk && (it.times || 1) === 1 && !it.spc && !it.melee && !reduce;
+let trainHit = 0;
+/* gerbe d'étincelles rasantes, vers l'arrière */
+function trainSparks(x, y, n, sp) { vBurst(x, y, { n, color: '#ffc24a', speed: sp, size: 4, dur: 380, glow: true, shape: 'shard', dir: -.32, spread: .38, grav: 70 }); }
+async function trainCharge(e, it, mover, strike) {
+  const body = mover.querySelector('.body'), p0 = center($('#player .body')), W = body ? body.offsetWidth : 440, c0 = center(body || mover);
+  const HIT = 1240, T = 2750, D = Math.max(80, c0.x - p0.x - W * .5 - 22), live = () => e.hp > 0 && mover.isConnected, later = (t, f) => setTimeout(() => { if (live()) f(); }, t);
+  const steam = e.fury ? '255,190,150' : '236,236,236', foot = fx => bodyPt(mover, fx, .97), X = 100 * W / 440;
+  sfx('loco');
+  const f = (t, x, y, r, sx, sy, sk, easing = 'linear') => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) skewX(${sk}deg) scale(${sx},${sy})`, offset: t / T, easing });
+  const S = 'cubic-bezier(.4,0,.3,1)';
+  const fr = [f(0, 0, 0, 0, 1, 1, 0, S), f(300, X * .62, 3, 2.5, .95, 1.02, 0, S), f(380, X * .66, 6, 3, .93, .97, 0), f(440, X * .62, 3, 3, .95, 1, 0), f(500, X * .68, 7, 3.4, .92, .96, 0), f(570, X * .66, 4, 3, .94, 1, 0)];
+  /* les roues s'arrachent, puis tout s'emballe : la distance suit une courbe très creusée */
+  for (let i = 1; i <= 12; i++) { const q = i / 12, g = Math.pow(q, 2.7), hop = i === 12 ? 0 : (i % 2 ? -5 : 2) * (1 - q * .4); fr.push(f(570 + (HIT - 570) * q, X * .66 - (X * .66 + D) * g, hop, 3 - 7 * q, .94 + .14 * q, 1 - .05 * q, 7 * q)); }
+  fr.push(f(HIT + 70, -D - 14, 3, -5, .95, 1.05, 0, 'cubic-bezier(.1,.6,.25,1)'), f(HIT + 620, -D - 54, 0, -2.5, 1.02, .98, -5, S), f(HIT + 740, -D - 50, 0, 1.6, .98, 1.02, 1, S), f(HIT + 860, -D - 50, 0, 0, 1, 1, 0, 'cubic-bezier(.45,0,.35,1)'), f(T, 0, 0, 0, 1, 1, 0));
+  const anim = mover.animate(fr, { duration: T });
+  /* la chaudière rougit pendant la montée en pression et reste brûlante jusqu'au choc */
+  if (body) body.animate([{ filter: 'brightness(1) drop-shadow(0 0 0 #ff5a1a00)' }, { filter: 'brightness(1.35) drop-shadow(0 0 26px #ff5a1a)', offset: .22 }, { filter: 'brightness(1.2) drop-shadow(0 0 20px #ff5a1a)', offset: .45 }, { filter: 'brightness(1) drop-shadow(0 0 0 #ff5a1a00)' }], { duration: T });
+  later(130, () => { const c = bodyPt(mover, .47, .06); vText(c.x - 30, c.y - 34, 'ポォーッ！', { size: 62, color: '#fff2d8' }); });
+  /* phare braqué sur toi */
+  addV(HIT - 160, (c, k) => { if (!live()) return; const p = bodyPt(mover, .41, .17), a = Math.min(1, k * 4) * (1 - Math.max(0, k - .85) / .15) * .34; const g = c.createLinearGradient(p.x, 0, p.x - 560, 0); g.addColorStop(0, `rgba(255,214,130,${a * .3})`); g.addColorStop(.5, `rgba(255,214,130,${a * .12})`); g.addColorStop(1, 'rgba(255,214,130,0)'); c.fillStyle = g; for (let i = 0; i < 6; i++) { const z = 1 - i * .16; c.beginPath(); c.moveTo(p.x, p.y - 7); c.lineTo(p.x - 560, p.y + 90 - 110 * z); c.lineTo(p.x - 560, p.y + 90 + 110 * z); c.lineTo(p.x, p.y + 9); c.closePath(); c.fill(); } c.globalAlpha = Math.min(1, a * 3); c.shadowColor = '#ffd27a'; c.shadowBlur = 26; c.fillStyle = '#fff3cf'; c.beginPath(); c.arc(p.x, p.y, 8, 0, 6.283); c.fill(); }, 120);
+  /* chaque coup de piston : une bouffée à la cheminée, un choc au sol, des étincelles dès que ça file */
+  TRAIN_CHUFF.forEach((t, i) => later(t, () => { const c = bodyPt(mover, .47, .05); vSmoke(c.x, c.y, 5 + (i >> 1), 1100, 0, steam); if (t < 560) { const g = foot(.75); vBurst(g.x, g.y, { n: 9, color: '#9a7a52', speed: 130, size: 7, dur: 500, dir: -.5, spread: .6 }); } shake(2 + i * .6, 110); }));
+  /* traînée de vapeur basse et étincelles sous les sabots, de plus en plus serrées */
+  for (let t = 700; t < HIT; t += 55) later(t, () => { const g = foot(.92), h = foot(.3), q = (t - 570) / (HIT - 570); trainSparks(g.x, g.y, 4 + Math.round(q * 8), 120 + 220 * q); if (q > .4) trainSparks(h.x, h.y, 5, 200 * q); vSmoke(g.x + 20, g.y + 14, 2, 900, 0, steam); });
+  /* lignes de vitesse */
+  const L = Array.from({ length: 16 }, () => ({ y: rf(-.45, .45), l: rf(110, 300), o: rf(0, .7), w: rf(1.5, 4) }));
+  addV(430, (c, k) => { if (!live()) return; const m = center(body || mover), H = body ? body.offsetHeight : 270; c.lineCap = 'round'; c.strokeStyle = '#fff1d6'; for (const s of L) { const q = (k * 1.6 + s.o) % 1; c.globalAlpha = Math.min(1, k * 2) * (1 - q) * .65; c.lineWidth = s.w; const x = m.x + W * .3 + q * 260; c.beginPath(); c.moveTo(x, m.y + s.y * H); c.lineTo(x + s.l * (.5 + k), m.y + s.y * H); c.stroke(); } }, HIT - 430);
+  await sleep(HIT); if (!live()) return;
+  const c = center($('#player .body')), pc = { x: c.x, y: c.y };
+  /* le choc */
+  vFlash('#fff4dc', .5, 200); punch(pc.x + 40, pc.y, .07); vCrack(pc.x - 120, pc.x + 330, foot(.3).y + 4, 1300);
+  vBurst(pc.x + 60, pc.y + 90, { n: 28, color: '#8a7a66', speed: 270, size: 10, grav: 420, dur: 850, dir: -Math.PI / 2, spread: 1.5 });
+  sfx('boom'); trainHit = 1; strike(0, pc); trainHit = 0; if (enemyAtkValue(e, it) < 25) vText(pc.x + 60, pc.y - 170, '轟！', { size: 120, color: '#ff7a2a' }); shake(17, 480);
+  if (!live()) return; /* tes épines l'ont achevé : sa mort part d'ici */
+  /* long freinage : sabots bloqués, deux gerbes d'étincelles, puis la pression retombe */
+  sfx('frein');
+  /* suivi sur l'horloge de l'animation : le ralenti des gros coups ralentit aussi les étincelles */
+  let last = HIT, puff = 0;
+  const brake = setInterval(() => {
+    const t = +anim.currentTime || 0, q = 1 - (t - HIT) / 600; if (!live() || anim.playState === 'finished') return clearInterval(brake);
+    if (q > 0 && t - last >= 38) { last = t; [.24, .68, .93].forEach(fx => { const g = foot(fx); vBurst(g.x, g.y, { n: 2 + Math.round(6 * q), color: q > .5 ? '#ffe08a' : '#ff9a3a', speed: 90 + 210 * q, size: 4, dur: 420, glow: true, shape: 'shard', dir: Math.PI + .3, spread: .4, grav: 80 }); }); if (puff++ % 2) { const g = foot(.5); vSmoke(g.x, g.y, 2, 800, 0, '170,160,150'); } }
+    if (q <= -.07) { clearInterval(brake); [.24, .66].forEach(fx => { const g = bodyPt(mover, fx, .72); vSmoke(g.x + 60, g.y, 7, 1100, 0, steam); }); const c = bodyPt(mover, .47, .06); vText(c.x + 60, c.y - 20, 'プシュー…', { size: 46, color: '#ffffff' }); }
+  }, 30);
   await anim.finished.catch(() => {});
 }
 
