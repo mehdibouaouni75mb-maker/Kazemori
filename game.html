@@ -3119,7 +3119,7 @@ const TYPE = { atk: 'Attaque', def: 'Garde', rit: 'Rituel', tec: 'Technique', cu
 const RAR = { b: 'De départ', c: 'Commune', u: 'Peu commune', r: 'Rare', l: 'Légendaire', x: 'Malédiction', s: 'Spéciale' };
 const hlFR = (on, v) => `<b class="${on ? 'up' : ''}">${v}</b>`;
 /* coût réel d'une carte (Pas de plume : moitié prix pendant 3 tours) */
-const costOf = (d, hc) => { if (d.x) return 0; const b0 = hc && hc.rc != null && d.cost >= 0 ? hc.rc : d.cost; const b = b0 >= 0 && hc && hc.id !== 'grippe' && G && G.phase === 'player' && !G.played && G.hand && G.hand.some(c => c.id === 'grippe') ? b0 + 1 : b0; return b >= 0 && G && G.freeNext > 0 ? 0 : b > 0 && G && (G.halfCost || 0) > 0 ? b / 2 : b; };
+const costOf = (d, hc) => { if (d.x) return 0; const b0 = hc && hc.rc != null && d.cost >= 0 ? hc.rc : wpnCost(d); const b = b0 >= 0 && hc && hc.id !== 'grippe' && G && G.phase === 'player' && !G.played && G.hand && G.hand.some(c => c.id === 'grippe') ? b0 + 1 : b0; return b >= 0 && G && G.freeNext > 0 ? 0 : b > 0 && G && (G.halfCost || 0) > 0 ? b / 2 : b; };
 const xS = c => c.x == null ? (c.xu ? ` <i>(X+${c.xu})</i>` : '') : ` <span class="xval">(X = ${c.x})</span>`;
 const fmtN = n => String(Math.round(n * 10) / 10).replace('.', ',');
 const KW = {
@@ -3836,7 +3836,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v230';
+const BUILD_TAG = 'v231';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4800,7 +4800,7 @@ function upDef(id) {
 function maxUpId(id) { let n = id; while (canUpgrade(n)) { n = n + '+'; upDef(n); } return n; }
 /* v214 : vrai niveau maximum ; une carte dont seul le coût baisse s'arrête quand il atteint 0 */
 const maxLvl = id => upLvl(maxUpId(id));
-function canUpgrade(id) { const L = upLvl(id), d = CARDS[baseId(id)]; if (L >= 2 || !d || d.cost < 0 || d.rar === 'x') return false; return !!d.x || probeNums(d) > 0 || d.cost - L > 0; }
+function canUpgrade(id) { const L = upLvl(id), d = CARDS[baseId(id)]; if (L >= 2 || !d || d.cost < 0 || d.rar === 'x') return false; return !!d.x || probeNums(d) > 0 || wpnCost(d) - L > 0; }
 /* v209 (Mehdi, 24/12) : un ennemi en vol subit 2 fois moins de dégâts (toutes sources, arrondi au supérieur) ; à terre, dégâts normaux pendant GROUND_T tours */
 const GROUND_T = 3;
 const inAir = e => !!(e && e.def && e.def.fly && !e.grounded);
@@ -4994,6 +4994,7 @@ function startTurn() {
   if (G.autoGuard) { G.block += G.autoGuard; fxQ.push({ k: 'pbuff', s: TR(`Automate : +${G.autoGuard} Garde`, `Automaton: +${G.autoGuard} Guard`) }); G.autoGuard = 0; } /* v190 */
   if (has('tambourin') && G.turn % 3 === 0) G.energy += 1;
   skyBack(); /* v207 */
+  wpnOpen(); /* v231 */
   draw(Math.max(0, 5 + (season().id === 'printemps' ? 1 : 0) - (has('sablier') ? 1 : 0) - G.hand.filter(c => c.id === 'chaine').length - (G.drawMinus || 0) + wpnDraw())); G.drawMinus = 0;
   const h0 = hintText;
   MECH.turnStart(); MECH.turnStart2(); spcTurnStart();
@@ -7514,6 +7515,12 @@ const WEAPONS = {
     get plus() { return TR('À chaque tour, le 1er coup de ta 1re Attaque inflige <b>+4 dégâts</b>.', 'Each turn, the first hit of your first Attack deals <b>+4 damage</b>.'); },
     get minus() { return TR('Tu pioches <b>1 carte de moins</b> au 1er tour de chaque combat.', 'You draw <b>1 less card</b> on turn 1 of every fight.'); },
     get how() { return TR('Finir une partie en Difficile ou plus avec Kaze.', 'Finish a run on Hard or higher with Kaze.'); },
+    /* v231 (Mehdi) : arme liée à « Tempête sans nom », avantage selon la difficulté (rien en Facile) */
+    card: 'tempete', cardLess: { normal: 1 }, cardBoss: { difficile: 1, cauchemar: 1 },
+    linkTxt: { get normal() { return TR('<b>Tempête sans nom</b> coûte <b>1 Sève</b> au lieu de 2.', '<b>Nameless Storm</b> costs <b>1 Sap</b> instead of 2.'); },
+      get boss() { return TR('contre un boss d’acte, <b>Tempête sans nom</b> est toujours dans ta main au 1er tour, si tu l’as dans ton deck.', 'against an act boss, <b>Nameless Storm</b> is always in your hand on turn 1, if it is in your deck.'); } },
+    get link() { return TR('En Normal : ', 'On Normal: ') + this.linkTxt.normal + '<br>' + TR('En Difficile et Cauchemar : ', 'On Hard and Nightmare: ') + this.linkTxt.boss; },
+    get linkNow() { const k = wpnDiff(), t = this.cardLess[k] ? this.linkTxt.normal : this.cardBoss[k] ? this.linkTxt.boss : ''; return t.replace(/^(<b>)?./, m => m.toUpperCase().replace('<B>', '<b>')); },
     hit: 4, draw1: -1 }
 };
 const WPN_BASE = { kaze: { get name() { return TR('Katana du vent', 'Wind Katana'); } } };
@@ -7544,6 +7551,17 @@ function wpnHit(c) { /* dégâts en plus du 1er coup de la 1re Attaque du tour *
 }
 const wpnDraw = () => { const W = wpnNow(); return W && W.draw1 && G.turn === 1 ? W.draw1 : 0; };
 
+/* carte liée à l'arme (v231) */
+const wpnDiff = () => { const k = (G && G.diff) || DIFF; return DIFFS[k] ? k : 'normal'; };
+function wpnCost(d) { /* coût d'une carte avant les effets du combat : la carte liée coûte 1 Sève de moins, même améliorée */
+  const W = wpnNow(), n = W && W.card && (d === CARDS[W.card] || d.base === W.card) ? W.cardLess[wpnDiff()] || 0 : 0; return n ? Math.max(0, d.cost - n) : d.cost;
+}
+function wpnOpen() { /* boss d'acte : la carte liée passe sur le dessus de la pioche avant la 1re main */
+  const W = wpnNow(); if (!W || !W.card || G.turn !== 1 || G.fightKind !== 'boss' || !W.cardBoss[wpnDiff()]) return;
+  const i = G.draw.findIndex(c => baseId(c.id) === W.card); if (i < 0) return;
+  G.draw.push(G.draw.splice(i, 1)[0]); fxQ.push({ k: 'pbuff', s: `${W.name} : ${CARDS[W.card].name}` });
+}
+
 /* ---- poses ---- */
 const WPN_SRC = new Map(); Object.keys(WPN_FIT).forEach(w => Object.keys(WPN_FIT[w]).forEach(k => WPN_SRC.set(WPN_IMG[w][k], WPN_FIT[w][k])));
 /* image d'une pose du Gardien, avec l'arme de la partie si elle existe */
@@ -7570,7 +7588,7 @@ function wpnSmithHTML() {
 }
 function wpnCardHTML(id, h) {
   const W = id && WEAPONS[id];
-  return `<span class="wpn-t"><b>${W ? W.name : WPN_BASE[h].name}</b>${W ? `<em class="p">${W.plus}</em><em class="m">${W.minus}</em>` : `<em>${TR('Arme de départ, sans effet particulier.', 'Starting weapon, no special effect.')}</em>`}</span>`;
+  return `<span class="wpn-t"><b>${W ? W.name : WPN_BASE[h].name}</b>${W ? `<em class="p">${W.plus}</em>${W.link ? `<em class="p">${W.link}</em>` : ''}<em class="m">${W.minus}</em>` : `<em>${TR('Arme de départ, sans effet particulier.', 'Starting weapon, no special effect.')}</em>`}</span>`;
 }
 /* ligne de l'arme sur le parchemin de départ */
 function wpnLineHTML(h) {
@@ -9141,7 +9159,7 @@ function cardHTML(id, extra = '', plain = false, attrs = '', hc = null) {
       <div class="name ${d.name.length > 15 ? 'long' : ''}">${d.name}</div>
       <div class="type"><span class="tk">${TK[d.type]}</span>${TYPE[d.type]}${d.fire ? '<span class="fire">火</span>' : ''}</div>
       <div class="text ${d.small ? 'small' : ''}"><span>${d.text(ctx)}</span></div><span class="gem"></span></div>
-    <div class="cost${!plain && costOf(d, hc) !== d.cost ? (hc && hc.rc != null ? ' dizzy' : ' halved') : hc && hc.rc != null ? ' dizzy' : ''}">${d.cost < 0 ? '✕' : d.x ? 'X' : plain ? d.cost : fmtN(costOf(d, hc))}</div>${hc && MECH.locked(d) ? '<span class="lockseal">封</span>' : ''}
+    <div class="cost${!plain && costOf(d, hc) !== d.cost ? (hc && hc.rc != null ? ' dizzy' : ' halved') : hc && hc.rc != null ? ' dizzy' : ''}">${d.cost < 0 ? '✕' : d.x ? 'X' : plain ? wpnCost(d) : fmtN(costOf(d, hc))}</div>${hc && MECH.locked(d) ? '<span class="lockseal">封</span>' : ''}
     ${extra.includes('maskbad') ? `<span class="mtag">${TR('MASQUE', 'MASK')}</span>` : ''}${extra.includes('rafale-next') ? `<span class="rtag">${TR('RAFALE', 'GUST')}</span>` : ''}
   </div>`;
 }
@@ -9734,7 +9752,7 @@ function powerCard(k) {
 function playerEffects() {
   const L = [], P = G.phase === 'player', kw = (k, n) => L.push([kwName(k) + (n != null ? ' ' + n : ''), kwDesc(k)]), add = (fr, en, dfr, den) => L.push([TR(fr, en), TR(dfr, den)]);
   if (G.vig > 0) add(`Vigueur ${G.vig}`, `Vigor ${G.vig}`, `Tes coups font <b>+${G.vig}</b> dégâts.`, `Your hits deal <b>+${G.vig}</b> damage.`);
-  const wpn = wpnNow(); if (wpn) L.push([wpn.name + (P ? (G.wpnUsed ? TR(' (utilisé ce tour)', ' (used this turn)') : TR(' (prêt)', ' (ready)')) : ''), wpn.plus + ' ' + wpn.minus]); /* v230 */
+  const wpn = wpnNow(); if (wpn) L.push([wpn.name + (P ? (G.wpnUsed ? TR(' (utilisé ce tour)', ' (used this turn)') : TR(' (prêt)', ' (ready)')) : ''), wpn.plus + ' ' + (wpn.linkNow ? wpn.linkNow + ' ' : '') + wpn.minus]); /* v230 */
   if (G.elan > 0) kw('Élan', G.elan);
   if (G.anchor > 0) kw('Ancrage', G.anchor);
   if (G.afterimage > 0) add(`Image rémanente ${G.afterimage}`, `Afterimage ${G.afterimage}`, 'Annule la prochaine attaque qui te vise (une par charge).', 'Cancels the next attack aimed at you (one per charge).');
