@@ -1208,6 +1208,14 @@ body.lvon .menubtn{visibility:hidden}
 /* v222 : confirmation de vente */
 .sellbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 26px;align-items:center}.sellbox h3,.sellbox .upbtns{grid-column:1/-1}.sellgain{display:flex;flex-direction:column;gap:6px;text-align:left}.sellgain small{font-size:15px;color:var(--paper-2)}.sellgain b{display:flex;align-items:center;gap:8px;font-family:var(--title);font-size:44px;line-height:1;color:#ffe39a}.sellgain b svg{width:36px;height:36px}.sellgain span{font-size:16px;color:#fff3dc}.sellgain p{margin:4px 0 0;font-size:14px;max-width:270px}
 
+/* v229 : parchemin du Gardien, choix entre partir et voir ses cartes */
+.acc-choix{display:flex;gap:12px;align-self:stretch}.acc-choix .cta{flex:1;min-width:0;padding:12px 10px;font-size:21px;letter-spacing:.03em}.acc-choix .cta.ghost{background:#2b1a0c;font-size:19px}
+/* collection : en-tête toujours visible, bouton menu caché, cartes à débloquer lisibles (cadenas sur l'image, plus sur le texte) */
+body:has(.deckview.coll) .menubtn{visibility:hidden}
+.deckview.coll{padding-top:0}.deckview.coll .dhead{position:sticky;top:0;z-index:6;background:#0b0807;padding:14px 30px 10px;margin:0 -30px}
+.coll .dcard.lockedc>.card{filter:grayscale(1) brightness(.72)}.coll .dcard.lockedc .lvbadge{bottom:auto;top:62px}
+.acc-choix .cta small{font-size:13px;white-space:nowrap}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3806,7 +3814,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v227';
+const BUILD_TAG = 'v229';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -7487,6 +7495,11 @@ function accHeroes() { const l = TITLE_HEROES.filter(h => isUnl(h)); return l.le
 function accTag(k, t, sub, cls) { return `<span class="acc-tag${cls ? ' ' + cls : ''}"><b>${k}</b>${t}${sub ? `<small>${sub}</small>` : ''}</span>`; }
 function accBox(z) { const Z = ACC_ZONES[z]; return `left:${Z.x}px;top:${Z.y}px;width:${Z.w}px;height:${Z.h}px`; }
 function accSparks(n) { let s = ''; for (let i = 0; i < n; i++) s += `<i style="left:${38 + (i * 37) % 26}%;animation-delay:${(i * 0.37) % 2.2}s;animation-duration:${1.6 + (i % 4) * 0.35}s"></i>`; return s; }
+/* v229 (Mehdi) : sur le parchemin, « Voir ses cartes » ouvre la collection du Gardien (collHTML), avec les cartes des prochains niveaux */
+function accCollTxt(id) {
+  const ids = collIds(id), n = ids.filter(cardLocked).length;
+  return n ? TR(`${ids.length - n} disponibles · ${n} à débloquer`, `${ids.length - n} available · ${n} to unlock`) : TR(`${ids.length} cartes, toutes disponibles`, `${ids.length} cards, all available`);
+}
 function accSheetHTML() {
   const save = readSave();
   if (accSheet === 'cont' && save) {
@@ -7502,7 +7515,8 @@ function accSheetHTML() {
     <div class="hlv"><b>${TR('Niv.', 'Lv.')} ${X.l}</b><span class="xpbar"><i style="width:${X.p}%"></i></span>${cycTileHTML(id)}</div>${cycRowHTML()}
     <div class="diffpick"><span>${TR('Difficulté', 'Difficulty')}</span>${Object.entries(DIFFS).map(([k, D]) => diffLocked(k) ? `<button class="locked" data-act="diff" data-k="${k}" aria-label="${D.name}${TR(' : verrouillé', ': locked')}">${ICON.lock}${D.name}</button>` : `<button class="${DIFF === k ? 'on' : ''}" data-act="diff" data-k="${k}">${D.name}</button>`).join('')}<small>${DIFFS[DIFF].desc}</small></div>
     ${save ? `<p class="acc-warn">${TR('Ta partie en cours sera remplacée.', 'Your current run will be replaced.')}</p>` : ''}
-    <button class="cta" data-act="acc-go" data-id="${id}">${TR('Partir', 'Set off')}</button>
+    <div class="acc-choix"><button class="cta" data-act="acc-go" data-id="${id}">${TR('Partir en run', 'Start a run')}</button>
+      <button class="cta ghost" data-act="coll" data-id="${id}">${TR('Voir ses cartes', 'See all cards')}<small>${accCollTxt(id)}</small></button></div>
     <button class="acc-back" data-act="acc-close">${TR('Retour', 'Back')}</button></div></div>`;
 }
 function accHTML() {
@@ -9164,8 +9178,9 @@ function heroProgHTML(h) {
   return `<div class="hprog" style="--hc:${HEROES[h].color}"><div class="hpl"><b>${TR('Niveau', 'Level')} ${X.l}</b><span>${X.txt}</span></div><div class="xpbar"><i style="width:${X.p}%"></i></div>
     <ul>${[2, 3, 4, 5].map(l => `<li class="${X.l >= l ? 'ok' : ''}"><em>${TR('Niv.', 'Lv.')} ${l}</em>${unlockText(U[l])}${U[l].relic ? ` <small>${RELICS[U[l].relic].text}</small>` : ''}</li>`).join('')}</ul></div>`;
 }
+const collIds = h => Object.keys(CARDS).filter(id => CARDS[id].hero === h && !CARDS[id].up && RAR_NAMES[CARDS[id].rar]);
 function collHTML() {
-  const H = HEROES[G.coll]; const ids = Object.keys(CARDS).filter(id => CARDS[id].hero === G.coll && !CARDS[id].up && RAR_NAMES[CARDS[id].rar]);
+  const H = HEROES[G.coll]; const ids = collIds(G.coll);
   const sig = (LANG === 'en' ? { kaze: 'Momentum, Gust, Mark and <b>Cuts</b>: quick hits pile up, finishers cash them in.', wawa: 'Guard, Anchor, Rumble/Quake and <b>Dazed</b>: 3 Dazed and the enemy skips its turn.', hana: 'Plant <b>Buds</b> on enemies: they grow every turn, then bloom into damage and a little Guard.', hiko: 'Heat, Overheat and <b>Burn</b>: fire eats away at enemies on each of their actions.' } : { kaze: 'Élan, Rafale, Marque et <b>Entailles</b> : les coups rapides s’accumulent, les finitions les encaissent.', wawa: 'Garde, Ancrage, Grondement/Séisme et <b>Sonné</b> : 3 Sonné et l’ennemi saute son tour.', hana: 'Plante des <b>Bourgeons</b> sur les ennemis : ils poussent chaque tour, puis éclosent en dégâts et un peu de Garde.', hiko: 'Chaleur, Surchauffe et <b>Brûlure</b> : le feu ronge les ennemis à chacune de leurs actions.' })[G.coll] || '';
   return `<div class="deckview coll"><div class="dhead"><b>${TR(`Cartes de ${H.name}`, `${H.name}'s cards`)}</b><span>${ids.length} ${TR('cartes', 'cards')} · ${sig}</span><button class="cta ghost" data-act="coll-close">${TR('Fermer', 'Close')}</button></div>${heroProgHTML(G.coll)}
     ${['b', 'c', 'u', 'r', 'l'].map(r => { const L = ids.filter(id => CARDS[id].rar === r).sort((a, b) => CARDS[a].cost - CARDS[b].cost); return L.length ? `<h4 class="rarh">${RAR_NAMES[r]} (${L.length})</h4><div class="dgrid">${L.map(id => `<button class="dcard${cardLocked(id) ? ' lockedc' : ''}" data-act="noop" data-cid="${id}">${cardHTML(id, '', true)}${cardLevel(id) ? `<span class="lvbadge">${cardLocked(id) ? ICON.lock + ' ' : ''}${TR('Niveau', 'Level')} ${cardLevel(id)}</span>` : ''}</button>`).join('')}</div>` : ''; }).join('')}</div>`;
