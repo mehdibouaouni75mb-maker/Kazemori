@@ -2597,7 +2597,7 @@ function heavyBlow(x, y, col) {
   vFlash('#000', .38, 420); vFlash(col, .28, 220, 60);
   vRing(x, y, 30, 340, col, 10, 520); vRing(x, y, 20, 220, '#fff', 5, 380, 80);
   vBurst(x, y + 90, { n: 26, color: '#8a7a66', speed: 240, size: 9, grav: 520, dur: 900, dir: -Math.PI / 2, spread: 1.6 });
-  vCrack(x - 220, x + 220, y + 150, 1000);
+  if (Date.now() - stompAt > 400) vCrack(x - 220, x + 220, y + 150, 1000); /* v227 : le piétinement a sa fissure */
   punch(x, y, .07); sfx('boom');
 }
 function hitStop(ms) {
@@ -3052,6 +3052,9 @@ const SFX = (() => {
       TRAIN_CHUFF.forEach((c, i) => { noise(t + c / 1000, .16, 'bandpass', 420 + i * 60, 180, .8, .008, .3 + i * .03, .13, b); tone('sine', 85, 42, t + c / 1000, .004, .28, .11, b); }); },
     /* long freinage : métal qui crisse, vapeur relâchée */
     frein(t) { const b = bus(.3); noise(t, .75, 'bandpass', 3400, 1700, 9, .03, .2, .7, b); tone('sawtooth', 1500, 880, t, .04, .022, .62, b); noise(t + .55, .7, 'highpass', 1800, 900, .5, .06, .11, .6, b); },
+    /* v227 : l'éléphant : pas lourd, barrissement */
+    pas(t) { const b = bus(.3); tone('sine', 78, 34, t, .003, .55, .26, b); noise(t, .2, 'lowpass', 420, 110, .8, .004, .4, .18, b); },
+    barrit(t) { const b = bus(.4), d = dist(5, b); tone('sawtooth', 300, 620, t, .05, .09, .55, d); tone('sawtooth', 452, 934, t + .02, .06, .05, .5, d); noise(t, .55, 'bandpass', 900, 1900, 3, .05, .16, .5, b); },
     boom(t) { const b = bus(.35), d = dist(12, b); tone('sine', 110, 30, t, .002, 1, .8, d); noise(t, .9, 'lowpass', 2500, 120, .7, .002, 1, .8, b); noise(t, .05, 'highpass', 3000, 3000, .7, .001, .5, .06, b); },
     jet(t) { const b = bus(.25); fire(t, .9, .6, b); noise(t, .8, 'bandpass', 900, 500, 1.2, .05, .5, .7, b); },
     huile(t) { noise(t, .35, 'lowpass', 700, 180, 2, .02, .7, .3); tone('sine', 220, 90, t + .05, .01, .3, .25); tone('sine', 160, 70, t + .18, .01, .25, .22); },
@@ -3803,7 +3806,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v226';
+const BUILD_TAG = 'v227';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -8765,7 +8768,7 @@ async function endTurnInner() {
     }
     if (it.reload) await MECH.reload(e, mover);
     if (it.suck) await MECH.suck(e, it, mover);
-    if (it.atk && !it.spc && !(it.charge && e.stumble) && !isTrain(e, it) && !isCobra(e, it)) await foeWindup(e, mover, it);
+    if (it.atk && !it.spc && !(it.charge && e.stumble) && !isTrain(e, it) && !isCobra(e, it) && !isStomp(e, it)) await foeWindup(e, mover, it);
     if (it.spc) await bossSpecial(e, it, mover);
     else if (it.atk && it.boom) await MECH.grenade(e, it, mover);
     else if (it.atk && it.cone) await MECH.cone(e, it, mover);
@@ -8792,6 +8795,7 @@ async function endTurnInner() {
         comboMute = false;
       };
       if (isTrain(e, it)) await trainCharge(e, it, mover, strike);
+      else if (isStomp(e, it)) await elephantStomp(e, it, mover, strike);
       else if (isCobra(e, it)) await cobraStrike(e, it, mover, times, strike);
       else if (isTusk(e, it)) await tuskCombo(e, it, mover, times, strike);
       else if (times > 1 && !reduce) await foeCombo(e, it, mover, times, strike);
@@ -11040,6 +11044,136 @@ function najaArcs(e, el) {
     for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; if (s.t > s.d) { sparks.splice(i, 1); continue; } s.vy += 420 * dt; s.x += s.vx * dt; s.y += s.vy * dt; c.strokeStyle = `rgba(150,240,255,${(1 - s.t / s.d) * fade})`; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * .03, s.y - s.vy * .03); c.stroke(); }
   };
   requestAnimationFrame(frame);
+}
+
+/* ===================== v227 : L'ÉLÉPHANT-PÉTROLIER PIÉTINE (demande de Mehdi, 28/12) =====================
+   Son gros coup : deux pas, il se cabre (l'image peinte pivote sur les pattes arrière, qui restent au sol), retombe,
+   le sol se fend jusqu'à toi et le mazout gicle. Points sur l'image (560 px de large), par version de l'ennemi. */
+const STOMP = {
+  elephant: { h: 509, piv: [470, 420], xe: 334, y1: [330, 345, 220, 500], y2: 440, chain: 474, legs: [[185, 345, 145, 222, 262], [300, 380, 238, 332, 402]], trunk: [118, 322, 144], rear: 23, slam: -3, foot: .4 },
+  elephant2: { h: 519, piv: [450, 430], xe: 316, y1: [350, 335, 240, 480], y2: 462, chain: 480, legs: [[185, 372, 118, 198, 222], [262, 398, 212, 288, 330]], trunk: null, rear: 15, slam: -12, foot: .32 },
+};
+const isStomp = (e, it) => !!STOMP[e.key] && it.atk && (it.times || 1) === 1 && !it.spray && !it.spc && !it.melee && !reduce && !!IMG[e.key];
+let stompHit = 0, stompAt = 0;
+/* où va le point (x, y) : o = { a : cabrage, f : patte du fond pliée, n : patte de devant pliée, t : trompe } (degrés) */
+function stompW(S, x, y) {
+  const [ya, xa, yb, xb] = S.y1, y1 = ya + (yb - ya) * Math.max(0, Math.min(1, (x - xa) / (xb - xa)));
+  return 1 - smooth01((x - S.xe) / (14 + 66 * smooth01((y - S.chain) / 10))) * smooth01((y - y1) / (S.y2 - y1));
+}
+const stompLeg = (L, x, y) => { const [, ky, x0, x1, x2] = L; return smooth01((y - ky + 25) / 55) * smooth01((x - x0 + 6) / 12) * (1 - smooth01((x - x1) / (x2 - x1))); };
+const stompTrunk = (S, x, y) => S.trunk && x < S.trunk[2] ? smooth01((y - S.trunk[1]) / 90) * (1 - smooth01((x - S.trunk[2] + 10) / 10)) : 0;
+const turn = (p, cx, cy, d) => { const r = d * Math.PI / 180, X = p[0] - cx, Y = p[1] - cy; return [cx + X * Math.cos(r) - Y * Math.sin(r), cy + X * Math.sin(r) + Y * Math.cos(r)]; };
+function stompPt(S, x, y, o) {
+  let p = [x, y];
+  const l0 = stompLeg(S.legs[0], x, y), l1 = stompLeg(S.legs[1], x, y), tk = stompTrunk(S, x, y);
+  if (l0 && o.f) p = turn(p, S.legs[0][0], S.legs[0][1], -o.f * l0);
+  if (l1 && o.n) p = turn(p, S.legs[1][0], S.legs[1][1], -o.n * l1);
+  if (tk && o.t) p = turn(p, S.trunk[0], S.trunk[1], o.t * tk);
+  return turn(p, S.piv[0], S.piv[1], o.a * stompW(S, x, y));
+}
+function stompCanvas(mover, S) {
+  const im = mover.querySelector('img.kz-img'), body = mover.querySelector('.body'); if (!im || !body || !im.naturalWidth) return null;
+  const w = 560, h = S.h, L = 190, T = 150, R = 110, B = 50, cell = 16, cv = document.createElement('canvas'), c = cv.getContext('2d'), W = w + L + R, H = h + T + B;
+  cv.width = W; cv.height = H; cv.className = 'tusk-cv';
+  cv.style.cssText = `position:absolute;left:${-L / w * 100}%;top:${-T / h * 100}%;width:${W / w * 100}%;height:${H / h * 100}%;pointer-events:none`;
+  const nx = Math.ceil(w / cell), ny = Math.ceil(h / cell), sx = im.naturalWidth / w, sy = im.naturalHeight / h;
+  /* cases vides sautées ; cases qui tournent d'un bloc dessinées en une fois */
+  if (!S.cells) {
+    const q = document.createElement('canvas'); q.width = nx * 4; q.height = ny * 4; const g = q.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w / cell * 4, h / cell * 4);
+    const D = g.getImageData(0, 0, q.width, q.height).data; S.cells = []; S.rigid = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      let a = 0; for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) a += D[((j * 4 + v) * q.width + i * 4 + u) * 4 + 3]; if (!a) continue;
+      const hard = [[0, 0], [1, 0], [0, 1], [1, 1]].every(([u, v]) => { const x = (i + u) * cell, y = (j + v) * cell; return stompW(S, x, y) === 1 && !stompLeg(S.legs[0], x, y) && !stompLeg(S.legs[1], x, y) && !stompTrunk(S, x, y); });
+      (hard ? S.rigid : S.cells).push([i, j]);
+    }
+  }
+  const draw = o => {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.translate(L, T);
+    const P = {}, pt = (i, j) => P[j * 99 + i] || (P[j * 99 + i] = stompPt(S, i * cell, j * cell, o));
+    for (const [i, j] of S.cells) {
+      const x = i * cell, y = j * cell, A = [x, y], C = [x + cell, y + cell], p = pt(i, j), r = pt(i + 1, j + 1);
+      meshTri(c, im, sx, sy, w, h, cell, [A, [x + cell, y], C], [p, pt(i + 1, j), r]); meshTri(c, im, sx, sy, w, h, cell, [A, C, [x, y + cell]], [p, r, pt(i, j + 1)]);
+    }
+    c.save(); c.translate(...S.piv); c.rotate(o.a * Math.PI / 180); c.translate(-S.piv[0], -S.piv[1]); c.beginPath(); for (const [i, j] of S.rigid) c.rect(i * cell - .6, j * cell - .6, cell + 1.2, cell + 1.2); c.clip(); c.drawImage(im, 0, 0, w, h); c.restore();
+  };
+  draw({ a: 0, f: 0, n: 0, t: 0 }); body.appendChild(cv); im.style.visibility = 'hidden';
+  return { draw, off() { cv.remove(); im.style.visibility = ''; } };
+}
+/* gerbe de mazout : gouttes étirées qui retombent et laissent une flaque ; en Furie, elles brûlent */
+function vOil(x, y, o = {}) {
+  const gy = o.ground ?? y, fire = o.fire, G0 = 1500, P = Array.from({ length: o.n || 16 }, () => { const a = (o.dir ?? -Math.PI / 2) + rf(-1, 1) * (o.spread ?? .5), v = rf(.45, 1) * (o.speed || 520); return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: (.25 + .75 * Math.pow(Math.random(), 2)) * (o.size || 8), d: rf(0, .06), l: rf(.8, 1.3) }; }), dur = o.dur || 1100;
+  addV(dur, (c, k) => {
+    const t = k * dur / 1000, fade = k > .7 ? 1 - (k - .7) / .3 : 1; c.lineCap = 'round';
+    for (const p of P) {
+      const u = t - p.d; if (u <= 0) continue; const land = (-p.vy + Math.sqrt(Math.max(0, p.vy * p.vy + 2 * G0 * Math.max(0, gy - y)))) / G0;
+      if (u >= land && land > .02) { const s = Math.min(1, (u - land) / .1), X = x + p.vx * land; c.globalAlpha = fade * .85; c.fillStyle = '#120d18'; c.beginPath(); c.ellipse(X, gy + p.l * 6, p.r * (.8 + 1.1 * s), p.r * .32, 0, 0, 6.283); c.fill(); c.globalAlpha = fade * .4; c.fillStyle = fire ? '#ff9a3a' : '#8f7fb0'; c.beginPath(); c.ellipse(X - p.r * .4, gy + p.l * 6 - 1, p.r * .5, p.r * .1, 0, 0, 6.283); c.fill(); continue; }
+      const X = x + p.vx * u, Y = y + p.vy * u + G0 * u * u / 2, vy = p.vy + G0 * u, q = .022 * p.l; c.globalAlpha = fade; if (fire) { c.shadowColor = '#ff7a1a'; c.shadowBlur = 16; }
+      const an = Math.atan2(vy, p.vx), l = p.r * 1.2 + Math.hypot(p.vx, vy) * q, tear = r => { c.beginPath(); c.arc(X, Y, r, an - 1.5, an + 1.5); c.lineTo(X - Math.cos(an) * l, Y - Math.sin(an) * l); c.closePath(); c.fill(); };
+      c.fillStyle = fire ? '#ff7a1a' : '#08060b'; tear(p.r * .62); c.shadowBlur = 0; if (fire) { c.fillStyle = '#ffd98a'; tear(p.r * .3); } else if (p.r > 4) { c.fillStyle = '#7d6d9c'; c.globalAlpha = fade * .75; c.beginPath(); c.arc(X - p.r * .2, Y - p.r * .22, p.r * .14, 0, 6.283); c.fill(); }
+    }
+  }, o.delay || 0);
+}
+/* la fissure court de ses pattes jusque sous tes pieds */
+function vOilCrack(x0, x1, y, run, fire, dur = 1700) {
+  const P = [[x0, y]], n = Math.max(6, Math.round(Math.abs(x0 - x1) / 34)); for (let i = 1; i <= n; i++) P.push([x0 + (x1 - x0) * i / n + rf(-7, 7), y + (i % 2 ? -1 : 1) * rf(3, 11)]);
+  const B = P.slice(1, -1).map(([x, yy], i) => ({ i: i + 1, x, y: yy, dx: rf(-46, 14), dy: (i % 2 ? -1 : 1) * rf(10, 24) }));
+  addV(dur, (c, k) => {
+    const g = Math.min(1, k * dur / run) * n, fade = k > .65 ? 1 - (k - .65) / .35 : 1, line = () => { c.beginPath(); c.moveTo(...P[0]); for (let i = 1; i <= Math.floor(g); i++) c.lineTo(...P[i]); const i = Math.floor(g), f = g - i; if (i < n) c.lineTo(P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f); c.stroke(); };
+    c.lineCap = c.lineJoin = 'round'; c.globalAlpha = fade; c.strokeStyle = '#0c080e';
+    c.lineWidth = 5; for (const b of B) if (b.i < g) { const s = Math.min(1, (g - b.i) / 2); c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x + b.dx * s * .5, b.y + b.dy * s * .7); c.lineTo(b.x + b.dx * s, b.y + b.dy * s); c.stroke(); }
+    c.lineWidth = 11; line(); c.shadowColor = fire ? '#ff6a1a' : '#6a5a8c'; c.shadowBlur = fire ? 18 : 8; c.strokeStyle = fire ? '#ff8a2a' : '#3b2f4e'; c.lineWidth = 4.5; line(); c.shadowBlur = 0; c.strokeStyle = fire ? '#fff0b0' : '#8f7fb0'; c.lineWidth = 1.3; line();
+  });
+}
+async function elephantStomp(e, it, mover, strike) {
+  const S = STOMP[e.key], fire = e.key === 'elephant2', body = mover.querySelector('.body'), W = body.offsetWidth, p0 = center($('#player .body')), c0 = center(body), D = Math.max(50, c0.x + (S.foot - .5) * W - p0.x - 262), S0 = W / 400;
+  const live = () => e.hp > 0 && mover.isConnected, later = (t, f) => setTimeout(() => { if (live()) f(); }, t);
+  const SLAM = 1270, RUN = 190, HIT = SLAM + 130, T = 2650, foot = fx => ({ x: bodyPt(mover, fx, .97).x, y: GROUND - 2 });
+  /* temps, cabrage, patte du fond, patte de devant, trompe */
+  const K = [[0, 0, 0, 0, 0], [130, 1, 22, 0, 4], [270, 0, 0, 0, -4], [400, 1.5, 0, 24, 5], [530, 0, 0, 0, -3], [660, -2, 0, 0, -9],
+    [930, S.rear, 44, 30, 34], [1020, S.rear + 1.6, 38, 38, 42], [1130, S.rear + 1, 46, 34, 38], [SLAM, S.slam, -4, -2, -16], [SLAM + 90, S.slam + 3, 0, 0, 12], [SLAM + 200, S.slam, 0, 0, -5], [SLAM + 560, S.slam * .9, 0, 0, 0], [SLAM + 860, 0, 0, 0, 3],
+    [T - 420, 1, 20, 0, -3], [T - 270, 0, 0, 0, 2], [T - 140, 1, 0, 18, -1], [T - 20, 0, 0, 0, 0], [T, 0, 0, 0, 0]];
+  const pose = q => { let i = 1; while (i < K.length - 1 && K[i][0] < q) i++; const a = K[i - 1], b = K[i]; let u = Math.max(0, Math.min(1, (q - a[0]) / (b[0] - a[0] || 1))); u = b[0] === SLAM ? u * u * u * .7 + u * .3 : smooth01(u); const v = j => a[j] + (b[j] - a[j]) * u, sh = q > 960 && q < 1130 ? Math.sin(q * .07) * .7 : 0; return { a: v(1) + sh, f: v(2), n: v(3), t: v(4) }; };
+  const f = (q, x, y, sx = 1, sy = 1, easing = 'cubic-bezier(.4,0,.3,1)') => ({ transform: `translate(${x}px,${y}px) scale(${sx},${sy})`, offset: q / T, easing });
+  const fr = [f(0, 0, 0), f(140, -D * .22, -5), f(270, -D * .45, 0, 1.01, .985), f(400, -D * .7, -5), f(530, -D * .93, 0, 1.012, .98), f(660, -D * .93, 0, 1.03, .955), f(930, -D * .96, 0, .985, 1.02), f(1130, -D * .97, 0, .985, 1.02, 'cubic-bezier(.6,0,1,.6)'), f(SLAM, -D - 8, 0, 1.045, .94), f(SLAM + 110, -D - 8, 0, .99, 1.015), f(SLAM + 230, -D - 8, 0, 1.005, .995), f(SLAM + 800, -D, 0), f(T - 300, -D * .5, -4), f(T - 160, -D * .25, 0), f(T, 0, 0)];
+  const origin = mover.style.transformOrigin; mover.style.transformOrigin = '50% 100%';
+  const cv = stompCanvas(mover, S), anim = mover.animate(fr, { duration: T, easing: 'linear' }), now = () => Math.min(T, +anim.currentTime || 0);
+  let off = 0, prev = -1; const stop = () => { if (!off) { off = 1; if (cv) cv.off(); mover.style.transformOrigin = origin; } };
+  const tick = () => { if (off) return; if (!live() || anim.playState !== 'running' && anim.playState !== 'paused') return stop(); const q = now(); if (q !== prev) { prev = q; if (cv) cv.draw(pose(q)); } requestAnimationFrame(tick); };
+  tick();
+  const dust = (x, y, n, sp) => vBurst(x, y, { n, color: '#8a7a66', speed: sp, size: 9, grav: 160, dur: 560, dir: -Math.PI / 2, spread: 1.4 }), pt = (x, y) => { const p = stompPt(S, x, y, pose(now())); return bodyPt(mover, p[0] / 560, p[1] / S.h); };
+  /* deux pas lourds */
+  [[270, .33], [530, .52]].forEach(([t, fx], i) => later(t, () => { sfx('pas'); const g = foot(fx); dust(g.x, g.y, 10, 130); shake(4 + i * 2, 150); }));
+  /* il se cabre : barrissement, le mazout goutte de la trompe (il s'enflamme en Furie) */
+  later(700, () => { sfx('barrit'); });
+  later(860, () => { const h = pt(fire ? 215 : 180, fire ? 165 : 165); vRing(h.x, h.y - 10, 20, 210, '#fff2d8', 5, 420); vText(h.x - 40, h.y - 95, 'パオォォン！', { size: 62, color: fire ? '#ffb35a' : '#fff2d8', dur: 480 }); });
+  [820, 920, 1010].forEach(t => later(t, () => { const m = pt(...(fire ? [105, 50] : [62, 425])); vOil(m.x, m.y, { n: 12, speed: 260, size: 9, dir: Math.PI * 1.1, spread: .7, ground: GROUND, fire, dur: 900 }); if (fire) vEmbers(m.x, m.y, 7, 600); }));
+  while (live() && now() < SLAM) await sleep(Math.max(8, Math.min(40, SLAM - now())));
+  if (!live()) return stop();
+  /* le choc au sol, puis la fissure file vers toi en crachant du mazout */
+  const g = foot(S.foot), xe = p0.x - 20;
+  sfx('boom'); sfx('huile', 60); shake(15, 420); punch(g.x, g.y, .05); vFlash('#ffe8c8', .28, 160);
+  vRing(g.x, g.y, 20, 300, '#e8d6b4', 9, 460, 0, .22); dust(g.x - 20, g.y, 26, 260); dust(g.x + 60, g.y, 14, 200); vSmoke(g.x, g.y + 18, 7, 900, 0, '150,135,112');
+  if (enemyAtkValue(e, it) < 25) vText(g.x + 40, g.y - 300, 'ズシィィン！', { size: 78, color: fire ? '#ff9a4a' : '#ffe2a8' });
+  vOilCrack(g.x + 40, xe - 60, GROUND + 8, RUN, fire);
+  const gush = (x, h, w, d, n) => { vJet(x, GROUND + 6, x + rf(-14, 14), GROUND - h, 560, { n, w, dark: true, cols: OIL, grav: h * .35, delay: d }); if (fire) vJet(x, GROUND + 6, x, GROUND - h * 1.1, 560, { n: 16, w: w * .8, delay: d + 40, grav: h * .3 }); };
+  vOil(g.x - 10, g.y, { n: 26, speed: 560, size: 11, spread: .95, fire });
+  for (let i = 1; i <= 3; i++) vOil(g.x + (xe - g.x) * i / 4, GROUND + 4, { n: 14, speed: 400 + i * 60, size: 10, spread: .34, fire, delay: RUN * i / 4 }), gush(g.x + (xe - g.x) * i / 4, 60 + i * 26, 20 + i * 4, RUN * i / 4, 18);
+  if (fire) for (let i = 1; i <= 4; i++) vEmbers(g.x + (xe - g.x) * i / 4, GROUND, 9, 800, RUN * i / 4);
+  while (live() && now() < HIT) await sleep(Math.max(8, Math.min(40, HIT - now())));
+  if (!live()) return stop();
+  gush(xe, 215, 46, 0, 34); const c = center($('#player .body')); stompAt = Date.now(); stompHit = fire ? 2 : 1; strike(0, { x: c.x, y: c.y }); stompHit = 0;
+  if (live()) await anim.finished.catch(() => {});
+  stop();
+}
+/* sous tes pieds : le sol se soulève et le mazout jaillit */
+{
+  const f0 = MECH.hitFx;
+  MECH.hitFx = function (e, it, pc, mover, k) {
+    if (!stompHit) return f0.call(this, e, it, pc, mover, k);
+    const fire = stompHit === 2, x = pc.x - 10; tuskAt = Date.now(); tuskOff = [0, -62];
+    vOil(x, GROUND + 4, { n: 46, speed: 860, size: 13, spread: .4, fire, dur: 1300 }); vBurst(x, GROUND + 4, { n: 18, color: '#8a7a66', speed: 260, size: 10, grav: 380, dur: 800, dir: -Math.PI / 2, spread: 1.1 });
+    vRing(x, GROUND + 4, 16, 170, fire ? '#ff9a3a' : '#c8b8e0', 7, 420, 0, .25); if (fire) { sfx('jet'); vEmbers(x, GROUND, 22, 1000); } shake(12, 340); return true;
+  };
 }
 
 })();
