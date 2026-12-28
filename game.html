@@ -3803,7 +3803,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v225';
+const BUILD_TAG = 'v226';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -9047,6 +9047,7 @@ function syncUnits() {
     const chE = el.querySelector('.uinfo .chips'); if (chE && chE.offsetHeight > 26) { chE.classList.add('dense'); if (chE.offsetHeight > 40) chE.classList.add('dense2'); }
     if (e.def.atkStyle === 'gatling') gorSync(e); /* v219 */
     if (e.key === 'naja' && IMG.naja_cou) { cobraImg('naja_cou'); cobraImg('naja_corps'); } /* v225 : images prêtes avant son coup */
+    if (e.key === 'naja') najaArcs(e, el); /* v226 */
   });
 }
 function mapHTML() {
@@ -10993,6 +10994,52 @@ async function cobraStrike(e, it, mover, n, strike) {
     vFlash('#7ad8ff', big ? .28 : .15, 200); shake(big ? 12 : 7, big ? 340 : 200);
     if (big) { punch(x, y, .05); vRing(x, y, 16, 190, '#bfefff', 8, 400); vText(pc.x + 50, pc.y - 175, 'ガブッ！', { size: 92, color: '#9ae8ff' }); }
   };
+}
+
+/* ===================== v226 : ARCS ÉLECTRIQUES DU NAJA-DYNAMO PENDANT LA SURTENSION (demande de Mehdi, 28/12) =====================
+   Des décharges courent le long de ses câbles tant que la Surtension est annoncée ou active, puis s'éteignent.
+   NAJA_WIRES : tracé des câbles sur l'image (640 × 475) ; NAJA_PLUGS : isolateurs blancs, d'où sautent les arcs. */
+const NAJA_WIRES = [
+  [284, 28, 300, 14, 318, 4, 345, 5, 370, 14, 400, 15, 425, 4, 445, 6, 460, 18, 461, 34], [313, 190, 302, 205, 292, 225, 286, 238], [388, 192, 378, 208, 355, 217, 325, 224, 305, 236, 293, 245],
+  [258, 243, 243, 262, 233, 285, 220, 305, 213, 322, 215, 335, 225, 342, 248, 345], [258, 245, 290, 243, 318, 255, 345, 268], [248, 345, 285, 343, 308, 330, 318, 315, 335, 290, 350, 260, 375, 245, 415, 235],
+  [255, 350, 275, 372, 290, 383, 312, 387, 318, 410, 335, 428, 358, 438], [250, 352, 265, 385, 285, 415, 310, 440, 340, 446, 368, 438, 392, 415, 405, 385, 415, 365, 428, 355, 445, 357],
+  [110, 278, 125, 280, 140, 298, 147, 315, 150, 335, 138, 350, 118, 348, 100, 345], [60, 327, 85, 328, 110, 338, 125, 350], [40, 335, 20, 350, 6, 375, 8, 393, 25, 400, 45, 390, 58, 378], [53, 388, 50, 410, 58, 432, 72, 441],
+  [142, 385, 140, 410, 150, 435, 170, 451, 190, 447, 215, 440], [225, 345, 205, 360, 203, 390, 210, 420, 225, 440, 250, 448], [470, 392, 484, 410, 480, 435, 470, 452, 455, 458],
+  [380, 446, 410, 430, 435, 410, 465, 398, 500, 398, 535, 415, 565, 430, 590, 430, 620, 405, 636, 375, 632, 350, 620, 338], [470, 357, 500, 357, 530, 372, 555, 397, 585, 410, 615, 400], [515, 345, 530, 330, 560, 322, 585, 328, 600, 335], [418, 295, 440, 280, 462, 276, 478, 282],
+];
+const NAJA_PLUGS = [[302, 15], [460, 36], [313, 186], [388, 186], [345, 270], [316, 320], [224, 298], [95, 284], [148, 318], [50, 332], [78, 360], [150, 375], [462, 372], [606, 336], [520, 284], [484, 310]];
+const surgeOn = e => !!(G && e.key === 'naja' && e.hp > 0 && (G.lock || G.lockTurn) && (G.phase === 'player' || G.phase === 'enemy'));
+function najaArcs(e, el) {
+  if (!surgeOn(e) || el.querySelector('.naja-arcs')) return;
+  const body = el.querySelector('.body'), im = el.querySelector('img.kz-img'); if (!body || !im) return;
+  const M = 40, w = 640, h = 475, cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = w + 2 * M; cv.height = h + 2 * M; cv.className = 'naja-arcs';
+  cv.style.cssText = `position:absolute;left:${-M / w * 100}%;top:${-M / h * 100}%;width:${cv.width / w * 100}%;height:${cv.height / h * 100}%;pointer-events:none`; body.appendChild(cv);
+  /* câbles en points régulièrement espacés */
+  if (!najaArcs.W) najaArcs.W = NAJA_WIRES.map(a => { const P = []; for (let i = 0; i + 3 < a.length; i += 2) { const [x, y, u, v] = a.slice(i, i + 4), n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / 9)); for (let j = 0; j < n; j++) P.push([x + (u - x) * j / n, y + (v - y) * j / n]); } P.push(a.slice(-2)); return P; });
+  const Ws = najaArcs.W, line = P => { c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
+  const bolt = (P, o, k = 1) => { c.lineJoin = c.lineCap = 'round'; for (const [col, lw, a] of [['0,150,230', 24, .24], ['20,200,250', 12, .4], ['90,232,255', 6, .75], ['235,255,255', 2.8, 1]]) { c.strokeStyle = `rgba(${col},${a * o})`; c.lineWidth = lw * k; line(P); } };
+  const jag = (P, j) => P.map(([x, y], i) => i % 2 && i < P.length - 1 ? [x + rf(-j, j), y + rf(-j, j)] : [x, y]);
+  if (reduce) { /* animations réduites : câbles simplement illuminés */
+    c.translate(M, M); Ws.forEach(P => bolt(P, .55, .8)); const t = setInterval(() => { if (!cv.isConnected || !surgeOn(e)) { clearInterval(t); cv.remove(); } }, 120); return;
+  }
+  const t0 = performance.now(), runs = [], jumps = [], sparks = []; let last = t0, next = 0, jump = 0, end = 0, wi = Math.floor(rf(0, Ws.length));
+  const spark = (x, y, n) => { for (let i = 0; i < n; i++) sparks.push({ x, y, vx: rf(-90, 90), vy: rf(-130, 10), t: 0, d: rf(.25, .55) }); };
+  const frame = now => {
+    if (!cv.isConnected) return; requestAnimationFrame(frame); if (now - last < 30) return;
+    const dt = Math.min(.08, (now - last) / 1000), t = now - t0; last = now;
+    if (!end && !surgeOn(e)) end = now; if (end && now - end > 380) return cv.remove();
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (im.style.visibility === 'hidden') return; /* sa morsure a sa propre toile */
+    const boost = t < 700 ? 1.8 : 1, fade = end ? 1 - (now - end) / 380 : 1; c.translate(M, M); c.globalCompositeOperation = 'lighter';
+    /* les câbles restent tièdes */
+    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = `rgba(60,215,250,${(.24 + .09 * Math.sin(now / 170)) * fade})`; c.lineWidth = 5; Ws.forEach(line);
+    if (!end && t > next) { next = t + rf(65, 140) / boost; wi = (wi + 1 + Math.floor(rf(0, Ws.length - 2))) % Ws.length; const n = Ws[wi].length; runs.push({ P: Math.random() < .5 ? Ws[wi] : Ws[wi].slice().reverse(), p: 0, v: rf(34, 58), l: Math.min(n, 9 + Math.floor(rf(0, 8))) }); }
+    for (let i = runs.length - 1; i >= 0; i--) { const r = runs[i]; r.p += r.v * dt; const a = Math.max(0, Math.floor(r.p - r.l)), b = Math.min(r.P.length, Math.ceil(r.p) + 1); if (a >= r.P.length - 1) { const q = r.P[r.P.length - 1]; spark(q[0], q[1], 3); runs.splice(i, 1); continue; } if (b - a > 1) { bolt(jag(r.P.slice(a, b), 5), fade * rf(.75, 1)); const q = r.P[b - 1]; c.fillStyle = `rgba(255,248,205,${.9 * fade})`; c.beginPath(); c.arc(q[0], q[1], 3.4, 0, 6.28); c.fill(); } }
+    /* de temps en temps, un arc saute d'un isolateur à l'autre */
+    if (!end && t > jump) { jump = t + rf(170, 430) / boost; const a = NAJA_PLUGS[Math.floor(rf(0, NAJA_PLUGS.length))], N = NAJA_PLUGS.filter(q => { const d = Math.hypot(q[0] - a[0], q[1] - a[1]); return d > 40 && d < 175; }); if (N.length) { const b = N[Math.floor(rf(0, N.length))]; jumps.push({ a, b, t: 0 }); spark(b[0], b[1], 5); } }
+    for (let i = jumps.length - 1; i >= 0; i--) { const J = jumps[i]; J.t += dt; if (J.t > .17) { jumps.splice(i, 1); continue; } const P = [], n = 9; for (let j = 0; j <= n; j++) { const q = j / n, s = Math.sin(q * Math.PI); P.push([J.a[0] + (J.b[0] - J.a[0]) * q + rf(-8, 8) * s, J.a[1] + (J.b[1] - J.a[1]) * q - 16 * s + rf(-8, 8) * s]); } bolt(P, fade * (1 - J.t / .2), 1.15); }
+    for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; if (s.t > s.d) { sparks.splice(i, 1); continue; } s.vy += 420 * dt; s.x += s.vx * dt; s.y += s.vy * dt; c.strokeStyle = `rgba(150,240,255,${(1 - s.t / s.d) * fade})`; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * .03, s.y - s.vy * .03); c.stroke(); }
+  };
+  requestAnimationFrame(frame);
 }
 
 })();
