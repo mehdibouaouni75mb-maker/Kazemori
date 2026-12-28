@@ -2756,7 +2756,8 @@ function impactPlayer(n, blocked) {
   const hitSrc = IMG[G.hero + '_hit'], hImg = hitSrc && el.querySelector('img.kz-img');
   if (hImg && !hImg.classList.contains('atkpose')) { const base = IMG[G.hero]; hImg.src = hitSrc; hImg.classList.remove('defpose', 'defhold'); el.querySelectorAll('.kz-rock').forEach(r => r.remove()); hImg.classList.add('hitpose'); clearTimeout(hImg._ht);
     hImg._ht = setTimeout(() => { if (hImg.classList.contains('hitpose')) { hImg.src = base; hImg.classList.remove('hitpose'); } }, 380 + tier * 140); }
-  vImpact(c.x + (Date.now() - beakAt < 120 ? 4 : 40), c.y - 10, (.45 + Math.min(tier, 3) * .25 + (tier >= 4 ? .45 : 0)) * (Date.now() - beakAt < 120 ? .55 : 1), '#ff3a2a');
+  const tk = Date.now() - tuskAt < 120; /* v224 : l'éclat laisse voir les défenses */
+  vImpact(c.x + (tk ? 2 : Date.now() - beakAt < 120 ? 4 : 40), c.y - (tk ? 58 : 10), (.45 + Math.min(tier, 3) * .25 + (tier >= 4 ? .45 : 0)) * (tk ? .42 : Date.now() - beakAt < 120 ? .55 : 1), '#ff3a2a');
   vBurst(c.x + 30, c.y, { n: 8 + tier * 6, color: '#ff8a7a', speed: 150 + tier * 40, size: 5, shape: 'shard', glow: true, dur: 420, dir: Math.PI, spread: 1.2 });
   const kb = Math.min(60, 12 + n * 2);
   if (mover) setTimeout(() => heroKnock(mover, c, tier, kb), stopP);
@@ -3800,7 +3801,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v223';
+const BUILD_TAG = 'v224';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -8789,6 +8790,7 @@ async function endTurnInner() {
         comboMute = false;
       };
       if (isTrain(e, it)) await trainCharge(e, it, mover, strike);
+      else if (isTusk(e, it)) await tuskCombo(e, it, mover, times, strike);
       else if (times > 1 && !reduce) await foeCombo(e, it, mover, times, strike);
       else for (let k = 0; k < times; k++) {
         if (e.hp <= 0) break;
@@ -10783,6 +10785,115 @@ function gorMuzzle(mover) {
   const body = mover && mover.querySelector('.body'); if (!body) return { x: 900, y: 450 };
   const im = body.querySelector('img.kz-img'), P = im && GOR[im.dataset.act], m = P && P.mz || [.521, .70], c = center(body);
   return { x: c.x + (m[0] - .5) * body.offsetWidth, y: c.y + (m[1] - .5) * body.offsetHeight };
+}
+
+/* ===================== v224 : LE SANGLIER-LOCOMOTIVE DONNE TROIS COUPS DE DÉFENSES SUR PLACE (demande de Mehdi, 28/12) =====================
+   Son attaque ×3 : il vient une seule fois au contact, plante ses sabots, puis seule sa tête travaille : coup vers le haut, coup vers le bas, grand soulèvement.
+   La tête bouge vraiment : l'image peinte est pliée au niveau du cou sur une toile (le corps et les pattes ne bougent pas). */
+const isTusk = (e, it) => e.key === 'sanglier' && it.atk && (it.times || 1) > 1 && !it.spc && !reduce && !!IMG.sanglier;
+const TUSK = { w: 640, h: 395, neck: [292, 214], L: 150, T: 110, B: 60, cell: 29, right: 319 };
+let tuskHit = 0, tuskAt = 0;
+const smooth01 = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+/* où va un point de l'image quand la tête tourne de a (degrés, + = vers le haut) et avance de dx */
+function tuskPt(x, y, a, dx) {
+  const w = smooth01((305 - x) / 135) * (1 - smooth01((y - 322) / 55) * smooth01((x - 88) / 36)), r = a * w * Math.PI / 180, [nx, ny] = TUSK.neck, X = x - nx, Y = y - ny;
+  return [nx + X * Math.cos(r) - Y * Math.sin(r) + dx * w, ny + X * Math.sin(r) + Y * Math.cos(r)];
+}
+/* toile posée à la place de l'image ; draw(a, dx) redessine, off() rend l'image */
+function tuskCanvas(mover) {
+  const im = mover.querySelector('img.kz-img'), body = mover.querySelector('.body'); if (!im || !body || !im.naturalWidth) return null;
+  const { w, h, L, T, B, cell, right } = TUSK, cv = document.createElement('canvas'), W = w + L, H = h + T + B, c = cv.getContext('2d');
+  cv.width = W; cv.height = H; cv.className = 'tusk-cv';
+  cv.style.cssText = `position:absolute;left:${-L / w * 100}%;top:${-T / h * 100}%;width:${W / w * 100}%;height:${H / h * 100}%;pointer-events:none`;
+  const nx = Math.ceil(right / cell), ny = Math.ceil(h / cell), sx = im.naturalWidth / w, sy = im.naturalHeight / h;
+  const tri = (s, d) => {
+    const [[x0, y0], [x1, y1], [x2, y2]] = s, [[u0, v0], [u1, v1], [u2, v2]] = d, k = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+    const a = ((u1 - u0) * (y2 - y0) - (u2 - u0) * (y1 - y0)) / k, b = ((v1 - v0) * (y2 - y0) - (v2 - v0) * (y1 - y0)) / k, e = ((u2 - u0) * (x1 - x0) - (u1 - u0) * (x2 - x0)) / k, f = ((v2 - v0) * (x1 - x0) - (v1 - v0) * (x2 - x0)) / k;
+    const mx = (u0 + u1 + u2) / 3, my = (v0 + v1 + v2) / 3;
+    c.save(); c.beginPath(); d.forEach(([u, v]) => { const q = Math.hypot(u - mx, v - my) || 1; c.lineTo(u + (u - mx) / q * 1.1, v + (v - my) / q * 1.1); }); c.closePath(); c.clip();
+    c.transform(a, b, e, f, u0 - a * x0 - e * y0, v0 - b * x0 - f * y0);
+    const X = Math.max(0, Math.min(x0, x1, x2) - 2), Y = Math.max(0, Math.min(y0, y1, y2) - 2), ww = Math.min(w - X, cell + 4), hh = Math.min(h - Y, cell + 4);
+    c.drawImage(im, X * sx, Y * sy, ww * sx, hh * sy, X, Y, ww, hh); c.restore();
+  };
+  const draw = (a, dx) => {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.translate(L, T);
+    const R = nx * cell; c.drawImage(im, R * sx, 0, (w - R) * sx, im.naturalHeight, R, 0, w - R, h);
+    const P = []; for (let j = 0; j <= ny; j++) { P.push([]); for (let i = 0; i <= nx; i++) P[j].push(tuskPt(i * cell, j * cell, a, dx)); }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = i * cell, y = j * cell, A = [x, y], B2 = [x + cell, y], C = [x + cell, y + cell], D = [x, y + cell], p = P[j][i], q = P[j][i + 1], r = P[j + 1][i + 1], s = P[j + 1][i];
+      tri([A, B2, C], [p, q, r]); tri([A, C, D], [p, r, s]);
+    }
+  };
+  draw(0, 0); body.appendChild(cv); im.style.visibility = 'hidden';
+  return { draw, off() { cv.remove(); im.style.visibility = ''; } };
+}
+async function tuskCombo(e, it, mover, n, strike) {
+  const body = mover.querySelector('.body'), W = body.offsetWidth, p0 = center($('#player .body')), c0 = center(body), D = Math.max(80, c0.x - p0.x - W * .5 - 2), S = W / 440;
+  const live = () => e.hp > 0 && mover.isConnected, later = (t, f) => setTimeout(() => { if (live()) f(); }, t), steam = e.fury ? '255,190,150' : '236,236,236';
+  /* un temps par coup ; le dernier se charge plus longtemps */
+  const at = []; let t = 640; for (let k = 0; k < n; k++) { if (k) t += k === n - 1 ? 560 : 350; at.push(t); }
+  const END = at[n - 1] + 230, T = END + 520, up = k => k === n - 1 || k % 2 === 0;
+  /* tête : [temps, angle, avancée] */
+  const K = [[0, 0, 0], [300, -7, 0]];
+  at.forEach((h, k) => {
+    const last = k === n - 1, u = up(k);
+    if (last && k) K.push([h - 330, -19, 22], [h - 130, -22, 30]); else K.push([h - 95, u ? -18 : 21, 14]);
+    K.push([h, last ? 12 : u ? 8 : -8, last ? -46 : -34], [h + 80, last ? 30 : u ? 23 : -20, last ? -34 : -22]);
+    if (last) K.push([h + 220, 25, -18]);
+  });
+  K.push([T - 90, 0, 0], [T, 0, 0]);
+  const head = q => { let i = 1; while (i < K.length - 1 && K[i][0] < q) i++; const a = K[i - 1], b = K[i], u = smooth01((q - a[0]) / (b[0] - a[0] || 1)), tr2 = at.length > 1 && q > at[n - 1] - 330 && q < at[n - 1] - 110 ? Math.sin(q * .09) * 1.3 : 0; return [a[1] + (b[1] - a[1]) * u + tr2, a[2] + (b[2] - a[2]) * u]; };
+  /* corps : un seul trot d'approche, puis il reste planté ; il pousse à peine sur ses pattes */
+  const f = (q, x, y, r, sx = 1, sy = 1, easing = 'cubic-bezier(.4,0,.3,1)') => ({ transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`, offset: Math.min(1, q / T), easing });
+  const fr = [f(0, 0, 0, 0), f(110, 16 * S, 3, 1.4, .98), f(230, -D * .3, -13, -1.6, 1.02), f(330, -D * .58, 2, .8), f(430, -D * .86, -9, -1.2, 1.02), f(520, -D + 6, 3, .8, .98, .98)];
+  at.forEach((h, k) => { const last = k === n - 1; if (k) fr.push(f(h - (last ? 330 : 95), -D + (last ? 20 : 12), last ? 4 : 1, last ? 1.2 : .5, .985, last ? .97 : .99)); if (last && k) fr.push(f(h - 90, -D + 26, 5, 1.5, .97, .96, 'cubic-bezier(.6,0,1,.6)')); fr.push(f(h + 10, -D - (last ? 16 : 8), last ? -5 : 0, last ? 2.6 : up(k) ? .8 : -1, 1.015, last ? 1.03 : 1.005)); if (last) fr.push(f(h + 200, -D - 8, 0, 1)); });
+  fr.push(f(END, -D, 0, 0), f(END + 200, -D * .55, -10, 1), f(END + 330, -D * .26, 2, -.6), f(T, 0, 0, 0));
+  const cv = tuskCanvas(mover), anim = mover.animate(fr, { duration: T, easing: 'linear' });
+  const now = () => Math.min(T, +anim.currentTime || 0);
+  /* toile et traînée des deux défenses, sur l'horloge de l'animation (le ralenti des gros coups les ralentit aussi) */
+  let off = 0, prev = -1; const stop = () => { if (!off) { off = 1; if (cv) cv.off(); } };
+  const pt = (x, y, a, dx) => { const p = tuskPt(x, y, a, dx); return bodyPt(mover, p[0] / TUSK.w, p[1] / TUSK.h); };
+  const tick = () => {
+    if (off) return; if (!live() || anim.playState !== 'running' && anim.playState !== 'paused') return stop();
+    const q = now(); if (q !== prev) { prev = q; const [a, dx] = head(q); if (cv) cv.draw(a, dx); }
+    requestAnimationFrame(tick);
+  };
+  tick();
+  addV(T + 300, c => {
+    const q = now(), N = 14, span = 150; if (off || !live()) return; c.globalCompositeOperation = 'lighter';
+    const at2 = i => { const u = q - span * (1 - i / N), [a, dx] = head(u); return { u, s: [[4, 222, 26, 290], [104, 182, 112, 262]].map(([x, y, v, w]) => [pt(x, y, a, dx), pt(v, w, a, dx)]) }; };
+    let A = at2(0); for (let i = 1; i <= N; i++) {
+      const B = at2(i), hot = at.some(h => B.u > h - 80 && B.u < h + 70), o = i / N; if (hot) for (let j = 0; j < 2; j++) { const [a1, a2] = A.s[j], [b1, b2] = B.s[j], g = c.createLinearGradient(b1.x, b1.y, b2.x, b2.y); g.addColorStop(0, `rgba(255,236,196,${.62 * o})`); g.addColorStop(.3, `rgba(255,150,70,${.26 * o})`); g.addColorStop(1, 'rgba(255,110,40,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(a1.x, a1.y); c.lineTo(b1.x, b1.y); c.lineTo(b2.x, b2.y); c.lineTo(a2.x, a2.y); c.closePath(); c.fill(); }
+      A = B;
+    }
+  });
+  /* trot : poussière sous les sabots, bouffées à la cheminée ; il freine et se plante */
+  [120, 330, 520].forEach((q, i) => later(q, () => { const c = bodyPt(mover, .47, .05), g = bodyPt(mover, i % 2 ? .3 : .75, .97); vSmoke(c.x, c.y, 5, 1000, 0, steam); vBurst(g.x, g.y, { n: 9, color: '#9a7a52', speed: 130, size: 7, dur: 480, dir: -.5, spread: .7 }); shake(2 + i, 110); }));
+  later(520, () => { const g = bodyPt(mover, .25, .97), h = bodyPt(mover, .9, .97); [g, h].forEach(o => vBurst(o.x, o.y, { n: 12, color: '#8a7a66', speed: 150, size: 8, grav: 300, dur: 560, dir: Math.PI, spread: .8 })); });
+  /* avant le grand coup : il souffle par les naseaux, la chaudière rougit */
+  if (n > 1) later(at[n - 1] - 330, () => {
+    const c = pt(96, 300, -19, 22); vBurst(c.x - 10, c.y, { n: 16, color: `rgba(${steam},.75)`, speed: 210, size: 7, dur: 420, dir: Math.PI * .86, spread: .32 }); vSmoke(c.x - 60, c.y + 14, 2, 700, 60, steam); sfx('jet');
+    body.animate([{ filter: 'brightness(1) drop-shadow(0 0 0 #ff5a1a00)' }, { filter: 'brightness(1.3) drop-shadow(0 0 22px #ff5a1a)', offset: .55 }, { filter: 'brightness(1) drop-shadow(0 0 0 #ff5a1a00)' }], { duration: 620 });
+  });
+  for (let k = 0; k < n; k++) {
+    while (live() && now() < at[k]) await sleep(Math.max(8, Math.min(60, at[k] - now())));
+    if (!live()) break;
+    const c = center($('#player .body')), last = k === n - 1, pc = { x: c.x, y: c.y + (last ? 0 : up(k) ? -18 : 26) };
+    tuskHit = last ? 3 : up(k) ? 1 : 2; strike(k, pc, last); tuskHit = 0;
+  }
+  if (live()) await anim.finished.catch(() => {});
+  stop();
+}
+/* l'effet de chaque coup : le premier et le dernier montent, le deuxième s'écrase */
+{
+  const f0 = FOE_FX.sanglier;
+  FOE_FX.sanglier = (e, it, pc, mover, k) => {
+    if (!tuskHit) return f0(e, it, pc, mover, k);
+    const h = tuskHit, x = pc.x + 24, y = pc.y; sfx('croc'); tuskAt = Date.now();
+    vBurst(x, y, { n: h === 3 ? 24 : 13, color: '#ffd9a0', speed: h === 3 ? 300 : 210, size: 4, dur: 420, glow: true, shape: 'shard', dir: h === 2 ? Math.PI / 2 : -Math.PI / 2, spread: .9 });
+    if (h === 2) { vBurst(pc.x + 10, GROUND + 6, { n: 16, color: '#8a7a66', speed: 190, size: 9, grav: 380, dur: 650, dir: -Math.PI / 2, spread: 1.3 }); shake(8, 220); }
+    if (h === 3) { sfx('boom'); punch(x, y, .05); vRing(x, y, 20, 210, '#ffe2a0', 9, 420); vBurst(pc.x + 30, GROUND + 4, { n: 24, color: '#8a7a66', speed: 290, size: 10, grav: 420, dur: 800, dir: -Math.PI / 2, spread: 1 }); vText(pc.x + 50, pc.y - 175, 'ズガッ！', { size: 96, color: '#ffb35a' }); shake(14, 380); }
+  };
 }
 
 })();
