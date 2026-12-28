@@ -11017,7 +11017,7 @@ function najaArcs(e, el) {
   /* câbles en points régulièrement espacés */
   if (!najaArcs.W) najaArcs.W = NAJA_WIRES.map(a => { const P = []; for (let i = 0; i + 3 < a.length; i += 2) { const [x, y, u, v] = a.slice(i, i + 4), n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / 9)); for (let j = 0; j < n; j++) P.push([x + (u - x) * j / n, y + (v - y) * j / n]); } P.push(a.slice(-2)); return P; });
   const Ws = najaArcs.W, line = P => { c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); };
-  const bolt = (P, o, k = 1) => { c.lineJoin = c.lineCap = 'round'; for (const [col, lw, a] of [['255,180,30', 19, .17], ['255,200,40', 10, .3], ['255,220,80', 5.5, .6], ['255,252,226', 2.6, 1]]) { c.strokeStyle = `rgba(${col},${a * o})`; c.lineWidth = lw * k; line(P); } };
+  const bolt = (P, o, k = 1) => { c.lineJoin = c.lineCap = 'round'; for (const [col, lw, a] of [['0,150,230', 24, .24], ['20,200,250', 12, .4], ['90,232,255', 6, .75], ['235,255,255', 2.8, 1]]) { c.strokeStyle = `rgba(${col},${a * o})`; c.lineWidth = lw * k; line(P); } };
   const jag = (P, j) => P.map(([x, y], i) => i % 2 && i < P.length - 1 ? [x + rf(-j, j), y + rf(-j, j)] : [x, y]);
   if (reduce) { /* animations réduites : câbles simplement illuminés */
     c.translate(M, M); Ws.forEach(P => bolt(P, .55, .8)); const t = setInterval(() => { if (!cv.isConnected || !surgeOn(e)) { clearInterval(t); cv.remove(); } }, 120); return;
@@ -11031,13 +11031,13 @@ function najaArcs(e, el) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (im.style.visibility === 'hidden') return; /* sa morsure a sa propre toile */
     const boost = t < 700 ? 1.8 : 1, fade = end ? 1 - (now - end) / 380 : 1; c.translate(M, M); c.globalCompositeOperation = 'lighter';
     /* les câbles restent tièdes */
-    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = `rgba(255,200,50,${(.24 + .09 * Math.sin(now / 170)) * fade})`; c.lineWidth = 5; Ws.forEach(line);
+    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = `rgba(60,215,250,${(.24 + .09 * Math.sin(now / 170)) * fade})`; c.lineWidth = 5; Ws.forEach(line);
     if (!end && t > next) { next = t + rf(65, 140) / boost; wi = (wi + 1 + Math.floor(rf(0, Ws.length - 2))) % Ws.length; const n = Ws[wi].length; runs.push({ P: Math.random() < .5 ? Ws[wi] : Ws[wi].slice().reverse(), p: 0, v: rf(34, 58), l: Math.min(n, 9 + Math.floor(rf(0, 8))) }); }
     for (let i = runs.length - 1; i >= 0; i--) { const r = runs[i]; r.p += r.v * dt; const a = Math.max(0, Math.floor(r.p - r.l)), b = Math.min(r.P.length, Math.ceil(r.p) + 1); if (a >= r.P.length - 1) { const q = r.P[r.P.length - 1]; spark(q[0], q[1], 3); runs.splice(i, 1); continue; } if (b - a > 1) { bolt(jag(r.P.slice(a, b), 5), fade * rf(.75, 1)); const q = r.P[b - 1]; c.fillStyle = `rgba(255,248,205,${.9 * fade})`; c.beginPath(); c.arc(q[0], q[1], 3.4, 0, 6.28); c.fill(); } }
     /* de temps en temps, un arc saute d'un isolateur à l'autre */
     if (!end && t > jump) { jump = t + rf(170, 430) / boost; const a = NAJA_PLUGS[Math.floor(rf(0, NAJA_PLUGS.length))], N = NAJA_PLUGS.filter(q => { const d = Math.hypot(q[0] - a[0], q[1] - a[1]); return d > 40 && d < 175; }); if (N.length) { const b = N[Math.floor(rf(0, N.length))]; jumps.push({ a, b, t: 0 }); spark(b[0], b[1], 5); } }
     for (let i = jumps.length - 1; i >= 0; i--) { const J = jumps[i]; J.t += dt; if (J.t > .17) { jumps.splice(i, 1); continue; } const P = [], n = 9; for (let j = 0; j <= n; j++) { const q = j / n, s = Math.sin(q * Math.PI); P.push([J.a[0] + (J.b[0] - J.a[0]) * q + rf(-8, 8) * s, J.a[1] + (J.b[1] - J.a[1]) * q - 16 * s + rf(-8, 8) * s]); } bolt(P, fade * (1 - J.t / .2), 1.15); }
-    for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; if (s.t > s.d) { sparks.splice(i, 1); continue; } s.vy += 420 * dt; s.x += s.vx * dt; s.y += s.vy * dt; c.strokeStyle = `rgba(255,226,110,${(1 - s.t / s.d) * fade})`; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * .03, s.y - s.vy * .03); c.stroke(); }
+    for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.t += dt; if (s.t > s.d) { sparks.splice(i, 1); continue; } s.vy += 420 * dt; s.x += s.vx * dt; s.y += s.vy * dt; c.strokeStyle = `rgba(150,240,255,${(1 - s.t / s.d) * fade})`; c.lineWidth = 2.2; c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * .03, s.y - s.vy * .03); c.stroke(); }
   };
   requestAnimationFrame(frame);
 }
