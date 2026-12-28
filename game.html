@@ -7512,7 +7512,7 @@ const WPN_FIT = {"nodachi": {"kaze": [0.0026, 0.0, 0.0005, 0.0021, 602, 580], "k
 const WEAPONS = {
   nodachi: { hero: 'kaze', k: '嵐', col: '#3fa7c4',
     get name() { return TR('Nodachi de la tempête', 'Storm Nodachi'); },
-    get plus() { return TR('À chaque tour, le 1er coup de ta 1re Attaque inflige <b>+4 dégâts</b>.', 'Each turn, the first hit of your first Attack deals <b>+4 damage</b>.'); },
+    get plus() { return TR('À chaque tour, le 1er coup de ta 1re Attaque inflige <b>+3 dégâts</b>.', 'Each turn, the first hit of your first Attack deals <b>+3 damage</b>.'); },
     get minus() { return TR('Tu pioches <b>1 carte de moins</b> au 1er tour de chaque combat.', 'You draw <b>1 less card</b> on turn 1 of every fight.'); },
     get how() { return TR('Finir une partie en Difficile ou plus avec Kaze.', 'Finish a run on Hard or higher with Kaze.'); },
     /* v231 (Mehdi) : arme liée à « Tempête sans nom », avantage selon la difficulté (rien en Facile) */
@@ -7521,7 +7521,7 @@ const WEAPONS = {
       get boss() { return TR('contre un boss d’acte, <b>Tempête sans nom</b> est toujours dans ta main au 1er tour, si tu l’as dans ton deck.', 'against an act boss, <b>Nameless Storm</b> is always in your hand on turn 1, if it is in your deck.'); } },
     get link() { return TR('En Normal : ', 'On Normal: ') + this.linkTxt.normal + '<br>' + TR('En Difficile et Cauchemar : ', 'On Hard and Nightmare: ') + this.linkTxt.boss; },
     get linkNow() { const k = wpnDiff(), t = this.cardLess[k] ? this.linkTxt.normal : this.cardBoss[k] ? this.linkTxt.boss : ''; return t.replace(/^(<b>)?./, m => m.toUpperCase().replace('<B>', '<b>')); },
-    hit: 4, draw1: -1 }
+    hit: 3, draw1: -1 }
 };
 const WPN_BASE = { kaze: { get name() { return TR('Katana du vent', 'Wind Katana'); } } };
 const WPN_KEY = 'sylvaria_armes';
