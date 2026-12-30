@@ -3118,6 +3118,7 @@ const SFX = (() => {
     eclat(t) { const b = bus(.3), d = dist(9, b); tone('sine', 150 * R(.85, 1.15), 36, t, .002, .55, .32, d); noise(t, .34, 'lowpass', 3200, 240, .7, .002, .6, .3, b); },
     purif(t) { const b = bus(.6); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tone('sine', f, f, t + i * .13, .01, .13, 1.3, b); tone('triangle', f * 2, f * 2, t + i * .13, .01, .025, .7, b); }); noise(t, 2, 'highpass', 5200, 7800, .5, .7, .03, 1.2, b); },
     boom(t) { const b = bus(.35), d = dist(12, b); tone('sine', 110, 30, t, .002, 1, .8, d); noise(t, .9, 'lowpass', 2500, 120, .7, .002, 1, .8, b); noise(t, .05, 'highpass', 3000, 3000, .7, .001, .5, .06, b); },
+    gonfle(t) { const b = bus(.2); tone('sine', 120, 260, t, .04, .32, .22, b); noise(t, .24, 'bandpass', 300, 900, 1.6, .05, .3, .12, b); }, /* v237 : le Champi enfle */
     jet(t) { const b = bus(.25); fire(t, .9, .6, b); noise(t, .8, 'bandpass', 900, 500, 1.2, .05, .5, .7, b); },
     huile(t) { noise(t, .35, 'lowpass', 700, 180, 2, .02, .7, .3); tone('sine', 220, 90, t + .05, .01, .3, .25); tone('sine', 160, 70, t + .18, .01, .25, .22); },
     elan(t) { const b = bus(.2); noise(t, .38, 'bandpass', 300, 1400, 2, .25, .35, .1, b); tone('sine', 140, 300, t, .2, .18, .15, b); },
@@ -3601,7 +3602,7 @@ function randomRelic() { if (pure()) return null; const L = Object.keys(RELICS).
 const ENEMIES = {
   scara: { name: 'Scarabouille', atkStyle: 'charge', desc: 'Un scarabée dont la carapace a été remplacée par de l’acier rouillé. Il alterne attaques et protection.', hp: [13, 16], ai: e => wpick(e, [[40, 'a', { atk: 7 }], [40, 'd', { block: 8, atk: 3 }], [20, 'r', { atk: 4, rust: 'rouilledust' }, 1]]) },
   champi: { name: 'Champi-Spore', desc: 'Un champignon gonflé de spores de Rouille. Attention : il explose quand il tombe.', hp: [20, 24], passive: 'Explose à sa mort : 6 dégâts', ai: e => wpick(e, [[45, 'w', { atk: 4, weak: 2 }, 1], [55, 'a', { atk: 9 }]]),
-    onDeath: () => { damagePlayer(6); fxQ[fxQ.length - 1].late = 600; /* v217 : le coup arrive quand il éclate */ hint(TR('Le Champi-Spore explose : 6 dégâts !', 'The Spore Shroom explodes: 6 damage!')); } },
+    onDeath: () => { damagePlayer(6); const q = fxQ[fxQ.length - 1]; q.late = 130 + KZDeath.SPORE.swell + KZDeath.SPORE.fly; KZDeath.owe(q); /* v237 : le coup arrive avec le nuage */ hint(TR('Le Champi-Spore explose : 6 dégâts !', 'The Spore Shroom explodes: 6 damage!')); } },
   loup: { name: 'Loup de Fer', desc: 'Ancien gardien de la forêt changé en machine par la Rouille. Il se renforce, puis frappe très fort.', elite: true, hp: [74, 78], passive: 'Son hurlement donne le Vertige (coûts aléatoires). Sous 50 % PV, appelle un louveteau',
     ai: e => (!e.summoned && e.hp <= e.maxHp / 2) ? { summon: true } : [{ vig: 3, block: 8, dizzy: 1, rustP: 'chaine' }, { atk: 14 }, { atk: 7, times: 2 }][e.step % 3] },
   golem: { name: 'Golem-Spore', desc: 'Une brute de fer rouillé gorgée de spores toxiques. Il cogne lentement mais très fort, et ses spores t’affaiblissent.', elite: true, hp: [62, 68], passive: 'Ses spores donnent le Vertige (coûts aléatoires). Tous les 3 tours : +4 Vigueur et 12 Garde',
@@ -3870,7 +3871,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v236';
+const BUILD_TAG = 'v237';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4965,7 +4966,7 @@ function textCtx(plain, d) {
 function startFight(keys, name, kind) {
   const zone = G.masterFight ? 'dojo' : G.campFight && IMG.bg_camp ? 'camp' : (kind === 'boss' && IMG['bg_b_' + bossKey()]) ? 'b_' + bossKey() : zoneOf(G.floor); /* v196 : décor du dojo ; v199 : un décor par boss */
   setZone(zone);
-  $('#units').innerHTML = ''; if (KZEnter.boss) { KZEnter.boss.done = null; KZEnter.stop(); } KZEnter.fight = kind || 'combat'; /* v236 */
+  $('#units').innerHTML = ''; if (KZEnter.boss) { KZEnter.boss.done = null; KZEnter.stop(); } KZEnter.fight = kind || 'combat'; /* v236 */ KZDeath.owed = { hp: 0, bk: 0, n: 0 };
   const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp * tuneMul('ehp', kind);
   G.fightKind = kind || 'combat'; G.fightName = name;
   G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight();
@@ -9299,7 +9300,7 @@ function topbar(place) {
   const s = G.turn || G.map ? season() : SEASONS[0]; const H = HEROES[G.hero];
   const inFight = G.phase === 'player' || G.phase === 'enemy';
   return `<div class="topbar"><div class="who">${H.name.toUpperCase()}<small>${H.title}</small></div>
-    <div class="stat hp">${ICON.heart}${G.hp}/${G.maxHp}</div><div class="stat gold">${ICON.seed}${G.gold}</div>${bagHTML()}${relicsHTML()}
+    <div class="stat hp">${ICON.heart}${KZDeath.shown().hp}/${G.maxHp}</div><div class="stat gold">${ICON.seed}${G.gold}</div>${bagHTML()}${relicsHTML()}
     <div class="place">${place}</div>
     ${G.map ? `<button class="deckbtn" data-act="deck">${ICON.deck}<b>${G.deck.length}</b></button>` : ''}
     ${inFight && G.turn ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name} · ${TR('tour', 'turn')} ${G.turn}${seasonFixed() ? '' : `<span class="spips" title="${TR('Tours de cette saison', 'Turns of this season')}">${Array.from({ length: seasonLen() }, (_, i) => `<i class="${i < seasonLen() - seasonLeft() + 1 ? 'on' : ''}"></i>`).join('')}</span>`}<small>${s.effect}</small></div></div>` : G.phase === 'map' ? `<div class="seal"><div class="kanji">${s.k}</div><div class="sname">${s.name}<small>${TR('Saison du prochain combat', 'Season of the next fight')}${seasonFixed() ? '' : ` · ${seasonLeft() > 1 ? TR(`encore ${seasonLeft()} tours`, `${seasonLeft()} turns left`) : TR('dernier tour', 'last turn')}`}</small></div></div>` : ''}</div>`;
@@ -9318,7 +9319,7 @@ function syncUnits() {
   if (p && p.dataset.hero !== G.hero) { p.remove(); p = null; }
   if (!p) { p = document.createElement('div'); p.className = 'unit hero-' + G.hero; p.id = 'player'; p.dataset.hero = G.hero; const hk = uk(), hw = Math.round(312 * hk), hh = Math.round(300 * hk); p.style.cssText = `left:${120 + (312 - hw) / 2}px;top:${GROUND - hh}px;width:${hw}px`; p.innerHTML = `<div class="mover"><div class="body" style="width:${hw}px;height:${hh}px"><div class="shadow"></div>${artHero()}</div></div><div class="uinfo"></div>`; U.appendChild(p); }
   wpnPose(); /* v233 */
-  p.querySelector('.uinfo').innerHTML = hpHTML(G, 'player') + chipsHTML(G, true);
+  p.querySelector('.uinfo').innerHTML = hpHTML(KZDeath.shown(), 'player') + chipsHTML(G, true);
   p.classList.toggle('overheat', G.over > 0 && (G.phase === 'player' || G.phase === 'enemy'));
   let al = $('#ally'); if (!crowOn()) { if (al) al.remove(); } /* v206 : la petite corneille */
   else if (!al) { al = document.createElement('div'); al.id = 'ally'; al.innerHTML = `<div class="bob"><img src="${IMG.corneille || IMG.corbeau}" class="${IMG.corneille ? '' : 'ph'}" alt="${TR('La petite corneille', 'The little crow')}" draggable="false"></div>`; U.appendChild(al); }
@@ -9714,7 +9715,7 @@ function runFx() {
     if (f.k === 'ehit') { const n = per[f.uid] = (per[f.uid] || 0) + 1; sfx(f.kind === 'burn' ? 'brule' : f.kind === 'bloom' ? 'hana' : G.hero, (n - 1) * 85); setTimeout(() => impactEnemy(f.uid, f.n, f.crit, n, f.kind, f.blocked), (n - 1) * 85); }
     else if (f.k === 'nope') { const el = document.querySelector(`[data-uid="${f.uid}"]`); if (el) retrigger(el, 'hurt'); }
     else if (f.k === 'phase') bossPhaseFx(f.uid);
-    else if (f.k === 'phit') { const go = () => { sfx(f.n > 0 ? 'touche' : 'garde'); impactPlayer(f.n, f.blocked); }; if (f.late && !reduce) setTimeout(go, f.late); else go(); }
+    else if (f.k === 'phit') { const go = () => { KZDeath.paid(f); sfx(f.n > 0 ? 'touche' : 'garde'); impactPlayer(f.n, f.blocked); }; if (f.late && !reduce) setTimeout(go, f.late); else go(); }
     else if (['pblock', 'pheal', 'pbuff', 'overheat', 'overend', 'heat'].includes(f.k)) {
       const el = $('#player .body'); if (!el) return; const c = center(el);
       if (f.k === 'pblock') { sfx('garde'); spawnNum('+' + f.n + TR(' Garde', ' Guard'), 'blk', c.x - 30, c.y - 60); wpnBlock(1300); fxGuard(c, f.n); }
@@ -10749,7 +10750,7 @@ setTimeout(() => { if (window.__sylvaria) { window.__sylvaria.intentText = inten
 
 /* ===================== v217 : UNE MORT SELON LA MATIÈRE =====================
    machine : l'image se fend et tombe en pièces, boulons et engrenages
-   plante : gonfle, tremble, éclate en spores ; esprit : brûle de bas en haut en flammes bleues
+   plante : gonfle, tremble, éclate en spores qui vont jusqu'au Gardien ; esprit : brûle de bas en haut en flammes bleues
    animaux de chair : la Rouille saute. Ennemi normal : guéri, il s'enfuit (fuite) ; élite ou boss : il s'envole en lumière (libere) */
 const DEATH_KIND = { champi: 'plante', lanterne: 'esprit', ombrehiko: 'esprit', maitre: 'esprit' };
 ['scara', 'loup', 'golem', 'fourmi', 'samourai', 'araignee', 'mukade', 'cigale', 'mante', 'mante2', 'mante3'].forEach(k => { DEATH_KIND[k] = 'machine'; });
@@ -10757,7 +10758,7 @@ const DEATH_KIND = { champi: 'plante', lanterne: 'esprit', ombrehiko: 'esprit', 
 const FLEE_HOP = { limace: 0, tortue: 12, salamandre: 14, taupe: 20, crapaud: 90 };
 const KZDeath = {
   until: 0, /* fin de la dernière mort en cours : la récompense attend ce moment */
-  LEN: { machine: 2150, plante: 2050, esprit: 2150, libere: 2400, fuite: 2100 },
+  LEN: { machine: 2150, plante: 3000, esprit: 2150, libere: 2400, fuite: 2100 },
   kind: e => DEATH_KIND[e.key] || (e.def.boss || e.def.elite ? 'libere' : 'fuite'),
   /* image de l'ennemi à sa taille d'écran, posée en bas de son cadre comme object-fit:contain */
   sprite(el, c, ground) {
@@ -10817,15 +10818,49 @@ const KZDeath = {
     vBurst(cx, S.ground, { n: 16, color: '#9a7a52', speed: 150, size: 8, dir: -Math.PI / 2, spread: 1.4, grav: 160, dur: 700, delay: CR + 420 });
     if (!S.quiet) vText(cx + 130, S.y - 60, 'ガシャン！', { size: 62, color: '#ffd27a', delay: CR }); if (!S.quiet) setTimeout(() => { sfx('boom'); shake(8, 260); }, CR);
   },
+  /* v237 (demande de Mehdi, 30/12) : il aspire, enfle en trois poussées, tremble et éclate ; le nuage roule jusqu'au Gardien et c'est lui qui blesse */
+  SPORE: { swell: 980, fly: 400 },
   plante(S) {
-    const cx = S.x + S.w / 2, by = S.y + S.h, SW = 430, T = 2150, D = S.cv.getContext('2d').getImageData(0, 0, S.w, S.h).data, P = [], st = Math.max(4, Math.round(Math.sqrt(S.w * S.h / 1500)));
+    const { swell: SW, fly: FLY } = KZDeath.SPORE, cx = S.x + S.w / 2, by = S.y + S.h, T = 1700, D = S.cv.getContext('2d').getImageData(0, 0, S.w, S.h).data, P = [], st = Math.max(4, Math.round(Math.sqrt(S.w * S.h / 1500)));
     for (let y = 0; y < S.h; y += st) for (let x = 0; x < S.w; x += st) { const i = (y * S.w + x) * 4; if (D[i + 3] < 120) continue;
-      const dx = x - S.w / 2, dy = y - S.h * .55, L = Math.hypot(dx, dy) || 1, v = rf(60, 230); P.push({ x: S.x + x, y: S.y + y, dx: dx / L * v, dy: dy / L * v, up: rf(20, 150), sw: rf(8, 34), ph: rf(0, 6.28), s: st * rf(.55, 1), life: rf(.6, 1), col: `rgb(${D[i]},${D[i + 1]},${D[i + 2]})`, sp: Math.random() < .5 }); }
-    addV(SW, (c, k) => { const e = k * k, w = Math.sin(k * 46) * .035 * k, sx = 1 + .3 * e + w, sy = 1 + .16 * e - w; c.translate(cx + rf(-5, 5) * e, by); c.scale(sx, sy); c.drawImage(S.cv, -S.w / 2, -S.h); c.globalCompositeOperation = 'lighter'; c.globalAlpha = e * .55; c.drawImage(S.cv, -S.w / 2, -S.h); });
-    addV(T - SW, (c, k) => { const e = eo(k); for (const p of P) { const q = k / p.life; if (q >= 1) continue; const x = p.x + p.dx * e + Math.sin(k * 5 + p.ph) * p.sw * k, y = p.y + p.dy * e - p.up * k * k; c.globalAlpha = q > .55 ? (1 - q) / .45 : 1; c.fillStyle = p.sp && k > .08 ? '#d6f28a' : p.col; const r = p.s * (1 - q * .55) * .62; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); } }, SW);
-    const cy = S.y + S.h * .5; vSmoke(cx, cy + 50, 11, 1700, SW, '150,190,80'); vSmoke(cx, cy, 7, 1300, SW, '206,226,130');
-    vBurst(cx, cy, { n: 34, color: '#eaffa0', speed: 260, size: 5, grav: -50, dur: 1700, glow: true, delay: SW }); vRing(cx, cy, 20, 210, '#d6f28a', 8, 480, SW);
-    if (!S.quiet) vText(cx + 130, S.y - 50, 'ボフッ！', { size: 72, color: '#d6f28a', delay: SW }); if (!S.quiet) setTimeout(() => { shake(9, 280); sfx('boom'); }, SW);
+      const dx = x - S.w / 2, dy = y - S.h * .55, L = Math.hypot(dx, dy) || 1, v = rf(90, 330); P.push({ x: cx + dx * 1.35, y: by + (y - S.h) * 1.15, dx: dx / L * v, dy: dy / L * v, up: rf(20, 150), sw: rf(8, 34), ph: rf(0, 6.28), s: st * rf(.55, 1), life: rf(.5, 1), col: `rgb(${D[i]},${D[i + 1]},${D[i + 2]})`, sp: Math.random() < .5 }); }
+    /* teinte claire : la lumière des spores qui monte sous la peau */
+    const lit = document.createElement('canvas'); lit.width = S.w; lit.height = S.h; const g = lit.getContext('2d'); g.drawImage(S.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; const lg = g.createRadialGradient(S.w * .5, S.h * .42, 4, S.w * .5, S.h * .42, S.h * .62); lg.addColorStop(0, '#f4ffb0'); lg.addColorStop(.5, '#b6e04a'); lg.addColorStop(1, '#5c8a1c00'); g.fillStyle = lg; g.fillRect(0, 0, S.w, S.h);
+    const mix = document.createElement('canvas'); mix.width = S.w; mix.height = S.h; const mg = mix.getContext('2d');
+    /* gonflement 0..1 : une aspiration, puis trois poussées de plus en plus fortes */
+    const puff = t => { if (t < 170) return -.16 * Math.sin(t / 170 * Math.PI); const q = (t - 170) / (SW - 170) * 3, n = Math.min(2, Math.floor(q)), u = q - n, L = [0, .3, .6, 1]; return L[n] + (L[n + 1] - L[n]) * (u < .4 ? 1 - Math.pow(1 - u / .4, 3) : 1) + (u < .4 ? Math.sin(u / .4 * Math.PI) * .07 : 0); };
+    addV(SW, (c, k) => {
+      const t = k * SW, a = puff(t), tr = Math.max(0, a) ** 2 * 7, H = S.h * (1 + .13 * a), sh = 4; c.translate(cx + rf(-tr, tr), by + rf(-tr, tr) * .3); c.rotate(Math.sin(t * .045) * .035 * Math.max(0, a));
+      const gl = t > SW - 70 ? 1.4 : Math.max(0, a) * (.38 + .17 * Math.sin(t * .04)); mg.globalCompositeOperation = 'source-over'; mg.globalAlpha = 1; mg.clearRect(0, 0, S.w, S.h); mg.drawImage(S.cv, 0, 0); mg.globalCompositeOperation = 'lighter'; for (let v = gl; v > 0; v -= 1) { mg.globalAlpha = Math.min(1, v); mg.drawImage(lit, 0, 0); }
+      for (let y = 0; y < S.h; y += sh) { const v = y / S.h, bulge = Math.sin(Math.min(1, v / .92) * Math.PI) ** .7, sx = 1 + a * (.12 + .48 * bulge) + Math.sin(t * .05 + v * 9) * .018 * Math.max(0, a); c.drawImage(mix, 0, y, S.w, Math.min(sh, S.h - y), -S.w / 2 * sx, -H + v * H, S.w * sx, H * Math.min(sh, S.h - y) / S.h + .8); }
+    });
+    /* des spores fuient déjà par le chapeau à chaque poussée */
+    [170, 440, 710].forEach((d, n) => { vBurst(cx, S.y + S.h * .2, { n: 7 + n * 6, color: '#d6f28a', speed: 110 + n * 40, size: 4, grav: -40, dur: 700, glow: true, dir: -Math.PI / 2, spread: 1.4, delay: d }); if (!S.quiet) setTimeout(() => { sfx('gonfle'); shake(1.5 + n * 1.5, 150); }, d); });
+    addV(T, (c, k) => { const e = eo(k); for (const p of P) { const q = k / p.life; if (q >= 1) continue; const x = p.x + p.dx * e + Math.sin(k * 5 + p.ph) * p.sw * k, y = p.y + p.dy * e - p.up * k * k; c.globalAlpha = q > .55 ? (1 - q) / .45 : 1; c.fillStyle = p.sp && k > .08 ? '#d6f28a' : p.col; const r = p.s * (1 - q * .55) * .62; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); } }, SW);
+    const cy = S.y + S.h * .45; vSmoke(cx, cy + 50, 11, 1500, SW, '150,190,80'); vSmoke(cx, cy, 7, 1200, SW, '206,226,130'); vRing(cx, S.ground - 4, 30, 300, '#d6f28a', 9, 520, SW, .2); vRing(cx, cy, 20, 230, '#f0ffb8', 10, 420, SW);
+    vBurst(cx, cy, { n: 34, color: '#eaffa0', speed: 300, size: 5, grav: -50, dur: 1500, glow: true, delay: SW }); if (!S.quiet) vFlash('#e6ff9a', .3, 260, SW);
+    if (!S.quiet) vText(cx + 130, S.y - 50, 'ボフッ！', { size: 84, color: '#d6f28a', delay: SW }); setTimeout(() => { if (!S.quiet) { shake(12, 340); sfx('boom'); } }, SW);
+    KZDeath.cloud(cx, cy, SW, FLY);
+  },
+  /* le nuage de spores : il part de l'explosion, roule vers le Gardien, l'enveloppe puis retombe */
+  cloud(cx, cy, delay, fly) {
+    const pb = $('#player .body'); if (!pb) return; const h = center(pb), dx = h.x - cx, dy = h.y + 10 - cy, T = fly + 1150, N = 64, disc = (a, b) => { const q = rf(0, 6.283), d = Math.sqrt(Math.random()); return { ox: Math.cos(q) * d * a, oy: Math.sin(q) * d * b }; };
+    if (!KZDeath.puffs) KZDeath.puffs = ['150,186,70', '196,220,110', '96,124,44'].map(rgb => { const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), q = g.createRadialGradient(N / 2, N / 2, 1, N / 2, N / 2, N / 2); q.addColorStop(0, `rgba(${rgb},.75)`); q.addColorStop(.55, `rgba(${rgb},.4)`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(0, 0, N, N); return cv; });
+    const B = Array.from({ length: 30 }, (_, i) => ({ d: rf(0, 130), ...disc(92, 112), r: rf(38, 74), a: rf(0, 6.28), n: i % 3, lift: rf(-70, 20) })), G2 = Array.from({ length: 60 }, () => ({ d: rf(0, 170), ...disc(125, 140), s: rf(1.8, 4.2), a: rf(0, 6.28), lift: rf(-110, 40) }));
+    const at = (p, t) => { const u = Math.max(0, Math.min(1, (t - p.d) / fly)), e = u * u * (3 - 2 * u), w = Math.max(0, t - p.d - fly) / 1000, sp = .35 + .65 * e; return [cx + dx * e + p.ox * sp + Math.sin(p.a + t * .004) * 14 * e - w * 26, cy + dy * e + p.oy * sp + p.lift * Math.sin(u * Math.PI) + Math.cos(p.a + t * .003) * 9 * e - w * 34, u]; };
+    addV(T, (c, k) => {
+      const t = k * T, out = Math.min(1, (T - t) / 800);
+      for (const p of B) { if (t < p.d) continue; const [x, y, u] = at(p, t), r = p.r * (.55 + .6 * u + .25 * (1 - out)); c.globalAlpha = Math.min(1, u * 5) * out * .62; c.drawImage(KZDeath.puffs[p.n], x - r, y - r, r * 2, r * 2); }
+      c.globalCompositeOperation = 'lighter'; c.fillStyle = '#e4ff8c'; for (const p of G2) { if (t < p.d) continue; const [x, y, u] = at(p, t); c.globalAlpha = Math.min(1, u * 5) * out * (.6 + .4 * Math.sin(p.a + t * .02)); c.beginPath(); c.arc(x, y, p.s, 0, 6.283); c.fill(); }
+    }, delay);
+  },
+  /* PV et Garde affichés : ceux d'avant le nuage tant qu'il n'est pas arrivé */
+  owed: { hp: 0, bk: 0, n: 0 },
+  owe(q) { if (reduce || G.hp <= 0) return; const o = KZDeath.owed, [hp, bk] = G.lastHit; o.hp += hp; o.bk += bk; o.n++; q.owe = [hp, bk]; },
+  shown() { const o = KZDeath.owed; return o.n && G.hp > 0 ? { hp: Math.min(G.maxHp, G.hp + o.hp), maxHp: G.maxHp, block: G.block + o.bk } : G; },
+  paid(q) {
+    const o = KZDeath.owed; if (!q.owe || !o.n) return; o.n--; o.hp = o.n ? Math.max(0, o.hp - q.owe[0]) : 0; o.bk = o.n ? Math.max(0, o.bk - q.owe[1]) : 0;
+    const u = $('#player .uinfo'), t = $('#ui .stat.hp'); if (!u || !['player', 'enemy'].includes(G.phase)) return; const s = KZDeath.shown(); u.innerHTML = hpHTML(s, 'player') + chipsHTML(G, true); settleHp(); if (t) t.innerHTML = `${ICON.heart}${s.hp}/${G.maxHp}`;
   },
   esprit(S) {
     const cx = S.x + S.w / 2, T = 1650, N = Math.ceil(S.w / 5), ph = Array.from({ length: N }, () => rf(-1, 1)), D = S.cv.getContext('2d').getImageData(0, 0, S.w, S.h).data;
@@ -10912,7 +10947,7 @@ function deathWait(min) {
   if (KZDeath.skipped) { KZDeath.skipped = 0; return sleep(80); }
   const total = Math.max(min, KZDeath.until - performance.now()), first = Math.min(400, min), rest = total - first; if (reduce || total === min) return sleep(min);
   return sleep(first).then(() => new Promise(done => {
-    const end = () => { clearTimeout(h); removeEventListener('click', skip, true); VFX = []; if (KZDeath.clean) KZDeath.clean(); /* rien ne déborde sur la récompense */ done(); };
+    const end = () => { clearTimeout(h); removeEventListener('click', skip, true); VFX = []; KZDeath.owed = { hp: 0, bk: 0, n: 0 }; if (KZDeath.clean) KZDeath.clean(); /* rien ne déborde sur la récompense */ done(); };
     const skip = ev => { if (ev.target.closest && ev.target.closest('button, a, input, .overlay')) return; ev.stopPropagation(); end(); };
     const h = setTimeout(end, rest); addEventListener('click', skip, true);
   }));
