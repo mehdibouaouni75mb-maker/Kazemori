@@ -1252,6 +1252,18 @@ body:has(.deckview.coll) .menubtn{visibility:hidden}
 #ui,.uinfo{transition:opacity .35s}
 .bossdeath #ui,.bossdeath .uinfo{opacity:0;pointer-events:none}
 
+/* v236 : entrées en scène */
+.cine #ui,.cine .uinfo,.cine .intent{opacity:0!important;pointer-events:none}
+.entcover{position:absolute;inset:0;z-index:880;cursor:pointer}
+.entname{position:absolute;left:0;right:0;bottom:46px;z-index:870;text-align:center;pointer-events:none;opacity:0;font-family:'Yuji Syuku',serif;color:#fff3dc;text-shadow:0 3px 0 #000,0 0 18px #000,0 0 40px #000}
+.entname small{display:block;font-size:24px;letter-spacing:.22em;color:#ffb27a;opacity:0;transform:translateY(10px)}
+.entname b{display:block;font-size:74px;line-height:1.1;font-weight:400;letter-spacing:.3em;opacity:0}
+.entname i{display:block;height:4px;width:640px;max-width:80%;margin:10px auto 0;background:linear-gradient(90deg,#c8281e00,#e03a28 20%,#e03a28 80%,#c8281e00);transform:scaleX(0)}
+.entname.on{opacity:1}
+.entname.on small{opacity:1;transform:none;transition:opacity .3s .15s,transform .3s .15s}
+.entname.on b{opacity:1;letter-spacing:.04em;transition:opacity .25s,letter-spacing .55s cubic-bezier(.1,.8,.2,1)}
+.entname.on i{transform:none;transition:transform .45s .1s cubic-bezier(.2,.8,.2,1)}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3858,7 +3870,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v235';
+const BUILD_TAG = 'v236';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4953,7 +4965,7 @@ function textCtx(plain, d) {
 function startFight(keys, name, kind) {
   const zone = G.masterFight ? 'dojo' : G.campFight && IMG.bg_camp ? 'camp' : (kind === 'boss' && IMG['bg_b_' + bossKey()]) ? 'b_' + bossKey() : zoneOf(G.floor); /* v196 : décor du dojo ; v199 : un décor par boss */
   setZone(zone);
-  $('#units').innerHTML = '';
+  $('#units').innerHTML = ''; if (KZEnter.boss) { KZEnter.boss.done = null; KZEnter.stop(); } KZEnter.fight = kind || 'combat'; /* v236 */
   const scale = (1 + G.floor * .025 + (G.act || 0) * .45) * DF().ehp * tuneMul('ehp', kind);
   G.fightKind = kind || 'combat'; G.fightName = name;
   G.enemies = keys.map(k => makeEnemy(k, scale)); G.fightKind = kind || 'combat'; cycFight();
@@ -9167,7 +9179,7 @@ function enterNode0(id) {
   if (n.type === 'combat' && !G.fights && TUTO.need && !G.daily) tutoStartFight();
   else if (n.type === 'combat') startFight(n.f === 0 ? pick(ENC.first) : pick(ENC[zone]), pick(FIGHT_NAMES[zone]), 'combat');
   else if (n.type === 'elite') startFight(pick(ENC['elite' + (G.act || 0)]), TR('Repaire de l’élite', 'Elite\'s Lair'), 'elite');
-  else if (n.type === 'boss') { startFight([bossKey()].concat((G.act || 0) === 0 && bossKey() === 'sanglier' && !G.boarFreed ? ['marcassin'] : []), bossPlace(), 'boss'); if (!G.daily) bossTalk(bossKey()); }
+  else if (n.type === 'boss') { startFight([bossKey()].concat((G.act || 0) === 0 && bossKey() === 'sanglier' && !G.boarFreed ? ['marcassin'] : []), bossPlace(), 'boss'); if (!G.daily) { const bk = bossKey(); KZEnter.after(() => bossTalk(bk)); } }
   else if (n.type === 'rest') { G.phase = 'rest'; render(); }
   else if (n.type === 'event') { G.seen = G.seen || []; let L = evPool(); if (!L.length) L = EVENTS.filter(e => e.act == null && (!e.boss || e.boss === bossKey())); const ru = rumorAt(id); const ev = ru && !G.seen.includes(ru.id) ? ru : pick(L); G.seen.push(ev.id); G.event = { id: ev.id, result: null, mem: memRead(ev.id) }; jrnSeen(ev.id); G.phase = 'event'; render(); }
   else if (n.type === 'shop') openShop();
@@ -9320,12 +9332,13 @@ function syncUnits() {
     if (!el) {
       el = document.createElement('div'); el.className = 'unit enemy'; el.dataset.uid = e.uid; el.dataset.act = 'target'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', TR('Cibler ', 'Target ') + e.def.name);
       el.innerHTML = `<div class="intent"></div><div class="mover"><div class="reticle"></div><div class="body" style="width:${L.w}px;height:${L.h}px"><div class="shadow"></div>${ART[e.key]()}</div></div><div class="uinfo" style="width:${Math.max(170, Math.min(L.w, 220))}px"></div>`;
-      el.style.cssText = `left:${L.x + 120}px;top:${GROUND - L.h}px;width:${L.w}px;opacity:0`;
-      U.appendChild(el); void el.offsetWidth; el.style.transition = 'left .5s, opacity .5s'; el.style.opacity = '';
+      const late = !KZEnter.fight && G.phase !== 'reward' && !!U.querySelector('.enemy'); /* v236 : renfort ou ennemi appelé en plein combat */
+      el.style.cssText = `left:${L.x}px;top:${GROUND - L.h}px;width:${L.w}px`; U.appendChild(el);
+      if (reduce || !(KZEnter.fight || late) || !KZEnter.run(e, el, L, i, late)) { el.style.left = L.x + 120 + 'px'; el.style.opacity = '0'; void el.offsetWidth; el.style.transition = 'left .5s, opacity .5s'; el.style.opacity = ''; }
     }
     el.style.left = L.x + 'px';
     el.classList.toggle('targeted', !!(tgt && tgt.uid === e.uid && alive().length > 1));
-    if (e.hp <= 0 && !e.fled && !e.dying) KZDeath.run(e, el); /* v217 */
+    if (e.hp <= 0 && !e.fled && !e.dying) { KZEnter.end(el); KZDeath.run(e, el); } /* v217 */
     el.classList.toggle('dead', e.hp <= 0);
     el.classList.toggle('flying', !!(e.def.fly && !e.grounded && e.hp > 0)); el.classList.toggle('grounded', !!(e.grounded && e.hp > 0)); el.classList.toggle('fury', !!e.fury); el.classList.toggle('countering', !!(e.intent && e.intent.counter && !e.stunned && G.phase === 'player'));
     const iEl = el.querySelector('.intent'); iEl.innerHTML = G.phase === 'player' || G.phase === 'enemy' ? intentHTML(e) : ''; const iTop = Math.max(-84, 104 - (GROUND - L.h)); iEl.style.top = iTop + 'px';
@@ -9334,7 +9347,7 @@ function syncUnits() {
     if (e.def.atkStyle === 'gatling') gorSync(e); /* v219 */
     if (e.key === 'naja' && IMG.naja_cou) { cobraImg('naja_cou'); cobraImg('naja_corps'); } /* v225 : images prêtes avant son coup */
     if (e.key === 'naja') najaArcs(e, el); /* v226 */
-  });
+  }); KZEnter.fight = 0; KZEnter.until = Math.max(KZEnter.until, performance.now() + KZEnter.dur); KZEnter.dur = 0; if (KZEnter.banner && !KZEnter.boss) { KZEnter.banner = 0; showBanner(); } /* v236 */
 }
 function mapHTML() {
   const M = G.map, N = M.nodes, R = reachable(), fox = foxJumps();
@@ -9730,7 +9743,7 @@ function runFx() {
   });
   Object.entries(per).forEach(([u, n]) => { if (n >= 3) { const el = document.querySelector(`.enemy[data-uid="${u}"] .body`); if (el) { const c = center(el); spawn('combo', `${n}<small>coups</small>`, c.x + 100, c.y - 160, 1300, (n - 1) * 85 + 100); } } });
 }
-function showBanner() { sfx('saison'); const s = season(); spawn('banner', `<span class="k">${s.k}</span><span class="t">${s.name}<small>${s.effect}</small></span>`, 0, 220, 1900); }
+function showBanner() { if (KZEnter.fight || KZEnter.boss) { KZEnter.banner = 1; return; } { const left = KZEnter.until - performance.now(), g0 = G, t0 = G.turn; if (left > 0) { KZEnter.until = 0; setTimeout(() => { if (G === g0 && G.turn === t0 && G.phase === 'player') showBanner(); }, left); return; } } /* v236 : après les entrées en scène */ sfx('saison'); const s = season(); spawn('banner', `<span class="k">${s.k}</span><span class="t">${s.name}<small>${s.effect}</small></span>`, 0, 220, 1900); }
 
 /* ===================== INPUT ===================== */
 let drag = null, suppressClick = false;
@@ -10648,7 +10661,7 @@ Object.assign(MECH, {
     const L = alive().filter(e => e.def.first); if (!L.length) return;
     L.forEach((e, i) => {
       const dmg = enemyAtkValue(e, { atk: e.def.first }); damagePlayer(dmg);
-      setTimeout(() => { const el = F148.el(e), m = el && el.querySelector('.mover'), pb = $('#player .body'); if (!m || !pb) return; const A = FOE_MOVE.shiba(m); m.animate(A.fr, { duration: A.dur, easing: 'linear' }); setTimeout(() => FOE_FX.shiba(e, {}, center(pb)), A.hit); }, 300 + i * 500);
+      setTimeout(() => { const el = F148.el(e), m = el && el.querySelector('.mover'), pb = $('#player .body'); if (!m || !pb) return; const A = FOE_MOVE.shiba(m); m.animate(A.fr, { duration: A.dur, easing: 'linear' }); setTimeout(() => FOE_FX.shiba(e, {}, center(pb)), A.hit); }, (reduce ? 300 : 560 + G.enemies.indexOf(e) * 130) + i * 500); /* v236 : après son arrivée */
     });
     hint(TR(`<b>Démarrage</b> : le Shiba-Bécane te mord avant même ton premier tour !`, `<b>Kick-start</b>: the Motorbike Shiba bites you before your first turn!`));
   },
@@ -10931,6 +10944,7 @@ KZDeath.LEN.boss = 5450;
       if (k < .2) { const r = 95 * s * (.5 + k * 4); c.globalAlpha = 1 - k / .2; c.drawImage(R.white, x - r, y - r, r * 2, r * 2); }
     }, at);
   };
+  KZDeath.art = art; /* v236 : sert aussi à l'entrée du Lion */
   let timers = [], zoom = null;
   /* fin de scène ou scène passée d'un toucher : plus rien ne reste (sons, zoom, voile sombre) */
   KZDeath.clean = () => { if (KZDeath.unskip) { KZDeath.unskip(); KZDeath.unskip = null; } timers.forEach(clearTimeout); timers = []; if (zoom) { try { zoom.cancel(); } catch (e) {} zoom = null; } const w = $('#world'); if (w) w.classList.remove('bossdeath'); if (KZDeath.bossOn) { KZDeath.bossOn = 0; VFXB = []; } };
@@ -11570,6 +11584,164 @@ async function elephantStomp(e, it, mover, strike) {
     vRing(x, GROUND + 4, 16, 170, fire ? '#ff9a3a' : '#c8b8e0', 7, 420, 0, .25); if (fire) { sfx('jet'); vEmbers(x, GROUND, 22, 1000); } shake(12, 340); return true;
   };
 }
+
+/* ===================== v236 : ENTRÉES EN SCÈNE (demande de Mehdi, 30/12) =====================
+   Chaque ennemi arrive à sa façon : chute, sortie de terre, saut, vol, course ou apparition (ENTER_OF). Moins d'une seconde
+   pour un ennemi normal, un peu plus pour une élite ; on peut jouer pendant ce temps.
+   Boss (ENTER_BOSS) : le décor s'assombrit, il entre à sa manière, son nom s'affiche, puis son dialogue s'ouvre. Un toucher passe. */
+const ENTER_OF = {
+  scara: ['boule', 820], herisson: ['boule', 800], tortue: ['chute', 760], golem: ['chute', 1050, 1], araignee: ['fil', 900],
+  taupe: ['terre', 760], champi: ['pousse', 720], mukade: ['terre', 900, 1], croco: ['terre', 1000, 1],
+  crapaud: ['saut', 820, 2, 150], kappa: ['saut', 760, 2, 80], ecureuil: ['saut', 720, 3, 70], singe: ['salto', 780], loup: ['saut', 900, 1, 170], samourai: ['pose', 1250],
+  corbeau: ['pique', 760], corbeauchef: ['pique', 950], tengu: ['rafale', 900], hibou: ['plane', 1200], chauvesouris: ['zigzag', 850], cigale: ['vibre', 820],
+  marcassin: ['trot', 900, 5, 16], louveteau: ['trot', 760, 4, 22], rat: ['trot', 620, 6, 10], fourmi: ['trot', 780, 7, 6], salamandre: ['glisse', 900], limace: ['glisse', 950], tanuki: ['tambour', 950], shiba: ['derape', 500], rhino: ['charge', 1150],
+  lanterne: ['allume', 950], ombrehiko: ['fumee', 1150], maitre: ['flamme', 1200],
+};
+const BOSS_TITLE = { sanglier: ['Ancien des Racines', 'Elder of the Roots'], gorille: ['Ancien des Racines', 'Elder of the Roots'], naja: ['Ancien de la Bambouseraie', 'Elder of the Bamboo Grove'], elephant: ['Géant de la Bambouseraie', 'Giant of the Bamboo Grove'], mante: ['Ancienne de la Forge', 'Elder of the Forge'], lion: ['Roi de la Forge', 'King of the Forge'] };
+const enterDust = (x, n = 14, sp = 170) => vBurst(x, GROUND + 2, { n, color: '#8a7a66', speed: sp, size: 8, grav: 260, dur: 620, dir: -Math.PI / 2, spread: 1.4 });
+const KZEnter = {
+  fight: 0, dur: 0, until: 0, banner: 0, boss: null, wait: null,
+  /* trajectoire : [temps 0..1, x, y, rotation, échelle x, échelle y, accélération vers le point suivant] */
+  path(el, P, T, delay = 0, origin = '50% 100%') {
+    const m = el.querySelector('.mover'), o0 = m.style.transformOrigin; m.style.transformOrigin = origin;
+    const a = m.animate(P.map(([t, x, y, r = 0, sx = 1, sy = 1, ease]) => ({ offset: t, transform: `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`, easing: ease || 'linear' })), { duration: T, delay, fill: 'backwards' });
+    a.finished.catch(() => {}).then(() => { m.style.transformOrigin = o0; }); (el._ent = el._ent || []).push(a); return a;
+  },
+  anim(el, sel, fr, o) { const n = el.querySelector(sel); if (!n) return null; const a = n.animate(fr, { fill: 'backwards', ...o }); (el._ent = el._ent || []).push(a); return a; },
+  end(el) { (el._ent || []).forEach(a => { try { a.finish(); } catch (e) {} }); el._ent = null; },
+  /* appelé quand l'élément de l'ennemi vient d'être créé */
+  run(e, el, L, i, late) {
+    const boss = KZEnter.fight === 'boss' && ENTER_BOSS[e.key] && !KZEnter.boss, d = late ? 0 : i * 130 + (KZEnter.fight === 'boss' ? 1500 : 60), k = ENTER_OF[e.key];
+    if (!boss && !k) return false;
+    if (boss) { try { KZEnter.playBoss(e, el, L); } catch (err) { console.error('entrée', err); KZEnter.stop(); } return true; }
+    const [n, T] = k, g = { x: L.x + L.w / 2, w: L.w, h: L.h, off: 1290 - L.x, up: -(GROUND - L.h) - L.h - 20 }, later = (t, f) => setTimeout(() => { if (el.isConnected && e.hp > 0 && el._ent) f(); }, d + t);
+    KZEnter.dur = Math.max(KZEnter.dur, d + T); KZEnter.anim(el, '.reticle', [{ opacity: 0 }, { opacity: 0 }], { duration: T, delay: d });
+    KZEnter.kinds[n](el, g, T, d, later, k); KZEnter.anim(el, '.uinfo', [{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: T + 200, delay: d }); KZEnter.anim(el, '.intent', [{ opacity: 0 }, { opacity: 0, offset: .7 }, { opacity: 1 }], { duration: T + 250, delay: d });
+    return true;
+  },
+  shade(el, T, d) { KZEnter.anim(el, '.shadow', [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }], { duration: T, delay: d }); },
+  /* sort du sol : seule la partie au-dessus de la terre se voit */
+  rise(el, g, P, T, d) {
+    const m = P.map(([t, p, r = 0, ease]) => [t, p, r, ease]); KZEnter.path(el, m.map(([t, p, r, ease]) => [t, 0, p * g.h, r, 1, 1, ease]), T, d);
+    KZEnter.anim(el, '.body', m.map(([t, p, r, ease]) => ({ offset: t, clipPath: `inset(-60% -40% ${Math.max(p > 0 ? 0 : -20, p * 100)}% -40%)`, easing: ease || 'linear' })), { duration: T, delay: d });
+  },
+  kinds: {
+    boule(el, g, T, d, later) { KZEnter.path(el, [[0, 60, g.up, 560, 1, 1, 'cubic-bezier(.5,0,1,.7)'], [.42, 18, 0, 250, 1.1, .85, 'cubic-bezier(.1,.6,.5,1)'], [.58, 8, -g.h * .55, 130, 1, 1, 'cubic-bezier(.5,0,1,.6)'], [.76, 0, 0, 18, 1.08, .88, 'cubic-bezier(.1,.6,.5,1)'], [.87, 0, -14, 0], [1, 0, 0]], T, d, '50% 55%'); KZEnter.shade(el, T * .42, d); later(T * .42, () => { enterDust(g.x + 18, 13, 170); shake(4, 140); sfx('pas'); }); later(T * .76, () => enterDust(g.x, 7, 110)); },
+    chute(el, g, T, d, later, k) { const big = k[2]; KZEnter.path(el, [[0, 0, g.up, big ? 4 : -7, 1, 1, 'cubic-bezier(.55,0,1,.6)'], [.42, 0, 0, 0, 1.16, .8, 'cubic-bezier(.1,.7,.3,1)'], [.62, 0, 0, 0, .96, 1.05], [.8, 0, 0, 0, 1.01, .99], [1, 0, 0]], T, d); KZEnter.shade(el, T * .42, d); later(T * .42, () => { enterDust(g.x, big ? 26 : 18, big ? 270 : 200); vRing(g.x, GROUND, 20, big ? 230 : 150, '#e8d6b4', 7, 420, 0, .22); shake(big ? 12 : 7, big ? 340 : 220); sfx(big ? 'boom' : 'pas'); if (big) vCrack(g.x - 130, g.x + 130, GROUND + 6, 900); }); },
+    fil(el, g, T, d) { KZEnter.path(el, [[0, 0, g.up, 0, 1, 1, 'cubic-bezier(.2,.5,.3,1)'], [.62, 0, -34, 3, 1, 1, 'ease-in-out'], [.78, 0, -46, -2, 1, 1, 'cubic-bezier(.5,0,1,.6)'], [.9, 0, 0, 0, 1.05, .93], [1, 0, 0]], T, d, '50% 0%'); KZEnter.shade(el, T * .8, d);
+      addV(T, (c, q) => { const b = el.querySelector('.body'); if (!b) return; const p = center(b), y = p.y - g.h * .42, a = q > .82 ? (1 - q) / .18 : 1; c.globalAlpha = a * .9; c.strokeStyle = '#1a1512'; c.lineWidth = 4; c.beginPath(); c.moveTo(g.x + 40, -10); c.lineTo(p.x + 40, y); c.stroke(); c.strokeStyle = '#cfc8bc'; c.lineWidth = 2; c.stroke(); }, d); },
+    terre(el, g, T, d, later, k) { const big = k[2]; KZEnter.rise(el, g, [[0, 1.02, 5], [.24, .96, -4, 'cubic-bezier(.2,.8,.3,1)'], [.62, -.13, 4, 'cubic-bezier(.5,0,.8,.5)'], [.82, 0, 0], [1, 0, 0]], T, d);
+      for (let t = 0; t < T * .5; t += 60) later(t, () => vBurst(g.x + rf(-.3, .3) * g.w, GROUND + 4, { n: 6, color: ['#5a4632', '#7a6248', '#3e3024'][(t / 60) % 3], speed: 190, size: 9, grav: 420, dur: 620, dir: -Math.PI / 2, spread: .8 }));
+      later(T * .24, () => { shake(big ? 10 : 6, 260); sfx('pas'); vBurst(g.x, GROUND + 4, { n: big ? 34 : 22, color: '#5a4632', speed: big ? 380 : 290, size: 11, grav: 520, dur: 820, dir: -Math.PI / 2, spread: 1 }); vSmoke(g.x, GROUND, big ? 8 : 5, 900, 0, '120,100,78'); }); },
+    pousse(el, g, T, d, later) { KZEnter.path(el, [[0, 0, 0, 0, .12, .04, 'cubic-bezier(.2,.9,.3,1)'], [.4, 0, 0, 0, .8, 1.25], [.62, 0, 0, 0, 1.15, .86], [.82, 0, 0, 0, .97, 1.04], [1, 0, 0]], T, d); later(0, () => { enterDust(g.x, 12, 170); sfx('pas'); }); later(T * .4, () => { vBurst(g.x, GROUND - g.h * .7, { n: 20, color: '#d6f28a', speed: 150, size: 5, grav: -30, dur: 900, glow: true }); vSmoke(g.x, GROUND - g.h * .4, 4, 900, 0, '170,200,90'); }); },
+    saut(el, g, T, d, later, [, , n, H]) { const P = [[0, g.off, 0, 6]], S = g.off; for (let j = 0; j < n; j++) { const x0 = S * (1 - j / n), x1 = S * (1 - (j + 1) / n), t = q => (j + q) / n * .88, h = H * (n > 1 ? 1 - j * .22 : 1); P.push([t(.12), x0 - S / n * .04, 0, -3, .95, 1.06, 'cubic-bezier(.2,.6,.5,1)'], [t(.52), (x0 + x1) / 2, -h, 2, .98, 1.03, 'cubic-bezier(.5,0,.8,.5)'], [t(.9), x1, 0, 4, 1.1, .86, 'ease-out']); later(T * t(.9), () => { enterDust(g.x + x1, 10, 140); if (j === n - 1) { shake(n === 1 ? 7 : 4, 160); sfx('pas'); } }); } P.push([1, 0, 0]); KZEnter.path(el, P, T, d); },
+    salto(el, g, T, d, later) { KZEnter.path(el, [[0, 260, g.up, -540, 1, 1, 'cubic-bezier(.4,.2,.8,.7)'], [.62, 0, -6, 0, 1, 1], [.68, 0, 0, 0, 1.14, .82, 'ease-out'], [.85, 0, -8, 0, .97, 1.04], [1, 0, 0]], T, d, '50% 50%'); KZEnter.shade(el, T * .6, d); later(T * .66, () => { enterDust(g.x, 14, 170); shake(5, 160); sfx('pas'); }); },
+    /* le samouraï : grand saut, il se reçoit ramassé, attend, puis se redresse */
+    pose(el, g, T, d, later) { KZEnter.path(el, [[0, g.off * .8, g.up * .8, -14, 1, 1, 'cubic-bezier(.4,.2,.9,.7)'], [.3, 0, 0, 0, 1.2, .68, 'ease-out'], [.36, 0, 0, 0, 1.12, .76], [.68, 0, 0, 0, 1.11, .775, 'cubic-bezier(.3,0,.2,1)'], [.9, 0, 0, 0, .985, 1.02], [1, 0, 0]], T, d); KZEnter.shade(el, T * .3, d); later(T * .3, () => { enterDust(g.x, 24, 250); vRing(g.x, GROUND, 20, 220, '#e8d6b4', 7, 420, 0, .2); shake(10, 260); sfx('pas'); }); later(T * .86, () => { vSlash(g.x - g.w * .2, GROUND - g.h * .5, -.7, 190, '#fff6da', 7, 0, 300); sfx('croc'); }); },
+    pique(el, g, T, d, later) { KZEnter.path(el, [[0, g.off * .9, g.up * .9, 26, .9, .9, 'cubic-bezier(.4,0,.6,1)'], [.5, 70, 40, 20, 1, 1, 'cubic-bezier(.2,.6,.4,1)'], [.74, -34, -46, -14], [1, 0, 0]], T, d, '50% 50%'); for (let j = 0; j < 4; j++) later(T * (.3 + j * .14), () => { const b = el.querySelector('.body'); if (!b) return; const p = center(b); vBurst(p.x + 30, p.y, { n: 3, color: '#232838', speed: 90, size: 10, shape: 'leaf', dur: 800, grav: 90 }); }); later(T * .5, () => sfx('kaze')); },
+    rafale(el, g, T, d, later) { KZEnter.path(el, [[0, g.off + 200, -160, -12, 1.25, .85, 'cubic-bezier(.1,.8,.2,1)'], [.42, -70, -20, 8, 1.04, .97, 'ease-in-out'], [.7, 14, -8, -3], [1, 0, 0]], T, d, '50% 50%'); const S = Array.from({ length: 14 }, () => [rf(-.5, .5), rf(180, 420), rf(0, .4), rf(2, 5)]);
+      addV(T * .6, (c, q) => { c.lineCap = 'round'; c.strokeStyle = '#e8f4ff'; for (const [y, l, o, w] of S) { const u = (q - o) / .6; if (u <= 0 || u >= 1) continue; c.globalAlpha = Math.sin(u * Math.PI) * .7; c.lineWidth = w; const x = 1290 - (1290 - g.x + 200) * u; c.beginPath(); c.moveTo(x, GROUND - g.h * .6 + y * g.h); c.lineTo(x + l, GROUND - g.h * .6 + y * g.h - 14); c.stroke(); } }, d); later(60, () => sfx('elanfort')); },
+    plane(el, g, T, d, later) { KZEnter.path(el, [[0, 330, g.up, 14, .7, .7, 'cubic-bezier(.3,.1,.3,1)'], [.6, -46, -34, -7, 1, 1, 'ease-in-out'], [1, 0, 0]], T, d, '50% 50%'); later(T * .62, () => { const x = g.x - 4, y = GROUND - g.h * .72; vRing(x, y, 10, 130, '#fff6c8', 6, 420); vFlash('#fff6c8', .16, 260); sfx('faisceau'); }); },
+    zigzag(el, g, T, d) { KZEnter.path(el, [[0, g.off * .8, g.up * .8, 16, .8, .8, 'ease-in-out'], [.25, 150, -190, -18, .9, .9, 'ease-in-out'], [.45, 210, -60, 16, 1, 1, 'ease-in-out'], [.65, -60, -110, -14, 1, 1, 'ease-in-out'], [.84, 26, 10, 6, 1, 1, 'ease-in-out'], [1, 0, 0]], T, d, '50% 50%'); },
+    vibre(el, g, T, d, later) { const P = []; for (let j = 0; j <= 16; j++) { const q = j / 16, e = 1 - Math.pow(1 - q, 2.4); P.push([q, (1 - e) * 300 + (j % 2 ? 7 : -7) * (1 - q), g.up * (1 - e), (j % 2 ? 3 : -3) * (1 - q)]); } KZEnter.path(el, P, T, d, '50% 50%'); later(T * .85, () => { for (let j = 0; j < 3; j++) vRing(g.x, GROUND - g.h * .5, 14, 110 + j * 30, '#ff6a5a', 4, 380, j * 90); }); },
+    trot(el, g, T, d, later, [, , n, H]) { const P = [[0, g.off, 0]]; for (let j = 0; j < n; j++) { const x = q => g.off * (1 - (j + q) / n); P.push([(j + .5) / n * .92, x(.5), -H, j % 2 ? 2 : -2, 1, 1, 'ease-in'], [(j + 1) / n * .92, x(1), 0, 0, 1.02, .97, 'ease-out']); later(T * (j + 1) / n * .92, () => enterDust(g.x + x(1) + g.w * .25, 4, 90)); } P.push([1, 0, 0]); KZEnter.path(el, P, T, d); },
+    glisse(el, g, T, d, later, k) { const P = []; for (let j = 0; j <= 10; j++) { const q = j / 10, e = 1 - Math.pow(1 - q, 1.8); P.push([q, g.off * (1 - e), 0, 0, 1 + (j % 2 && j < 10 ? .05 : 0), 1 - (j % 2 && j < 10 ? .05 : 0)]); } KZEnter.path(el, P, T, d); },
+    tambour(el, g, T, d, later) { KZEnter.path(el, [[0, g.off, 0, 0, 1, 1, 'ease-out'], [.15, g.off * .72, -16, 4], [.3, g.off * .44, 0, -3], [.45, g.off * .18, -14, 4], [.58, 0, 0, 0, 1.03, .96, 'ease-out'], [.68, 0, 0, 0, .95, 1.06], [.74, 0, 0, 0, 1.09, .92], [.84, 0, 0, 0, .96, 1.05], [.9, 0, 0, 0, 1.08, .93], [1, 0, 0]], T, d); [.74, .9].forEach((q, j) => later(T * q, () => { vRing(g.x, GROUND - g.h * .4, 20, 130 + j * 40, '#ffd27a', 7, 360); sfx('pas'); shake(4 + j * 2, 130); if (j) vText(g.x + 60, GROUND - g.h - 26, 'ドドン！', { size: 52, color: '#ffd27a' }); })); },
+    derape(el, g, T, d, later) { KZEnter.path(el, [[0, g.off + 120, 0, 0, 1.08, .95, 'cubic-bezier(.2,.4,.5,1)'], [.46, -64, 0, -9, 1, 1, 'cubic-bezier(.1,.6,.4,1)'], [.66, -84, 0, -12, .97, 1.02, 'ease-in-out'], [.88, 4, 0, 2], [1, 0, 0]], T, d, '15% 100%'); later(0, () => sfx('elan')); for (let j = 0; j < 7; j++) later(T * (.34 + j * .05), () => { vSmoke(g.x + g.w * .3 - 60, GROUND + 6, 2, 760, 0, '190,186,180'); vBurst(g.x + g.w * .25 - 60, GROUND, { n: 5, color: '#ffc24a', speed: 210, size: 4, dur: 340, glow: true, shape: 'shard', dir: -.3, spread: .4, grav: 60 }); }); },
+    charge(el, g, T, d, later) { KZEnter.path(el, [[0, g.off + 160, 0, -4, 1.05, .96, 'cubic-bezier(.3,.3,.5,1)'], [.4, 30, 0, -5, 1.04, .97, 'cubic-bezier(.1,.6,.3,1)'], [.72, -46, 0, 3, .97, 1.03, 'ease-in-out'], [.9, 2, 0], [1, 0, 0]], T, d); for (let j = 0; j < 5; j++) later(j * T * .08, () => { shake(3 + j * 1.5, 100); sfx('pas'); }); for (let j = 0; j < 8; j++) later(T * (.34 + j * .045), () => { [.2, .75].forEach(f => { vBurst(g.x + (f - .5) * g.w - 20, GROUND, { n: 6, color: '#a08a6a', speed: 210, size: 9, dir: Math.PI + .5, spread: .5, grav: 160, dur: 560 }); }); }); later(T * .74, () => { vSmoke(g.x - g.w * .4, GROUND - g.h * .5, 6, 800, 0, '236,236,236'); sfx('jet'); }); },
+    allume(el, g, T, d, later) { KZEnter.path(el, [[0, 0, -46], [.6, 0, -20, 3], [.8, 0, -8, -2], [1, 0, 0]], T, d, '50% 0%'); KZEnter.anim(el, '.body', [[0, 0, 0], [.18, .5, .08], [.3, 1, 1.8], [.36, 1, .12], [.5, 1, .2], [.56, 1, 2], [.64, 1, .5], [.74, 1, 1.7], [1, 1, 1]].map(([o, a, b]) => ({ offset: o, opacity: a, filter: `brightness(${b})` })), { duration: T, delay: d }); [.3, .56, .74].forEach((q, j) => later(T * q, () => { vRing(g.x, GROUND - g.h * .5, 14, 90 + j * 40, '#8fdcff', 5, 380); if (j === 2) sfx('jet'); })); },
+    fumee(el, g, T, d, later) { KZEnter.anim(el, '.body', [{ opacity: 0, filter: 'brightness(0) blur(16px)', offset: 0 }, { opacity: .8, filter: 'brightness(0) blur(8px)', offset: .45 }, { opacity: 1, filter: 'brightness(0) blur(1px)', offset: .72 }, { opacity: 1, filter: 'brightness(1) blur(0)', offset: 1 }], { duration: T, delay: d }); KZEnter.path(el, [[0, 0, 0, 0, 1.4, .3, 'ease-out'], [.55, 0, 0, 0, .95, 1.08], [1, 0, 0]], T, d); for (let j = 0; j < 8; j++) later(j * T * .08, () => vSmoke(g.x + rf(-.25, .25) * g.w, GROUND - rf(0, .4) * g.h, 4, 900, 0, j % 2 ? '60,20,40' : '24,16,28')); later(T * .76, () => { vRing(g.x, GROUND - g.h * .5, 16, 190, '#ff5a3a', 6, 460); sfx('jet'); }); },
+    flamme(el, g, T, d, later) { const fr = (o, p) => ({ offset: o, clipPath: `inset(${p}% -30% -10% -30%)` }); KZEnter.anim(el, '.body', [fr(0, 104), fr(.15, 100), fr(.8, 0), fr(1, -30)], { duration: T, delay: d }); for (let j = 0; j < 14; j++) later(T * (.08 + j * .055), () => { const y = GROUND - g.h * Math.min(1, j / 12); vBurst(g.x, y, { n: 12, color: j % 3 ? '#4fb4ff' : '#d8f4ff', speed: g.w * .55, size: 7, grav: -160, dur: 560, glow: true, dir: j % 2 ? 0 : Math.PI, spread: .35 }); }); later(0, () => { sfx('jet'); vRing(g.x, GROUND, 20, 190, '#7ad0ff', 6, 700, 0, .22); }); },
+  },
+  /* ---- boss ---- */
+  after(f) { if (KZEnter.boss) KZEnter.boss.done = f; else f(); },
+  stop() {
+    const B = KZEnter.boss; if (!B) return; KZEnter.boss = null; B.timers.forEach(clearTimeout); B.live = 0; B.offs.forEach(f => { try { f(); } catch (e) {} }); if (B.el) KZEnter.end(B.el); document.querySelectorAll('.enemy').forEach(KZEnter.end); VFX = []; VFXB = [];
+    $('#world').classList.remove('cine'); B.cover.remove(); B.name.remove(); if (KZEnter.banner) { KZEnter.banner = 0; if (B.el.isConnected && G.turn) showBanner(); }
+    if (B.done && B.el.isConnected && G.phase === 'player') B.done();
+  },
+  playBoss(e, el, L) {
+    const [T, run] = ENTER_BOSS[e.key], cover = document.createElement('div'), name = document.createElement('div'), ti = BOSS_TITLE[e.key], B = KZEnter.boss = { el, e, T, live: 1, timers: [], offs: [], cover, name, t0: performance.now(), done: null };
+    cover.className = 'entcover'; name.className = 'entname'; name.innerHTML = `<small>${TR(ti[0], ti[1])}</small><b>${e.def.name}</b><i></i>`; $('#stage').append(name, cover); $('#world').classList.add('cine');
+    let armed = 0; B.timers.push(setTimeout(() => { armed = 1; }, 350)); ['pointerdown', 'mousedown', 'touchstart', 'pointerup'].forEach(t => cover.addEventListener(t, ev => ev.stopPropagation())); cover.addEventListener('click', ev => { ev.stopPropagation(); if (armed) KZEnter.stop(); });
+    const g = { x: L.x + L.w / 2, w: L.w, h: L.h, off: 1290 - L.x, up: -(GROUND - L.h) - L.h - 30 }, later = (t, f) => B.timers.push(setTimeout(() => { if (B.live) f(); }, t));
+    /* voile sombre derrière les personnages */
+    B.dark = .72; addVB(T + 200, (c, k) => { const t = k * (T + 200); c.globalAlpha = B.dark * Math.min(1, t / 250) * Math.min(1, Math.max(0, (T - t) / 650)); c.fillStyle = '#07040c'; c.fillRect(0, 0, 1280, 720); });
+    run(el, g, later, B); later(T - 1250, () => name.classList.add('on')); later(T, () => KZEnter.stop());
+  },
+  /* une toile qui suit une pose dans le temps (tête, trompe, cou) */
+  pose(B, cv, f, from, to) { if (!cv) return; let off = 0; const stop = () => { if (!off) { off = 1; cv.off(); } }; B.offs.push(stop); const tick = () => { if (off) return; const t = performance.now() - B.t0; if (t >= to || !B.live) return stop(); cv.draw(f(Math.max(from, t))); requestAnimationFrame(tick); }; tick(); },
+};
+const keyed = K => t => { let i = 1; while (i < K.length - 1 && K[i][0] < t) i++; const a = K[i - 1], b = K[i], u = smooth01((t - a[0]) / (b[0] - a[0] || 1)); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * u); };
+const ENTER_BOSS = {
+  /* un phare au loin, un sifflet, puis il freine dans la vapeur */
+  sanglier: [3000, (el, g, later, B) => {
+    const y = GROUND - g.h * .72; sfx('loco');
+    KZEnter.path(el, [[0, g.off + 260, 0, -3, 1.04, .97], [.27, g.off + 200, 0, -4, 1.05, .96, 'cubic-bezier(.2,.5,.45,1)'], [.45, -30, 0, -4, 1.04, .97, 'cubic-bezier(.1,.6,.3,1)'], [.6, -58, 0, 2.5, .97, 1.03, 'ease-in-out'], [.7, 0, 0, -1], [.76, 0, 0], [1, 0, 0]], B.T);
+    addV(1400, (c, k) => { const t = k * 1400, a = Math.min(1, t / 500) * (t > 1150 ? (1400 - t) / 250 : 1), hx = t < 810 ? 1262 : Math.max(g.x - g.w * .2, 1262 - (t - 810) * 1.35), R = 26 + 70 * Math.min(1, t / 810), fl = 1 + Math.sin(t * .05) * .06; c.globalCompositeOperation = 'lighter';
+      const b = c.createLinearGradient(hx, 0, hx - 900, 0); b.addColorStop(0, `rgba(255,220,150,${.42 * a})`); b.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = b; c.beginPath(); c.moveTo(hx, y - 8); c.lineTo(hx - 900, y - 130 * fl); c.lineTo(hx - 900, y + 200 * fl); c.lineTo(hx, y + 10); c.closePath(); c.fill();
+      const q = c.createRadialGradient(hx, y, 1, hx, y, R * 2 * fl); q.addColorStop(0, `rgba(255,250,225,${a})`); q.addColorStop(.25, `rgba(255,214,130,${.7 * a})`); q.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = q; c.fillRect(hx - R * 3, y - R * 3, R * 6, R * 6); });
+    for (let t = 250; t < 850; t += 120) later(t, () => shake(2 + t / 300, 110));
+    later(820, () => sfx('frein')); for (let j = 0; j < 14; j++) later(1060 + j * 48, () => { const m = center(el.querySelector('.body')); [-.3, .15, .42].forEach(f => trainSparks(m.x + f * g.w, GROUND, 6, 260 - j * 10)); vSmoke(m.x + rf(-.3, .4) * g.w, GROUND, 3, 1000, 0, '236,236,236'); });
+    later(1100, () => shake(9, 500)); later(1850, () => { [-.35, .1, .4].forEach((f, i) => vSmoke(g.x + f * g.w, GROUND - 20, 6, 1100, i * 80, '236,236,236')); vText(g.x + 40, GROUND - g.h - 40, 'ポォーッ！', { size: 72, color: '#fff2d8', dur: 900 }); sfx('jet'); });
+    later(1900, () => { const f = keyed([[1900, 0, 0], [2060, 10, 6], [2230, -24, 6], [2420, -20, 0], [2600, 4, 0], [2760, 0, 0]]); KZEnter.pose(B, tuskCanvasP(el), t => f(t), 1900, 2780); });
+  }],
+  /* une ombre grandit au sol, il tombe du ciel, le sol se fend */
+  gorille: [3100, (el, g, later, B) => {
+    KZEnter.path(el, [[0, 0, g.up - 120, 5], [.32, 0, g.up - 120, 5, .96, 1.06, 'cubic-bezier(.6,0,1,.7)'], [.4, 0, 0, 0, 1.24, .7, 'cubic-bezier(.1,.7,.3,1)'], [.46, 0, 0, 0, 1.13, .82], [.58, 0, 0, 0, 1.12, .83, 'cubic-bezier(.4,0,.2,1)'], [.68, 0, 0, 0, .95, 1.06], [.74, 0, 0, 0, 1.02, .98], [.79, 0, 0, -1.5, 1.04, 1.03], [.83, 0, 0, 1.5, 1.02, 1.05], [.87, 0, 0, -1.5, 1.04, 1.03], [.92, 0, 0], [1, 0, 0]], B.T);
+    KZEnter.anim(el, '.shadow', [{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1, offset: .42 }, { opacity: 1 }], { duration: B.T });
+    addV(1240, (c, k) => { const r = g.w * (.12 + .5 * k * k); c.globalAlpha = .25 + .6 * k; const q = c.createRadialGradient(0, 0, 1, 0, 0, r); q.addColorStop(0, '#000000'); q.addColorStop(.7, '#000000b0'); q.addColorStop(1, '#00000000'); c.translate(g.x, GROUND + 4); c.scale(1, .2); c.fillStyle = q; c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.fill(); });
+    later(150, () => sfx('grondement')); for (let j = 0; j < 7; j++) later(300 + j * 120, () => vBurst(g.x + rf(-120, 120), -10, { n: 3, color: '#7a6a56', speed: 60, size: 8, grav: 900, dur: 900 }));
+    later(1240, () => { vFlash('#fff0d8', .4, 200); shake(20, 620); sfx('boom'); punch(g.x, GROUND, .06); vCrack(g.x - 330, g.x + 300, GROUND + 8, 950); vRing(g.x, GROUND, 30, 480, '#e8d6b4', 12, 640, 0, .2); vRing(g.x, GROUND, 20, 300, '#fff4dc', 7, 460, 60, .2); enterDust(g.x, 44, 430); [-.7, -.35, .35, .7].forEach(f => vSmoke(g.x + f * g.w, GROUND + 10, 6, 1300, 0, '140,124,102')); vText(g.x - 210, GROUND - g.h * .75, 'ドォン！', { size: 120, color: '#ffd9a0' }); });
+    later(2380, () => { sfx('grondement'); shake(9, 520); for (let j = 0; j < 3; j++) vRing(g.x - 20, GROUND - g.h * .72, 20, 230 + j * 80, '#ffe2b8', 6, 520, j * 110); vText(g.x - 40, GROUND - g.h - 22, 'ゴアアア！', { size: 84, color: '#ff8a4a', dur: 800 }); });
+  }],
+  /* le sol tremble, les anneaux sortent de terre, le cou se déroule, les câbles s'allument */
+  naja: [3300, (el, g, later, B) => {
+    KZEnter.rise(el, g, [[0, 1.04, 0], [.13, 1.02, 0, 'cubic-bezier(.3,0,.4,1)'], [.5, 0, 0], [1, 0, 0]], B.T);
+    for (let t = 60; t < 1650; t += 75) later(t, () => { const f = rf(-.46, .46); vBurst(g.x + f * g.w, GROUND + 4, { n: 6, color: ['#4a3c30', '#6a5844', '#332820'][(t / 75 | 0) % 3], speed: 210, size: 9, grav: 460, dur: 640, dir: -Math.PI / 2, spread: .7 }); if (rf(0, 1) < .4) vLightning(g.x + f * g.w, GROUND, g.x + f * g.w + rf(-70, 70), GROUND - rf(50, 150), '#7ad8ff', 0, 150); });
+    later(60, () => sfx('grondement')); for (let t = 100; t < 1600; t += 250) later(t, () => shake(5, 260));
+    [0, 1, 2].forEach(i => later(420 + i * 380, () => vSmoke(g.x + (i - 1) * 130, GROUND, 4, 1000, 0, '96,86,72')));
+    const f = keyed([[0, 46, 176, 34, 0], [900, 46, 176, 34, 0], [1300, -34, 120, 14, .02], [1750, 40, -30, 4, .1], [2050, 26, -88, 14, .2], [2380, 34, -80, 11, .18], [2560, -34, -34, -9, .22], [2760, -26, -30, -7, .18], [3180, 0, 0, 0, 0], [3300, 0, 0, 0, 0]]);
+    KZEnter.pose(B, cobraCanvas(el.querySelector('.mover')), t => { const [x, y, r, q] = f(t), s = t > 900 && t < 2300 ? Math.sin(t / 140) * 6 : 0; return { x: x + s, y, r: r + s * .25, g: q }; }, 0, 3280);
+    later(2060, () => { sfx('zap'); vFlash('#7ad8ff', .22, 220); for (let j = 0; j < 9; j++) vLightning(g.x + rf(-.45, .45) * g.w, GROUND - rf(0, .4) * g.h, g.x + rf(-.4, .4) * g.w, GROUND - rf(.3, 1) * g.h, j % 2 ? '#ffffff' : '#7ad8ff', j * 60, 200); });
+    KZEnter.anim(el, '.body', [{ filter: 'brightness(.45)' }, { filter: 'brightness(.45)', offset: .61 }, { filter: 'brightness(1.5) drop-shadow(0 0 22px #7ad8ff)', offset: .65 }, { filter: 'brightness(1) drop-shadow(0 0 0 #7ad8ff00)', offset: .8 }, { filter: 'brightness(1)' }], { duration: B.T });
+    later(2560, () => { const m = { x: g.x - g.w * .3, y: GROUND - g.h * .85 }; vRing(m.x, m.y, 6, 120, '#d8f8ff', 6, 420); vText(m.x - 60, m.y - 50, 'シャアアッ！', { size: 72, color: '#d8f8ff', dur: 700 }); shake(7, 320); });
+  }],
+  /* des pas font trembler l'écran avant qu'on le voie, puis il entre et barrit */
+  elephant: [3500, (el, g, later, B) => {
+    const thud = (t, x, m) => later(t, () => { sfx('pas'); shake(m, 230); if (x != null) { enterDust(g.x + x, 15, 170); vRing(g.x + x, GROUND, 10, 110, '#e8d6b4', 4, 340, 0, .2); } else { for (let j = 0; j < 9; j++) vBurst(rf(100, 1200), GROUND + rf(-10, 40), { n: 2, color: '#a09078', speed: 90, size: 5, grav: 260, dur: 420, dir: -Math.PI / 2, spread: .4 }); } });
+    [80, 460, 840].forEach((t, i) => thud(t, null, 6 + i * 3)); const S = g.off + 90, st = [1220, 1560, 1900, 2240];
+    const P = [[0, S, 0], [1000 / B.T, S, 0, 0, 1, 1, 'ease-in-out']]; st.forEach((t, i) => { const x0 = S * (1 - i / 4), x1 = S * (1 - (i + 1) / 4); P.push([(t - 150) / B.T, (x0 + x1) / 2, -7, 0, .99, 1.01, 'ease-in'], [t / B.T, x1, 0, 0, 1.015, .975, 'ease-out']); thud(t, x1 - g.w * .15, 9); }); P.push([.7, 0, 0], [1, 0, 0]); KZEnter.path(el, P, B.T);
+    const SP = STOMP.elephant, K = [[0, 0, 0, 0, 0], [1000, 0, 0, 0, 0]]; st.forEach((t, i) => K.push([t - 150, 1.2, i % 2 ? 0 : 26, i % 2 ? 26 : 0, i % 2 ? 6 : -5], [t, 0, 0, 0, i % 2 ? -4 : 4])); K.push([2480, -2, 0, 0, -10], [2760, 13, 30, 22, 48], [3080, 12, 26, 26, 52], [3330, -1, 0, 0, -6], [3480, 0, 0, 0, 0]);
+    const f = keyed(K); KZEnter.pose(B, stompCanvas(el.querySelector('.mover'), SP), t => { const [a, x, n, q] = f(t); return { a, f: x, n, t: q + (t > 2700 && t < 3100 ? Math.sin(t * .05) * 3 : 0) }; }, 0, 3490);
+    later(2680, () => { sfx('barrit'); const m = { x: g.x - g.w * .3, y: GROUND - g.h * .85 }; for (let j = 0; j < 3; j++) vRing(m.x, m.y, 16, 200 + j * 70, '#fff2d8', 5, 480, j * 110); vText(m.x - 30, m.y - 70, 'パオォォン！', { size: 80, color: '#fff2d8', dur: 850 }); shake(8, 460); }); later(3330, () => { sfx('pas'); shake(10, 260); enterDust(g.x - g.w * .1, 22, 230); });
+  }],
+  /* deux yeux dans le noir, deux coups de faux fendent l'écran, elle est derrière */
+  mante: [3000, (el, g, later, B) => {
+    B.dark = .94; const eyes = [g.x - g.w * .1, GROUND - g.h * .86];
+    KZEnter.anim(el, '.body', [{ opacity: 0, filter: 'brightness(0)' }, { opacity: 0, filter: 'brightness(0)', offset: .4 }, { opacity: 1, filter: 'brightness(0) drop-shadow(0 0 16px #ff4a2a)', offset: .42 }, { opacity: 1, filter: 'brightness(0) drop-shadow(0 0 22px #ff4a2a)', offset: .56 }, { opacity: 1, filter: 'brightness(1.4) drop-shadow(0 0 10px #ff4a2a)', offset: .64 }, { opacity: 1, filter: 'brightness(1) drop-shadow(0 0 0 #ff4a2a00)', offset: .8 }, { opacity: 1, filter: 'brightness(1)' }], { duration: B.T });
+    KZEnter.path(el, [[0, 0, 0, 0, 1.16, 1.16], [.41, 0, 0, 0, 1.16, 1.16, 'cubic-bezier(.1,.8,.2,1)'], [.6, 0, 0, 0, 1.02, 1.02], [.72, 14, 0, 4, .98, 1.02, 'cubic-bezier(.5,0,.8,.5)'], [.76, -34, 0, -7, 1.05, .98, 'ease-out'], [.9, 0, 0], [1, 0, 0]], B.T);
+    addV(1300, (c, k) => { const t = k * 1300, a = Math.min(1, Math.max(0, (t - 120) / 300)) * (t > 620 && t < 700 ? .1 : 1); c.globalCompositeOperation = 'lighter'; [[-11, 0], [13, -3]].forEach(([dx, dy]) => { const x = eyes[0] + dx, y = eyes[1] + dy, q = c.createRadialGradient(x, y, 0, x, y, 24); q.addColorStop(0, `rgba(255,235,200,${a})`); q.addColorStop(.25, `rgba(255,70,30,${.9 * a})`); q.addColorStop(1, 'rgba(255,40,10,0)'); c.fillStyle = q; c.fillRect(x - 24, y - 24, 48, 48); }); });
+    later(100, () => sfx('grondement'));
+    /* une entaille traverse tout l'écran, s'ouvre, puis s'éteint */
+    const cut = (t, x0, y0, x1, y1) => { addV(780, (c, k) => { const g1 = Math.min(1, k / .1), op = k < .1 ? 1 : Math.max(0, 1 - (k - .1) / .9), w = 26 * Math.sin(Math.min(1, k * 1.4) * Math.PI) * op + 3, X = x0 + (x1 - x0) * g1, Y = y0 + (y1 - y0) * g1, n = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / n, ny = (x1 - x0) / n, mx = (x0 + X) / 2, my = (y0 + Y) / 2; [['#ff3a1a', 1.7, .55], ['#ffd2a8', 1, .9], ['#ffffff', .45, 1]].forEach(([col, z, al]) => { c.globalAlpha = op * al; c.fillStyle = col; c.shadowColor = '#ff3a1a'; c.shadowBlur = 24; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx + nx * w * z, my + ny * w * z, X, Y); c.quadraticCurveTo(mx - nx * w * z, my - ny * w * z, x0, y0); c.fill(); }); }, t); later(t, () => { sfx('croc'); shake(10, 200); }); };
+    cut(720, 1290, 60, 180, 640); cut(1000, 1290, 640, 180, 40); later(1230, () => { vFlash('#ffe6d0', .45, 260); sfx('boom'); shake(13, 380); B.dark = .72; });
+    later(2200, () => { vSlash(g.x - g.w * .55, GROUND - g.h * .5, Math.PI - 1.1, 300, '#ff5a3a', 18, 0, 320); vSlash(g.x - g.w * .5, GROUND - g.h * .45, Math.PI - 1.9, 280, '#ffffff', 12, 80, 300); vText(g.x - 40, GROUND - g.h - 26, 'シャキィン！', { size: 76, color: '#ffd2b0', dur: 800 }); sfx('croc'); });
+  }],
+  /* un mur de flammes monte, s'ouvre, et il en sort */
+  lion: [3200, (el, g, later, B) => {
+    const R = KZDeath.art(), P = Array.from({ length: 130 }, (_, i) => ({ x: rf(-.78, .78), o: rf(0, 1), v: rf(.75, 1.25), r: rf(26, 54), a: rf(-.3, .3), n: i % 3 })); P.forEach(p => { p.h = rf(.6, 1.12) * (1 - .45 * p.x * p.x); });
+    KZEnter.path(el, [[0, 130, 0, 0, .94, .94], [.4, 130, 0, 0, .94, .94, 'ease-in-out'], [.47, 88, -5, 0, .96, .96], [.54, 48, 0, 0, .98, .97], [.61, 16, -5, 0, .99, .99], [.67, 0, 0, 0, 1.01, .98], [.74, 14, 0, 3, .97, 1.03, 'cubic-bezier(.5,0,.8,.5)'], [.79, -26, 0, -4, 1.05, 1], [.9, -20, 0, -3, 1.04, 1], [1, 0, 0]], B.T);
+    KZEnter.anim(el, '.body', [{ opacity: 0, filter: 'brightness(0)' }, { opacity: 0, filter: 'brightness(0)', offset: .3 }, { opacity: 1, filter: 'brightness(0)', offset: .4 }, { opacity: 1, filter: 'brightness(.25)', offset: .52 }, { opacity: 1, filter: 'brightness(1.25)', offset: .72 }, { opacity: 1, filter: 'brightness(1)' }], { duration: B.T });
+    const wall = back => (c, k) => { const t = k * B.T, up = Math.min(1, t / 700), open = smooth01((t - 1150) / 700), out = 1 - smooth01((t - (back ? 2500 : 1700)) / 600); if (out <= 0) return; const H = g.h * 1.45 * smooth01(up);
+      for (let L = 0; L < 2; L++) { if (L) c.globalCompositeOperation = 'lighter'; for (const p of P) { if (back !== (p.n === 0)) continue; const q = (p.o + t / 900 * p.v) % 1, side = p.x < 0 ? -1 : 1, x = g.x + 30 + p.x * g.w * (.72 + .1 * q) + (back ? 0 : side * open * g.w * .62), y = GROUND + 12 - q * H * p.h, r = p.r * (1.15 - .75 * q) * (L ? .62 : 1.15); c.save(); c.globalAlpha = Math.sin(Math.min(1, q * 1.15 + .12) * Math.PI) * out * (L ? .75 : .85); c.translate(x, y); c.rotate(p.a + Math.sin(t * .006 + p.o * 9) * .2); c.drawImage(R.fire[L ? 0 : 1][p.n], -r, -r * 2.4, r * 2, r * 4.2); c.restore(); } } };
+    addVB(B.T, wall(true)); addV(B.T, wall(false)); later(60, () => sfx('jet')); later(450, () => sfx('jet')); later(1250, () => { sfx('jet'); shake(7, 420); }); for (let t = 100; t < 2000; t += 160) later(t, () => vEmbers(g.x + rf(-.6, .6) * g.w, GROUND - 20, 8, 1100));
+    [1500, 1730, 1960].forEach(t => later(t, () => { sfx('pas'); shake(4, 140); }));
+    later(2480, () => { sfx('grondement'); shake(12, 620); const m = { x: g.x - g.w * .36, y: GROUND - g.h * .72 }; for (let j = 0; j < 4; j++) vRing(m.x, m.y, 16, 220 + j * 80, j % 2 ? '#ffe2a0' : '#ff8a2a', 7, 560, j * 100); vEmbers(g.x, GROUND - g.h * .6, 34, 1200); vText(m.x + 30, m.y - 130, 'ガオオオ！', { size: 92, color: '#ffb04a', dur: 900 }); });
+  }],
+};
+/* la tête du Sanglier : même toile que ses coups de défenses, posée sous forme (angle, avancée) */
+function tuskCanvasP(el) { const cv = tuskCanvas(el.querySelector('.mover')); return cv && { draw: ([a, dx]) => cv.draw(a, dx), off: cv.off }; }
 
 })();
 </script>
