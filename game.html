@@ -1248,6 +1248,10 @@ body:has(.deckview.coll) .menubtn{visibility:hidden}
 .wpn-row .wpn-ico.rond{height:88px}.wpn-line .wpn-ico.rond{width:56px;height:52px}
 .wpnwin .wpn-ico.rond{width:auto;height:54px}
 
+/* v235 : mort de boss */
+#ui,.uinfo{transition:opacity .35s}
+.bossdeath #ui,.bossdeath .uinfo{opacity:0;pointer-events:none}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3097,6 +3101,10 @@ const SFX = (() => {
     /* v227 : l'éléphant : pas lourd, barrissement */
     pas(t) { const b = bus(.3); tone('sine', 78, 34, t, .003, .55, .26, b); noise(t, .2, 'lowpass', 420, 110, .8, .004, .4, .18, b); },
     barrit(t) { const b = bus(.4), d = dist(5, b); tone('sawtooth', 300, 620, t, .05, .09, .55, d); tone('sawtooth', 452, 934, t + .02, .06, .05, .5, d); noise(t, .55, 'bandpass', 900, 1900, 3, .05, .16, .5, b); },
+    /* v235 : mort de boss : grondement, éclats en chaîne, purification */
+    grondement(t) { const b = bus(.4); tone('sine', 44, 62, t, .3, .5, 1.5, b); noise(t, 1.8, 'lowpass', 140, 420, .9, .5, .4, 1.2, b); },
+    eclat(t) { const b = bus(.3), d = dist(9, b); tone('sine', 150 * R(.85, 1.15), 36, t, .002, .55, .32, d); noise(t, .34, 'lowpass', 3200, 240, .7, .002, .6, .3, b); },
+    purif(t) { const b = bus(.6); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => { tone('sine', f, f, t + i * .13, .01, .13, 1.3, b); tone('triangle', f * 2, f * 2, t + i * .13, .01, .025, .7, b); }); noise(t, 2, 'highpass', 5200, 7800, .5, .7, .03, 1.2, b); },
     boom(t) { const b = bus(.35), d = dist(12, b); tone('sine', 110, 30, t, .002, 1, .8, d); noise(t, .9, 'lowpass', 2500, 120, .7, .002, 1, .8, b); noise(t, .05, 'highpass', 3000, 3000, .7, .001, .5, .06, b); },
     jet(t) { const b = bus(.25); fire(t, .9, .6, b); noise(t, .8, 'bandpass', 900, 500, 1.2, .05, .5, .7, b); },
     huile(t) { noise(t, .35, 'lowpass', 700, 180, 2, .02, .7, .3); tone('sine', 220, 90, t + .05, .01, .3, .25); tone('sine', 160, 70, t + .18, .01, .25, .22); },
@@ -3850,7 +3858,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v234';
+const BUILD_TAG = 'v235';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -10752,7 +10760,7 @@ const KZDeath = {
     const c = center(b), ground = el.offsetTop + b.offsetHeight + 4, kind = KZDeath.kind(e), now = performance.now(), quiet = now - (KZDeath.last || -999) < 250;
     if (!quiet) KZDeath.last = now;
     KZDeath.until = Math.max(KZDeath.until, now + 130 + KZDeath.LEN[kind]);
-    setTimeout(() => { if (!el.isConnected) return; try { const S = KZDeath.sprite(el, c, ground); if (!S) return; S.fly = !!e.def.fly; S.hop = FLEE_HOP[e.key]; S.quiet = quiet; KZDeath[kind](S); S.im.style.visibility = 'hidden'; } catch (err) { console.error('mort', err); } }, 130);
+    setTimeout(() => { if (!el.isConnected) return; try { const S = KZDeath.sprite(el, c, ground); if (!S) return; S.fly = !!e.def.fly; S.key = e.key; S.hop = FLEE_HOP[e.key]; S.quiet = quiet; KZDeath[kind](S); S.im.style.visibility = 'hidden'; } catch (err) { console.error('mort', err); } }, 130);
   },
   /* chute, rebonds et repos au sol */
   fall(p, dt, ground) {
@@ -10888,12 +10896,122 @@ Object.assign(KZDeath, {
 });
 /* fin de combat : laisse la dernière mort se jouer (un toucher dans le vide passe la suite) */
 function deathWait(min) {
+  if (KZDeath.skipped) { KZDeath.skipped = 0; return sleep(80); }
   const total = Math.max(min, KZDeath.until - performance.now()), first = Math.min(400, min), rest = total - first; if (reduce || total === min) return sleep(min);
   return sleep(first).then(() => new Promise(done => {
-    const end = () => { clearTimeout(h); removeEventListener('click', skip, true); VFX = []; /* rien ne déborde sur la récompense */ done(); };
+    const end = () => { clearTimeout(h); removeEventListener('click', skip, true); VFX = []; if (KZDeath.clean) KZDeath.clean(); /* rien ne déborde sur la récompense */ done(); };
     const skip = ev => { if (ev.target.closest && ev.target.closest('button, a, input, .overlay')) return; ev.stopPropagation(); end(); };
     const h = setTimeout(end, rest); addEventListener('click', skip, true);
   }));
+}
+
+/* ===================== v235 : UNE VRAIE MORT DE BOSS (demande de Mehdi, 30/12) =====================
+   le temps ralentit et le décor s'assombrit, des explosions en chaîne fendent la carcasse, tout éclate en lumière,
+   puis la Rouille se détache par écailles (les morceaux de l'image peinte) qui deviennent des pétales. Un toucher passe la scène.
+   Seulement quand le boss est le dernier debout : la suite est la récompense et le dialogue de fin. */
+const BOSS_BLAST = [700, 990, 1240, 1450, 1620, 1760, 1880], BOSS_FINAL = 2130, BOSS_PETAL = 2620;
+KZDeath.LEN.boss = 5450;
+{
+  const kind0 = KZDeath.kind; KZDeath.kind = e => e.def.boss && !alive().length ? 'boss' : kind0(e);
+  const ball = (stops, n = 96) => { const cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d'), G2 = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); stops.forEach(([o, c]) => G2.addColorStop(o, c)); g.fillStyle = G2; g.fillRect(0, 0, n, n); return cv; };
+  /* pétale de cerisier : échancré, plus rose à la base */
+  const petal = (a, b, d) => { const cv = document.createElement('canvas'); cv.width = 40; cv.height = 28; const g = cv.getContext('2d'), L = g.createLinearGradient(2, 14, 38, 14); L.addColorStop(0, a); L.addColorStop(.55, b); L.addColorStop(1, '#fff4f7'); g.beginPath(); g.moveTo(2, 14); g.bezierCurveTo(8, 1, 26, -1, 37, 8); g.lineTo(32, 14); g.lineTo(37, 20); g.bezierCurveTo(26, 29, 8, 27, 2, 14); g.closePath(); g.fillStyle = L; g.fill(); g.strokeStyle = d; g.lineWidth = 1.2; g.stroke(); g.globalAlpha = .45; g.beginPath(); g.moveTo(5, 14); g.quadraticCurveTo(16, 12, 26, 14); g.stroke(); return cv; };
+  /* boule de feu ou de fumée bosselée : un amas de petites boules */
+  const lump = (stops, n = 26) => { const b = ball(stops, 64), cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.globalAlpha = .55; for (let i = 0; i < n; i++) { const a = rf(0, 6.283), d = 34 * Math.sqrt(rf(0, 1)), r = rf(14, 60 - d); g.drawImage(b, 64 + Math.cos(a) * d - r, 64 + Math.sin(a) * d - r, r * 2, r * 2); } return cv; }, three = s => [0, 1, 2].map(() => lump(s));
+  let A = null; const art = () => A || (A = { white: ball([[0, '#ffffff'], [.35, '#fff6d0e0'], [1, '#ffd27a00']]), smoke: three([[0, '#4a3c36a0'], [.5, '#3a2e2a60'], [1, '#2a221f00']]),
+    fire: [three([[0, '#fff6c8'], [.4, '#ffd060b0'], [1, '#ff9a2000']]), three([[0, '#ffa040d0'], [.45, '#f0601a90'], [1, '#a0200000']])], elec: [three([[0, '#ffffff'], [.4, '#c8f6ff90'], [1, '#6ad0ff00']]), three([[0, '#8adcffa0'], [.45, '#3a90f060'], [1, '#10409000']])], petals: [petal('#f08fb0', '#ffc2d5', '#d9668f'), petal('#ee7fa6', '#ffb0c9', '#cc5a84'), petal('#f7a9c2', '#ffdbe6', '#e08aa8')] });
+  /* une explosion : boule de feu en plusieurs lobes, puis fumée */
+  const blast = (x, y, s, hot, at, fog = .8) => {
+    const R = art(), P = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4 + rf(-.4, .4), d = i ? Math.sqrt(i / 11) * rf(.8, 1.15) : 0; return { x: Math.cos(a) * d * 74 * s, y: Math.sin(a) * d * 60 * s, r: rf(27, 50) * s * (i ? 1 : 1.5), d: i ? rf(0, .2) : 0, up: rf(20, 80) * s, a: rf(0, 6.283), v: rf(-1.6, 1.6), n: i % 3 }; }), puff = (c, im, x, y, r, a) => { c.save(); c.translate(x, y); c.rotate(a); c.drawImage(im, -r, -r, r * 2, r * 2); c.restore(); };
+    addV(900, (c, k) => {
+      for (const p of P) { const q = (k - p.d) / (1 - p.d); if (q <= 0) continue; const e = eo(Math.min(1, q * 2.2)), r = p.r * (.35 + .95 * e); c.globalAlpha = Math.max(0, fog * Math.sin(Math.min(1, q * 1.05) * Math.PI)); puff(c, R.smoke[p.n], x + p.x * (1 + q * .8), y + p.y * (1 + q * .6) - p.up * q * 1.7, r * 1.35, p.a + p.v * q); }
+      /* braise orange d'abord, cœur clair ensuite : il s'éteint plus vite */
+      for (let L = 0; L < 2; L++) for (const p of P) { const q = (k - p.d) / (L ? .34 : .58); if (q <= 0 || q >= 1) continue; const e = eo(q), r = p.r * (.4 + .85 * e) * (L ? .74 : 1.12); c.globalAlpha = 1 - q * q * q; puff(c, hot[L ? 0 : 1][p.n], x + p.x * e, y + p.y * e - p.up * q * .6, r * (L ? 1 - q * .4 : 1), p.a + p.v * q); }
+      c.globalCompositeOperation = 'lighter';
+      if (k < .2) { const r = 95 * s * (.5 + k * 4); c.globalAlpha = 1 - k / .2; c.drawImage(R.white, x - r, y - r, r * 2, r * 2); }
+    }, at);
+  };
+  let timers = [], zoom = null;
+  /* fin de scène ou scène passée d'un toucher : plus rien ne reste (sons, zoom, voile sombre) */
+  KZDeath.clean = () => { if (KZDeath.unskip) { KZDeath.unskip(); KZDeath.unskip = null; } timers.forEach(clearTimeout); timers = []; if (zoom) { try { zoom.cancel(); } catch (e) {} zoom = null; } const w = $('#world'); if (w) w.classList.remove('bossdeath'); if (KZDeath.bossOn) { KZDeath.bossOn = 0; VFXB = []; } };
+  KZDeath.boss = S => {
+    KZDeath.clean(); KZDeath.bossOn = 1; KZDeath.skipped = 0; const n0 = VFX.length, b0 = VFXB.length;
+    const R = art(), elec = S.key === 'naja', hot = elec ? R.elec : R.fire, glow = elec ? '#8fe8ff' : '#ffb04a', later = (t, f) => timers.push(setTimeout(f, t));
+    const cx = S.x + S.w / 2, cy = S.y + S.h * .52, big = Math.max(.8, Math.min(1.35, S.w / 340)), T = KZDeath.LEN.boss, body = KZDeath.pts(S, 60);
+    /* points d'impact : sur le corps, éloignés les uns des autres */
+    const B = []; for (const p of body) { if (B.length < BOSS_BLAST.length && B.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > S.w * .2)) B.push(p); } while (B.length < BOSS_BLAST.length) B.push(body[B.length] || [S.w / 2, S.h / 2]);
+    /* fissures de lumière : une étoile par impact, limitée au corps */
+    const cracks = B.map(([x, y]) => {
+      const cv = document.createElement('canvas'); cv.width = S.w; cv.height = S.h; const g = cv.getContext('2d'); g.lineCap = g.lineJoin = 'round';
+      const L = Array.from({ length: 6 }, (_, i) => { let a = i / 6 * 6.283 + rf(-.4, .4), X = x, Y = y; const P = [[X, Y]], n = 4 + Math.floor(rf(0, 4)); for (let j = 0; j < n; j++) { a += rf(-.75, .75); const d = rf(10, 24) * big; X += Math.cos(a) * d; Y += Math.sin(a) * d; P.push([X, Y]); } return P; });
+      [[glow, 9, .35], [glow, 4.5, .9], ['#fffbe8', 1.8, 1]].forEach(([col, w, al]) => { g.strokeStyle = col; g.globalAlpha = al; L.forEach(P => { for (let j = 1; j < P.length; j++) { g.lineWidth = w * (1.15 - j / P.length); g.beginPath(); g.moveTo(...P[j - 1]); g.lineTo(...P[j]); g.stroke(); } }); });
+      g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(S.cv, 0, 0); return cv;
+    });
+    const W = KZDeath.tint(S, '#fff3c8'), halo = document.createElement('canvas'); halo.width = S.w + 120; halo.height = S.h + 120; { const h = halo.getContext('2d'); h.filter = 'blur(24px)'; h.drawImage(KZDeath.tint(S, elec ? '#9fe0ff' : '#ffc85a'), 60, 60); }
+    /* --- le temps ralentit, le décor s'assombrit, la vue se rapproche --- */
+    slowMo(900, .2);
+    /* un toucher passe la scène, même si le coup du Gardien n'est pas encore fini */
+    const skip = ev => { if (ev.target.closest && ev.target.closest('button, a, input, .overlay')) return; ev.stopPropagation(); KZDeath.until = 0; KZDeath.skipped = 1; VFX = []; KZDeath.clean(); };
+    later(350, () => addEventListener('click', skip, true)); KZDeath.unskip = () => removeEventListener('click', skip, true);
+    addVB(T, (c, k) => { const t = k * T, a = t < 450 ? t / 450 : t < BOSS_FINAL ? 1 : Math.max(0, 1 - (t - BOSS_FINAL) / 900); c.globalAlpha = a * .74; c.fillStyle = '#07040c'; c.fillRect(0, 0, 1280, 720);
+      /* après l'éclat : une lumière douce tombe à sa place */
+      const l = t < BOSS_FINAL ? 0 : Math.min(1, (t - BOSS_FINAL) / 500) * Math.min(1, (T - t) / 900); if (l > 0) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = l * .5; const r = S.w * 1.05; c.drawImage(R.white, cx - r, cy - r * .9, r * 2, r * 1.8); } });
+    const w = $('#world'); if (w) w.classList.add('bossdeath'); /* cartes et boutons s'effacent */
+    if (w) later(20, () => { w.style.transformOrigin = `${cx}px ${cy + 40}px`; zoom = w.animate([{ transform: 'scale(1)', easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: 'scale(1.07)', offset: 700 / T, easing: 'linear' }, { transform: 'scale(1.11)', offset: BOSS_FINAL / T, easing: 'cubic-bezier(.1,.8,.3,1)' }, { transform: 'scale(1)', offset: (BOSS_FINAL + 700) / T }, { transform: 'scale(1)' }], { duration: T - 20 }); });
+    /* --- le corps : il tremble, se fend, se ramasse, puis part en écailles --- */
+    const st = Math.max(6, Math.round(Math.sqrt(S.w * S.h / 1500))), D = S.cv.getContext('2d').getImageData(0, 0, S.w, S.h).data, C = [], rem = document.createElement('canvas'); rem.width = S.w; rem.height = S.h; const rg = rem.getContext('2d'), brush = ball([[0, '#000000'], [.55, '#000000'], [1, '#00000000']], 32);
+    /* écailles : la peinture de la carcasse, chauffée au ton de la rouille */
+    const skin = document.createElement('canvas'); skin.width = S.w; skin.height = S.h; { const g = skin.getContext('2d'); g.drawImage(S.cv, 0, 0); g.globalAlpha = .55; g.drawImage(KZDeath.tint(S, '#c96a34'), 0, 0); g.globalAlpha = .25; g.drawImage(W, 0, 0); }
+    const LAST = T - 1500 - BOSS_PETAL; /* dernière écaille : elle a encore le temps de s'envoler */
+    for (let y = 0; y < S.h; y += st) for (let x = 0; x < S.w; x += st) { const i = (Math.min(S.h - 1, y + (st >> 1)) * S.w + Math.min(S.w - 1, x + (st >> 1))) * 4; const u = x / S.w, v = 1 - y / S.h; C.push({ x, y, on: D[i + 3] > 110, t: Math.max(0, Math.min(1, (1 - u) * .45 + v * .55 + Math.sin(x * .045) * .06 + rf(-.07, .07))) * LAST, vx: rf(70, 230), up: rf(170, 420), sw: rf(14, 62), ph: rf(0, 6.283), r: rf(0, 6.283), vr: rf(-5, 5), s: rf(.42, .95), life: rf(1050, 1700), im: R.petals[Math.floor(rf(0, 3))] }); }
+    C.sort((a, b) => a.t - b.t); let gone = 0, ready = 0, drawn = 0; const crk = document.createElement('canvas'); crk.width = S.w; crk.height = S.h;
+    addV(T, (c, k) => {
+      const t = k * T;
+      if (t < BOSS_FINAL) {
+        let j = 1.2 + 2.2 * Math.min(1, t / BOSS_FINAL), kick = 0, dir = 0; const n = BOSS_BLAST.filter(b => t >= b).length; if (n) { kick = Math.max(0, 1 - (t - BOSS_BLAST[n - 1]) / 200); dir = B[n - 1][0] > S.w / 2 ? -1 : 1; } j += kick * 5;
+        /* juste avant l'éclat, tout se resserre */
+        const pull = Math.max(0, (t - BOSS_BLAST[6] - 90) / (BOSS_FINAL - BOSS_BLAST[6] - 90)), sc = 1 - .07 * pull * pull, sink = n * 1.4;
+        c.save(); c.translate(cx + rf(-j, j) + dir * kick * 9, S.y + S.h + sink + rf(-j, j) * .4); c.rotate(dir * kick * .03); c.scale(sc, sc * (1 - n * .006)); c.translate(-S.w / 2, -S.h);
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, .12 + n * .09 + pull * .3); c.drawImage(halo, -60, -60); c.restore();
+        c.drawImage(S.cv, 0, 0); c.globalCompositeOperation = 'lighter';
+        if (n > drawn) { const g = crk.getContext('2d'); g.globalCompositeOperation = 'lighter'; while (drawn < n) g.drawImage(cracks[drawn++], 0, 0); }
+        if (n) { c.globalAlpha = .8 + .2 * Math.sin(t * .02); c.drawImage(crk, 0, 0); }
+        if (t < BOSS_BLAST[0]) { c.globalAlpha = .55 * Math.pow(t / BOSS_BLAST[0], 2); c.drawImage(cracks[0], 0, 0); }
+        const wh = Math.max(kick * .35, pull * pull * .95, t < 140 ? 1 - t / 140 : 0); if (wh > 0) { c.globalAlpha = wh; c.drawImage(W, 0, 0); } c.restore(); return;
+      }
+      if (!ready) { ready = 1; rg.drawImage(S.cv, 0, 0); rg.globalAlpha = .34; rg.drawImage(W, 0, 0); rg.globalAlpha = 1; rg.globalCompositeOperation = 'destination-out'; }
+      const tp = t - BOSS_PETAL; while (gone < C.length && C[gone].t <= tp) { const p = C[gone++]; rg.drawImage(brush, p.x - st * .55, p.y - st * .55, st * 2.1, st * 2.1); }
+      const left = 1 - gone / C.length, y = S.y - 10 * Math.min(1, Math.max(0, tp) / LAST);
+      if (left > 0) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = left * .7; c.drawImage(halo, S.x - 60, y - 60); c.restore(); c.drawImage(rem, S.x, y); const f = 1 - (t - BOSS_FINAL) / 520; if (f > 0) { c.globalAlpha = f; c.drawImage(W, S.x, y); } }
+      /* chaque écaille garde un instant la peinture de la carcasse, puis devient pétale */
+      for (let i = 0; i < gone; i++) {
+        const p = C[i]; if (!p.on) continue; const q = (tp - p.t) / p.life; if (q >= 1) continue; const e = q * q * .55 + q * .45, m = Math.min(1, q / .22), X = S.x + p.x + st / 2 + p.vx * e * 1.35 + Math.sin(q * 5.5 + p.ph) * p.sw * q, Y = y + p.y + st / 2 - p.up * e - 26 * Math.sin(q * 3 + p.ph) * q, a = p.r * m + p.vr * q;
+        c.save(); c.translate(X, Y); c.rotate(a);
+        if (m < 1) { c.globalAlpha = 1 - m; const z = st * (.95 - m * .3); c.drawImage(skin, p.x, p.y, st, st, -z / 2, -z * .36, z, z * .72); }
+        c.globalAlpha = m * (q > .68 ? (1 - q) / .32 : 1); const s = p.s * (.55 + .45 * m); c.scale(s, s * (.45 + .55 * Math.abs(Math.cos(q * 6 + p.ph)))); c.drawImage(p.im, -20, -14); c.restore();
+      }
+    });
+    /* --- explosions en chaîne, de plus en plus serrées --- */
+    later(60, () => sfx('grondement'));
+    BOSS_BLAST.forEach((t, i) => {
+      const x = S.x + B[i][0], y = S.y + B[i][1], s = big * (.72 + i * .05); blast(x, y, s, hot, t, elec ? .3 : .8);
+      vRing(x, y, 14, 120 * s, glow, 6, 340, t); vBurst(x, y, { n: 14, color: elec ? '#c8f4ff' : '#ffd27a', speed: 300 * s, size: 5, shape: 'shard', dur: 520, delay: t }); if (elec) for (let j = 0; j < 4; j++) { const a = j * 1.57 + rf(-.6, .6), d = rf(90, 190) * s; vLightning(x, y, x + Math.cos(a) * d, y + Math.sin(a) * d * .8, j % 2 ? '#ffffff' : '#7ad8ff', t + j * 40, 210); }
+      later(t, () => { sfx('eclat'); shake(5 + i * 1.4, 190); if (i % 2 === 0) vText(x + rf(-90, 90), y - 110 * s, 'ドン！', { size: 46 + i * 5, color: glow, dur: 420, rot: rf(-.3, .2) }); });
+    });
+    /* --- le grand éclat --- */
+    vFlash('#fff6e2', .85, 560, BOSS_FINAL - 60); [[-.3, .1, .9], [.28, .05, .95], [0, -.12, 1.5]].forEach(([dx, dy, s], i) => blast(cx + dx * S.w, cy + dy * S.h, s * big, hot, BOSS_FINAL + i * 40, .28));
+    vRing(cx, cy, 30, 560, '#fff3d0', 16, 760, BOSS_FINAL); vRing(cx, cy, 20, 380, glow, 9, 620, BOSS_FINAL + 90); vRing(cx, S.ground, 30, 520, '#ffe9b8', 10, 800, BOSS_FINAL, .2);
+    vBurst(cx, cy, { n: 46, color: '#ffe2a0', speed: 620, size: 5, shape: 'shard', glow: true, dur: 800, delay: BOSS_FINAL });
+    later(BOSS_FINAL, () => { sfx('boom'); shake(20, 620); }); later(BOSS_PETAL + 80, () => sfx('purif'));
+    /* pétales au premier plan, qui traversent tout l'écran */
+    const F = Array.from({ length: 34 }, () => ({ x: rf(-260, 1000), y: rf(120, 760), vx: rf(240, 480), vy: rf(-190, -40), d: rf(0, 1300), s: rf(.6, 1.7), ph: rf(0, 6.283), im: R.petals[Math.floor(rf(0, 3))] }));
+    addV(T - BOSS_PETAL, (c, k) => { const t = k * (T - BOSS_PETAL); for (const p of F) { const u = (t - p.d) / 1000; if (u <= 0) continue; c.save(); c.globalAlpha = Math.min(1, u * 3) * Math.min(1, (T - BOSS_PETAL - t) / 500) * .92; c.translate(p.x + p.vx * u, p.y + p.vy * u + Math.sin(u * 3 + p.ph) * 26); c.rotate(u * 1.8 + p.ph); c.scale(p.s, p.s * (.4 + .6 * Math.abs(Math.cos(u * 3.4 + p.ph)))); c.drawImage(p.im, -20, -14); c.restore(); } }, BOSS_PETAL);
+    vBurst(cx, S.y + S.h * .5, { n: 30, color: '#ffe9a8', speed: 190, size: 4, dir: -Math.PI / 2, spread: 1.2, grav: -150, dur: 1900, glow: true, delay: BOSS_PETAL + 100 });
+    vText(cx, Math.max(150, S.y - 20), '浄化', { size: 104, color: '#fff0c8', delay: BOSS_PETAL + 350, dur: 1500, rot: -.04 });
+    later(T, KZDeath.clean);
+    /* la scène a sa propre horloge : le ralenti ne freine que le reste */
+    VFX.slice(n0).concat(VFXB.slice(b0)).forEach(o => { o.born = Infinity; });
+  };
 }
 
 /* ===================== v218 : VRAIS ENCHAÎNEMENTS =====================
