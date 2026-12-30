@@ -1274,6 +1274,8 @@ body:has(.deckview.coll) .menubtn{visibility:hidden}
 .g-glint i{position:absolute;top:-30%;bottom:-30%;left:0;width:34%;background:linear-gradient(90deg,transparent,var(--gc) 45%,#fff 55%,transparent);opacity:.72;transform:translateX(-160%) rotate(18deg);animation:gglint 2.3s ease-in-out infinite}
 @keyframes gglint{0%{transform:translateX(-160%) rotate(18deg)}42%,100%{transform:translateX(380%) rotate(18deg)}}
 @media (prefers-reduced-motion:reduce){.g-glint i{animation:none;opacity:0}.enemy .body .kz-img{transition:none}}
+.g-oil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.g-steam{position:absolute;max-width:none;pointer-events:none}.g-hot{mix-blend-mode:screen}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -11834,7 +11836,7 @@ const PLATE_R = [1.056, 0.74, 0.933, 1.007, 0.86, 0.987], FENCE_R = 0.925;
    qui tombent une à une, palissade de bambou (AE18), ou carapace tassée avec un reflet. Quand le joueur la perce, elle casse. */
 const GUARD_OF = {
   samourai: 'pose', herisson: 'pose', tortue: 'pose', tengu: 'pose', corbeauchef: 'pose', hibou: 'pose', mante: 'pose',
-  loup: 'fer', golem: 'fer', marcassin: 'fer', sanglier: 'fer', gorille: 'fer', gorille2: 'fer', rhino: 'fer', elephant: 'fer', elephant2: 'fer', croco: 'fer', taupe: 'fer', singe: 'fer', ecureuil: 'fer',
+  loup: 'fer', golem: 'fer', marcassin: 'fer', sanglier: 'vapeur', gorille: 'fer', gorille2: 'fer', rhino: 'fer', elephant: 'petrole', elephant2: 'petrole', croco: 'fer', taupe: 'fer', singe: 'fer', ecureuil: 'fer',
   maitre: 'bambou',
 };
 /* reflet : [couleur, déformation x, y, ambiance] */
@@ -11848,18 +11850,21 @@ const PLATES = {
   loup: [[5, 19, 38, 7.5, -16], [2, 74, 44, 14, 0], [3, 56, 42, 15, 4], [0, 37, 44, 19, 4]],
   golem: [[1, 88, 53, 17, 12], [1, 16, 55, 16, -10], [2, 76, 27, 23, 0], [0, 25, 29, 23, -4], [4, 48, 42, 27, 0]],
   marcassin: [[5, 15, 34, 11, -14], [2, 84, 42, 18, 0], [3, 63, 38, 21, 5], [0, 40, 44, 25, 6]],
-  sanglier: [[5, 25.5, 47, 7.5, -14], [2, 82, 55, 13, 0], [3, 61, 58, 15, 2], [0, 40, 54, 18, 2]],
   gorille: [[1, 13, 56, 17, 8], [2, 72, 26, 23, 0], [4, 47, 44, 25, 0]],
   rhino: [[4, 17, 47, 10, 14], [2, 82, 45, 17, 0], [3, 60, 43, 18, 2], [0, 37, 45, 21, 4]],
-  elephant: [[4, 24, 28, 15, 4], [2, 88, 48, 15, 0], [3, 70, 50, 17, 2], [0, 49, 52, 20, 6]],
-  elephant2: [[4, 50, 27, 12, -4], [2, 87, 52, 14, 0], [3, 71, 52, 15, 2], [0, 55, 56, 18, 4]],
   croco: [[5, 80, 56, 8, 14], [2, 66, 52, 12, 0], [3, 51, 53, 14, 4], [0, 37, 56, 15, 4]],
   taupe: [[5, 34, 24, 9, -14], [4, 87, 68, 14, -8], [3, 72, 42, 18, 6], [2, 51, 42, 20, 0]],
   singe: [[5, 32, 24, 11, -10], [1, 66, 70, 19, 24], [2, 47, 42, 24, 0]],
   ecureuil: [[4, 36, 62, 17, 6], [2, 62, 76, 22, 0], [0, 52, 46, 24, 4]],
 };
 PLATES.gorille2 = PLATES.gorille;
-const GUARD_COL = { pose: '#cfd8e2', fer: '#c9d2da', bambou: '#a8d468' };
+/* Éléphant-Pétrolier (Mehdi : les plaques ne lui vont pas) : le pétrole de sa citerne coule sur lui et l'enrobe en entier. C'est son image peinte, noircie et luisante.
+   OIL_TANK : contour de la citerne, qui reste sèche ; src : d'où part la coulée (fractions de l'image) */
+const OIL_TANK = {
+  elephant: { P: [[.36, 0], [.36, .17], [.42, .165], [.5, .165], [.575, .21], [.62, .32], [.615, .4], [.72, .415], [.85, .405], [.92, .35], [1, .3], [1, 0]], tusk: [0, .36, .46, .66] },
+  elephant2: { P: [[.41, 0], [.41, .235], [.5, .235], [.58, .28], [.635, .375], [.62, .46], [.72, .5], [.81, .53], [.87, .47], [1, .45], [1, 0]], tusk: [.04, .35, .4, .53] },
+};
+const GUARD_COL = { vapeur: '#f4f1ea', petrole: '#2a2438', pose: '#cfd8e2', fer: '#c9d2da', bambou: '#a8d468' };
 const KZGuard = {
   st: new WeakMap(), hold: null,
   el: e => document.querySelector(`.enemy[data-uid="${e.uid}"]`),
@@ -11884,7 +11889,7 @@ const KZGuard = {
   drop(e) { KZGuard.hold = null; const el = KZGuard.el(e), s = el && KZGuard.st.get(el); if (s && !(e.block > 0)) KZGuard.clear(el, s, true); },
   clear(el, s, soft) {
     KZGuard.st.delete(el); clearInterval(s.t); el.classList.remove('gd-pose', 'gd-shell'); const im = el.querySelector('.kz-img'); if (im) { im.style.removeProperty('--gx'); im.style.removeProperty('--gy'); }
-    s.L.forEach(x => { if (soft && !reduce && s.kind !== 'pose' && s.kind !== 'reflet') { const a = x.animate(s.kind === 'bambou' ? [{ clipPath: 'inset(-20% -20% 0 -20%)', transform: 'none' }, { clipPath: 'inset(-20% -20% 100% -20%)', transform: 'translateY(100%)' }] : [{ opacity: 1 }, { opacity: 0, transform: `${x.style.transform} translateY(26px)` }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); a.finished.catch(() => {}).then(() => x.remove()); } else x.remove(); });
+    s.L.forEach(x => { if (soft && !reduce && s.kind !== 'pose' && s.kind !== 'reflet' && s.kind !== 'petrole' && s.kind !== 'vapeur') { const a = x.animate(s.kind === 'bambou' ? [{ clipPath: 'inset(-20% -20% 0 -20%)', transform: 'none' }, { clipPath: 'inset(-20% -20% 100% -20%)', transform: 'translateY(100%)' }] : [{ opacity: 1 }, { opacity: 0, transform: `${x.style.transform} translateY(26px)` }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); a.finished.catch(() => {}).then(() => x.remove()); } else x.remove(); });
     if (soft && s.kind === 'pose') KZGuard.bump(el, 1.04, .95);
   },
   bump(el, sx, sy, T = 260) { if (reduce) return; const b = el.querySelector('.body'); if (b) b.animate([{ transform: `scale(${sx},${sy})` }, { transform: `scale(${2 - sx},${2 - sy})`, offset: .5 }, { transform: 'scale(1,1)' }], { duration: T, easing: 'ease-out' }); },
@@ -11896,7 +11901,9 @@ const KZGuard = {
       s.L.push(p); body.appendChild(p); const on = () => { if (KZGuard.st.get(el) === s) el.classList.add('gd-pose'); }; p.style.opacity = '0'; (p.decode ? p.decode().catch(() => {}) : Promise.resolve()).then(() => { p.style.opacity = ''; on(); });
       KZGuard.bump(el, 1.1, .88, 320); if (!reduce) { vBurst(c.x - w * .3, c.y, { n: 12, color: '#fff1c8', speed: 170, size: 4, shape: 'shard', glow: true, dur: 380 }); enterDust(c.x, 8, 110); }
       sfx(e.key === 'corbeauchef' || e.key === 'hibou' ? 'elan' : 'blinde');
-    } else if (kind === 'fer') { s.plates = PLATES[e.key]; s.plates.forEach((_, i) => KZGuard.plate(el, s, i, i * 85)); }
+    } else if (kind === 'petrole') KZGuard.oil(e, el, s, im);
+    else if (kind === 'vapeur') KZGuard.steam(e, el, s, im);
+    else if (kind === 'fer') { s.plates = PLATES[e.key]; s.plates.forEach((_, i) => KZGuard.plate(el, s, i, i * 85)); }
     else if (kind === 'bambou') {
       const hh = Math.min(172, Math.max(112, h * .56)), ww = hh * FENCE_R, d = document.createElement('div'); d.className = 'g-fence'; d.style.cssText = `width:${ww}px;height:${hh}px;left:${Math.max(-46, w * .3 - ww * .62)}px;top:${h - hh + 1}px;background-image:url(${IMG.palissade})`; s.L.push(d); el.querySelector('.mover').after(d);
       if (!reduce) { d.animate([{ transform: 'translateY(100%)', clipPath: 'inset(-20% -20% 100% -20%)' }, { transform: 'translateY(-9%)', clipPath: 'inset(-20% -20% -9% -20%)', offset: .7 }, { transform: 'none', clipPath: 'inset(-20% -20% 0 -20%)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.4,1)' });
@@ -11931,6 +11938,8 @@ const KZGuard = {
     const body = el.querySelector('.body'), c = center(body), k = s.kind, col = GUARD_COL[k] || (GUARD_SHELL[e.key] || ['#dbeaff'])[0]; sfx('brise');
     if (s.plates) { s.L.forEach(p => KZGuard.fly(p, el, 1.25)); s.L = []; }
     if (reduce) return;
+    if (k === 'vapeur') { const w = body.offsetWidth; for (let i = 0; i < 5; i++) vSmoke(c.x + (i - 2) * w * .2, c.y + rf(-20, 40), 5, 900, i * 40, '240,238,232'); }
+    if (k === 'petrole') { s.gone = true; const w = body.offsetWidth, h = body.offsetHeight; for (let i = 0; i < 5; i++) vBurst(c.x + (i - 1.4) * w * .14, c.y - h * .05, { n: 12, color: i % 2 ? '#15111d' : '#3a3150', speed: 330, size: 10, grav: 620, dur: 800, dir: -Math.PI / 2, spread: 2 }); vSmoke(c.x, c.y, 4, 700, 0, '40,34,50'); }
     if (k === 'bambou' && s.L[0]) { const d = s.L[0], W = d.offsetWidth; for (let i = 0; i < 9; i++) { const q = d.cloneNode(); q.style.clipPath = `inset(0 ${100 - (i + 1) * 11.1}% 0 ${i * 11.1}%)`; q.style.transformOrigin = `${i * 11.1 + 5}% 60%`; d.after(q); const dx = rf(-150, 190), r = rf(-150, 150), up = rf(40, 120); q.animate([0, .25, .5, .75, 1].map(t => ({ transform: `translate(${dx * t}px,${-4 * up * t * (1 - t) + 70 * t * t}px) rotate(${r * t}deg)`, opacity: t > .7 ? (1 - t) / .3 : 1 })), { duration: rf(560, 780), fill: 'forwards' }).finished.catch(() => {}).then(() => q.remove()); } d.remove(); s.L = [];
       vBurst(el.offsetLeft + W * .4, c.y + 30, { n: 16, color: '#9ccf5a', speed: 220, size: 10, shape: 'leaf', grav: 160, dur: 1000 }); vBurst(el.offsetLeft + W * .4, c.y + 30, { n: 14, color: '#e2d3a0', speed: 260, size: 6, shape: 'shard', grav: 420, dur: 700 }); }
     else { vBurst(c.x, c.y, { n: 24, color: col, speed: 290, size: 7, shape: 'shard', glow: true, dur: 560 }); if (/corbeauchef|hibou/.test(e.key)) vBurst(c.x, c.y, { n: 16, color: e.key === 'hibou' ? '#8a6a48' : '#2a2e3c', speed: 200, size: 12, shape: 'leaf', grav: 90, dur: 1100 }); }
@@ -11941,6 +11950,47 @@ const KZGuard = {
     if (surgeOn(e) || !im.naturalWidth) return; const W = im.naturalWidth, H = im.naturalHeight, cv = document.createElement('canvas'), c = cv.getContext('2d'), A = .4, B = .64, K = .42, sh = Math.round((B - A) * (1 - K) * H); cv.width = W; cv.height = H; cv.className = 'g-pose';
     c.drawImage(im, 0, B * H, W, (1 - B) * H, 0, B * H, W, (1 - B) * H); const y0 = B * H - (B - A) * K * H; c.drawImage(im, 0, A * H, W, (B - A) * H, 0, y0, W, (B - A) * K * H + 1); c.drawImage(im, 0, 0, W, A * H + 1, 0, sh, W, A * H + 1);
     cv.style.cssText = 'left:0;top:0;width:100%;height:100%'; s.L.push(cv); im.after(cv); el.classList.add('gd-pose'); g.style.webkitMaskImage = g.style.maskImage = `url(${cv.toDataURL()})`; KZGuard.bump(el, 1.05, .92, 340);
+  },
+  /* Sanglier-Locomotive (Mehdi : les plaques ne lui vont pas) : la chaudière monte en pression, rougeoie, et la vapeur fait un mur autour de lui */
+  steam(e, el, s, im) {
+    const W = 640, H = 395, MX = 90, MY = 60, mk = (w, h) => { const v = document.createElement('canvas'); v.width = w; v.height = h; return v; }, back = mk((W + 2 * MX) / 2, (H + 2 * MY) / 2), front = mk((W + 2 * MX) / 2, (H + 2 * MY) / 2), hot = mk(W / 2, 198);
+    [back, front].forEach(v => { v.className = 'g-steam'; v.style.cssText = `left:${-MX / W * 100}%;top:${-MY / H * 100}%;width:${(W + 2 * MX) / W * 100}%;height:${(H + 2 * MY) / H * 100}%`; }); hot.className = 'g-oil g-hot'; im.before(back); im.after(hot); hot.after(front); s.L.push(back, hot, front);
+    /* rougeoiement : seulement là où la chaudière est peinte, d'après son propre relief */
+    { const x = hot.getContext('2d'); x.drawImage(im, 0, 0, hot.width, hot.height); const D = x.getImageData(0, 0, hot.width, hot.height), p = D.data; for (let i = 0; i < p.length; i += 4) { const X = i / 4 % hot.width / hot.width, Y = ((i / 4 / hot.width) | 0) / hot.height, l = (p[i] + p[i + 1] + p[i + 2]) / 765, d = Math.hypot((X - .66) / .27, (Y - .4) / .23), g = Math.max(0, 1 - d * d); p[i + 3] = p[i + 3] * Math.min(1, g * 1.6) * Math.min(1, .25 + l * 2.2); p[i] = 255; p[i + 1] = 70 + l * 230; p[i + 2] = 20 + l * 90; } x.putImageData(D, 0, 0); }
+    /* bouffée peinte : amas de ronds doux, trois modèles */
+    const PF = KZGuard.puffs || (KZGuard.puffs = [0, 1, 2].map(j => { const v = mk(96, 96), x = v.getContext('2d'); for (let i = 0; i < 9; i++) { const a = i * 2.4 + j, R = i ? 20 : 0, r = 15 + (i * 7 + j * 5) % 11, X = 48 + Math.cos(a) * R, Y = 50 + Math.sin(a) * R * .8, G2 = x.createRadialGradient(X - r * .3, Y - r * .4, 0, X, Y, r); G2.addColorStop(0, 'rgba(255,253,247,.85)'); G2.addColorStop(.6, 'rgba(226,228,232,.6)'); G2.addColorStop(1, 'rgba(176,186,204,0)'); x.fillStyle = G2; x.beginPath(); x.arc(X, Y, r, 0, 6.3); x.fill(); } return v; }));
+    const P = [], bc = back.getContext('2d'), fc = front.getContext('2d'); let last = performance.now(), acc = 0; const lvl = () => !s.max ? 1 : .35 + .65 * Math.max(0, e.block) / s.max;
+    const add = (big) => { const f = Math.random() < .5, u = f ? rf(-.04, 1.0) : rf(.0, 1.05); P.push({ f, x: MX + u * W, y: MY + H * (f ? rf(.9, 1.0) : rf(.7, .95)), vx: rf(-16, 10) + (u - .5) * 30, vy: f ? rf(-20, -8) : rf(-62, -34), r: rf(24, 58) * (f ? .85 : 1.3), g: rf(8, 18), a: rf(0, 6.3), w: rf(-.5, .5), t: big ? rf(0, .9) : 0, d: rf(1.7, 2.6), j: (Math.random() * 3) | 0 }); };
+    const jet = (u, v, dx) => { for (let i = 0; i < 2; i++) P.push({ f: true, x: MX + u * W, y: MY + v * H, vx: dx * rf(90, 150), vy: rf(-40, 10), r: 15, g: 62, a: rf(0, 6), w: 0, t: 0, z: .55, d: rf(.5, .8), j: i }); };
+    const draw = () => { [bc, fc].forEach(c => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, back.width, back.height); c.scale(.5, .5); }); P.forEach(p => { const c = p.f ? fc : bc, k = p.t / p.d, r = p.r + p.g * p.t; c.save(); c.globalAlpha = Math.min(1, k * 5) * (1 - k) * (p.f ? .62 : .8) * (p.z || 1); c.translate(p.x + p.vx * p.t, p.y + p.vy * p.t); c.rotate(p.a + p.w * p.t); c.drawImage(PF[p.j], -r, -r, 2 * r, 2 * r); c.restore(); }); };
+    if (reduce) { for (let i = 0; i < 34; i++) { add(true); P[P.length - 1].t = P[P.length - 1].d * .3; } draw(); return; }
+    for (let i = 0; i < 26; i++) add(true); sfx('jet'); let nj = 0;
+    const step = now => { if (!front.isConnected) return; requestAnimationFrame(step); if (document.hidden || now - last < 32) return; const dt = Math.min(.1, (now - last) / 1000); last = now; acc += dt * 40 * lvl(); while (acc > 1) { acc--; add(); } if ((nj -= dt) < 0) { nj = rf(.5, 1.1) / lvl(); const J = [[.3, .95, -1], [.55, .16, .4], [.9, .5, 1]][(Math.random() * 3) | 0]; for (let i = 0; i < 4; i++) setTimeout(() => jet(...J), i * 45); } for (let i = P.length - 1; i >= 0; i--) if ((P[i].t += dt) >= P[i].d) P.splice(i, 1); hot.style.opacity = (.42 + .2 * Math.sin(now / 260)) * lvl(); draw(); }; requestAnimationFrame(step);
+  },
+  oil(e, el, s, im) {
+    const W = im.naturalWidth || 560, H = im.naturalHeight || 509, mk = () => { const v = document.createElement('canvas'); v.width = W; v.height = H; return v; }, cv = mk(), c = cv.getContext('2d'), Z = OIL_TANK[e.key], hot = e.key === 'elephant2'; cv.className = 'g-oil'; s.L.push(cv); im.after(cv);
+    const key = 'oil_' + e.key; let O = KZGuard[key];
+    if (!O) { /* calculé une fois : couleurs du pétrole, et moment (0..1) où la coulée atteint chaque point */
+      const v = mk(), x = v.getContext('2d'); x.beginPath(); Z.P.forEach(([u, y], i) => i ? x.lineTo(u * W, y * H) : x.moveTo(u * W, y * H)); x.fill(); const tank = x.getImageData(0, 0, W, H).data; x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H);
+      const D = x.getImageData(0, 0, W, H), hl = x.createImageData(W, H), p = D.data, F = new Float32Array(W * H), col = new Float32Array(W), T = Z.tusk; let seed = 7; const rnd01 = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 26; i++) { const x0 = rnd01() * W, w = 5 + rnd01() * 11, h = .06 + rnd01() * .2; for (let X = Math.max(0, x0 - w * 2.2 | 0); X < Math.min(W, x0 + w * 2.2); X++) { const d = Math.abs(X - x0) / w; col[X] = Math.max(col[X], h * Math.exp(-d * d * d)); } }
+      for (let Y = 0, i = 0; Y < H; Y++) for (let X = 0; X < W; X++, i += 4) {
+        const r = p[i], g = p[i + 1], b = p[i + 2], l = (r * .3 + g * .59 + b * .11) / 255, u = X / W, y = Y / H; let a = p[i + 3];
+        if (tank[i + 3] > 128 || (r > g * 1.45 && r > 95) || (r > 165 && r > b * 1.7)) a = 0; /* citerne, œil rouge, flammes */
+        if (u > T[0] && u < T[1] && y > T[2] && y < T[3] && l > .46 && r > b * 1.27) a = 0; /* défenses */
+        F[i / 4] = Math.max(0, (y - .13 - (u > .6 ? .2 : 0) + Math.max(0, .6 - u) * .1) / .8 + .035 * Math.sin(X * .05) + .02 * Math.sin(X * .13 + 1) - col[X] * 1.1);
+        const q = Math.min(1, l * 1.3), sp = Math.pow(q, 5), m = .5 + .5 * Math.sin(X * .017 + Y * .028 + l * 7), n = q * q * 46;
+        p[i] = 7 + n * (hot ? 1.25 : .95) + sp * (hot ? 200 : 120 + 50 * m); p[i + 1] = 6 + n * .95 + sp * (hot ? 120 : 140 + 25 * (1 - m)); p[i + 2] = 10 + n * 1.12 + sp * (hot ? 70 : 185); p[i + 3] = a; const h4 = i; hl.data[h4] = hot ? 255 : 205; hl.data[h4 + 1] = hot ? 190 : 218; hl.data[h4 + 2] = hot ? 130 : 255; hl.data[h4 + 3] = a ? Math.min(255, q * q * q * 230) : 0;
+      }
+      const S = mk(); S.getContext('2d').putImageData(hl, 0, 0); O = KZGuard[key] = { D, F, S };
+    }
+    const BD = mk(), b2 = BD.getContext('2d'), M = mk(), m = M.getContext('2d'), I = m.createImageData(W, H), F = O.F; let q = reduce ? 1.2 : -.05, shown = -9, last = performance.now(); const t0 = last;
+    const pour = () => { if (Math.abs(q - shown) < .002) return; shown = q; const o = I.data, d = O.D.data; for (let i = 0, j = 0; i < F.length; i++, j += 4) { const k = (q - F[i]) * 42; if (k <= 0 || !d[j + 3]) { o[j + 3] = 0; continue; } const e2 = k < 1 ? 1.9 : k < 2 ? 1.35 : 1; /* bord bombé */ o[j] = Math.min(255, d[j] * e2 + (k < 1 ? 26 : 0)); o[j + 1] = Math.min(255, d[j + 1] * e2 + (k < 1 ? 24 : 0)); o[j + 2] = Math.min(255, d[j + 2] * e2 + (k < 1 ? 36 : 0)); o[j + 3] = d[j + 3] * Math.min(1, k * 1.6) * .97; } m.putImageData(I, 0, 0); };
+    const draw = now => { pour(); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.drawImage(M, 0, 0); if (reduce) return; const g = ((now - t0) / 3000 % 1) * 1.8 - .4, G2 = c.createLinearGradient((g - .13) * W, 0, (g + .13) * W, H * .2), C = hot ? '255,180,110' : '190,205,255'; G2.addColorStop(0, `rgba(${C},0)`); G2.addColorStop(.5, `rgba(${C},.95)`); G2.addColorStop(1, `rgba(${C},0)`); /* seuls les reliefs brillent quand le reflet passe */ b2.globalCompositeOperation = 'source-over'; b2.clearRect(0, 0, W, H); b2.fillStyle = G2; b2.fillRect(0, 0, W, H); b2.globalCompositeOperation = 'destination-in'; b2.drawImage(O.S, 0, 0); b2.drawImage(M, 0, 0); c.globalCompositeOperation = 'lighter'; c.drawImage(BD, 0, 0); };
+    const goal = () => !s.max ? 1.2 : .3 + .9 * Math.max(0, e.block) / s.max;
+    if (reduce) { draw(t0); return; } sfx('huile');
+    const step = now => { if (!cv.isConnected) return; requestAnimationFrame(step); if (document.hidden || now - last < 45) return; const dt = Math.min(.1, (now - last) / 1000); last = now; q += Math.max(-dt * 1.4, Math.min(dt * 1.25, goal() - q)); draw(now); }; requestAnimationFrame(step);
+    const d = () => { if (!el.isConnected || !cv.isConnected) return clearInterval(s.t); if (document.hidden) return; const b = el.querySelector('.body'), k = center(b); vBurst(k.x + rf(-.1, .35) * b.offsetWidth, k.y + b.offsetHeight * rf(.05, .3), { n: 2, color: '#1a1524', speed: 20, size: 6, grav: 420, dur: 600 }); if (hot) vEmbers(k.x + b.offsetWidth * .2, k.y, 5, 900); }; s.t = setInterval(d, 900);
   },
   amb: {
     arc(c, w, h, big) { for (let i = 0; i < (big ? 4 : 2); i++) { const a = rf(0, 6.28), x = c.x + Math.cos(a) * w * .36, y = c.y + Math.sin(a) * h * .3; vLightning(x, y, x + rf(-60, 60), y + rf(-44, 44), '#fff6b0', i * 90, 220); } },
