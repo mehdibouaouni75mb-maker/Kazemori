@@ -7657,14 +7657,14 @@ const WEAPONS = {
     gust: 2, drawAll: -1, win: 'normal' },
   /* v233 (Mehdi) : chaque coup bloqué en entier fait pousser 1 Piquant (6 au plus), puis l'attaquant les subit ; ils tombent dès qu'une attaque fait perdre des PV.
      champ soon (facultatif) : arme cachée tant que ses images ne sont pas dans le jeu */
-  herisson: { hero: 'wawa', k: '棘', col: '#b8322c',
+  herisson: { hero: 'wawa', k: '棘', col: '#b8322c', woodShield: true, /* v243 (Mehdi, 31/12) : les pierres de la Garde reviennent */
     get name() { return TR('Bouclier-hérisson', 'Hedgehog Shield'); },
     get plus() { return TR(`Chaque coup bloqué en entier par ta Garde fait pousser <b>1 Piquant</b> (${this.quill} au maximum), puis l’attaquant subit <b>1 dégât par Piquant</b>.`, `Each hit fully blocked by your Guard grows <b>1 Quill</b> (up to ${this.quill}), then the attacker takes <b>1 damage per Quill</b>.`); },
     get minus() { return TR(`Chaque coup de tes cartes fait <b>${this.soft} dégâts de moins</b>. Dès qu’une attaque te fait perdre des PV, <b>tous tes Piquants tombent</b>.`, `Each hit from your cards deals <b>${this.soft} less damage</b>. As soon as an attack makes you lose HP, <b>all your Quills fall off</b>.`); },
     get how() { return TR('Finir une partie avec Wawa, dès le mode Facile.', 'Finish a run with Wawa, on Easy or higher.'); },
     quill: 6, soft: 2, win: 'facile' },
   /* v239 (Mehdi, 31/12) : thunder : foudre sur les Séismes et sur les coups qui font au moins ce nombre de dégâts (tonnerre.js) ;
-     quakeDmg : dégâts d'un Séisme ; quakeStun : Sonné un Séisme sur ce nombre ; woodShield : bouclier de base, donc même Garde */
+     quakeDmg : dégâts d'un Séisme ; quakeStun : Sonné un Séisme sur ce nombre ; woodShield : même Garde que le bouclier de base, avec les pierres */
   marteau: { hero: 'wawa', k: '雷', col: '#4fa8ff', thunder: 12, quakeDmg: 15, quakeStun: 2, woodShield: true, win: 'normal',
     get name() { return TR('Marteau du tonnerre', 'Thunder Hammer'); },
     get plus() { return TR('Tes Séismes infligent <b>15 dégâts</b> au lieu de 10.', 'Your Quakes deal <b>15 damage</b> instead of 10.'); },
@@ -7782,7 +7782,7 @@ function wpnOpen() { /* boss d'acte : la carte liée passe sur le dessus de la p
 }
 
 /* v239 : Séismes selon l'arme (dégâts, et lequel pose Sonné) */
-const wpnWood = () => !wpnNow() || !!wpnNow().woodShield; /* bouclier de bois : les pierres viennent s'y accrocher */
+const wpnWood = () => !wpnNow() || !!wpnNow().woodShield; /* les pierres viennent s'accrocher au bouclier */
 const quakeBase = () => (wpnNow() && wpnNow().quakeDmg) || 10;
 const quakeStuns = () => { const n = wpnNow() && wpnNow().quakeStun; return !n || (G.qN || 0) % n === n - 1; };
 
@@ -9811,7 +9811,7 @@ function fxGuardArt(c) {
     fxGuardArt._t = setTimeout(() => { const b = $('#player .body'); if (!b) return; b.querySelectorAll('.kz-rock').forEach(r => r.remove()); const el = b.querySelector('img.kz-img.defpose'); if (el) { el.src = wpnImg(G.hero); el.classList.remove('defpose', 'defhold'); } }, SH + 20);
     /* centre du bouclier à l'écran (image : centre 73,4 % / 43,5 %, rayons ~67 × 97 px pour un corps de 271 × 260) */
     const sx = c.x + .428 * bw, sy = c.y - .096 * bh, rx = .25 * bw, ry = .37 * bh, gy = c.y + .5 * bh;
-    if (wpnWood()) for (let i = 0; i < 8; i++) { /* v233 : pas de pierres sur un bouclier gagné */
+    if (wpnWood()) for (let i = 0; i < 8; i++) {
       const an = (132 + i * 45) * Math.PI / 180, d = 200 + i * 90;  /* même ordre que le balayage du masque (CSS : 0° en haut) */
       const tx = sx + Math.cos(an) * rx * .8, ty = sy + Math.sin(an) * ry * .8;
       const fx = sx + (i % 2 ? 1 : -1) * (60 + (i * 37) % 90), fy = gy + 10;
