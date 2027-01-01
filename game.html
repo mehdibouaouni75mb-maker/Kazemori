@@ -1322,6 +1322,8 @@ body.katafly #player .shadow{opacity:0}
 @keyframes fl-plane{0%,100%{transform:translateY(-34px)}50%{transform:translateY(-54px) rotate(-1.6deg)}}
 @keyframes fl-zigzag{0%,100%{transform:translateY(-34px)}18%{transform:translate(-9px,-50px) rotate(-3deg)}38%{transform:translate(6px,-38px) rotate(2deg)}60%{transform:translate(10px,-55px) rotate(3deg)}82%{transform:translate(-5px,-42px) rotate(-1.5deg)}}
 @media (prefers-reduced-motion:reduce){.enemy .body,.enemy.flying .mover{animation:none}.enemy.flying .mover{transform:translateY(-38px)}}
+/* v247 : voir son deck pendant le choix d'une carte */
+.rwbtns{display:flex;gap:18px;align-items:center;justify-content:center}.rwdeck{display:flex;align-items:center;gap:10px;color:#ffe39a}.rwdeck svg{width:28px;height:28px;margin:-4px 0}
 
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
@@ -9712,7 +9714,7 @@ function render() {
       ${R.gold ? `<p class="lead">+${R.gold} ${TR('graines', 'seeds')}${R.heal ? TR(` · la forêt te soigne de ${R.heal} PV`, ` · the forest heals you for ${R.heal} HP`) : ''}${R.relic ? TR(' · talisman obtenu : ', ' · talisman obtained: ') + `<b style="color:${RELICS[R.relic].col}">${RELICS[R.relic].name}</b>` : ''}</p>` : ''}
       <p class="lead" style="font-size:16px">${TR('Choisis une carte à ajouter à ton deck.', 'Choose a card to add to your deck.')}</p>
       <div class="rewards">${R.cards.map((id, i) => `<button data-act="pick" data-i="${i}" aria-label="${TR('Prendre', 'Take')} ${CARDS[id].name}">${cardHTML(id, '', true)}<span class="rarlbl r-${CARDS[id].rar}">${RAR[CARDS[id].rar]}</span></button>`).join('')}</div>
-      ${R.must ? '' : `<button class="cta ghost" data-act="skip">${R.gold ? TR('Retour', 'Back') : TR('Passer', 'Skip')}</button>`}</div>`;
+      <div class="rwbtns">${R.must ? '' : `<button class="cta ghost" data-act="skip">${R.gold ? TR('Retour', 'Back') : TR('Passer', 'Skip')}</button>`}${G.map ? `<button class="cta ghost rwdeck" data-act="deck">${ICON.deck}${TR('Voir mon deck', 'View my deck')} (${G.deck.length})</button>` : ''}</div></div>`; /* v247 (Mehdi) : revoir ses cartes avant de choisir */
   } else if (ph === 'rest') {
     const h = Math.round(G.maxHp * DF().rest);
     html = topbar(TR('Feu de camp', 'Campfire')) + campScene() + `<div class="veil camp${IMG.camp ? ' scene' : ''}">${IMG.camp ? '' : `<div class="fire">${'<i></i>'.repeat(7)}</div>`}<div class="bigtitle"><span class="k">焚</span>${TR('Feu de camp', 'Campfire')}</div>
