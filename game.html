@@ -1325,6 +1325,16 @@ body.katafly #player .shadow{opacity:0}
 /* v247 : voir son deck pendant le choix d'une carte */
 .rwbtns{display:flex;gap:18px;align-items:center;justify-content:center}.rwdeck{display:flex;align-items:center;gap:10px;color:#ffe39a}.rwdeck svg{width:28px;height:28px;margin:-4px 0}
 
+/* v250 : rang des talismans + Pinceau de Shinroku */
+.rrank{display:inline-block;font:700 13px/1.2 sans-serif;font-style:normal;color:#c9bda3}.relictip .rrank{display:block;margin:-2px 0 5px}.rrank.rk2{color:#8fd0ff}.rrank.rk3{color:#d9a4ff}.rrank.rk4{color:#ffd65a}
+.mhint.brh{font-size:0}.mhint.brh>*{display:none}.mhint.brh>.brl{display:block;font-size:22px}.rpcard p b,.rwrel small b{font:inherit;font-weight:700;color:#ffe39a}
+.rwrel.leg{border-color:#ffd65a;box-shadow:0 0 0 2px #0d0907,0 0 26px #ffd65a99}
+.brushbtn{position:absolute;left:46px;top:590px;height:50px;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border-radius:12px;border:2px solid #ffd65a;background:#1c130ef2;color:#ffe9b0;font:700 15px/1.1 var(--title);cursor:pointer;z-index:6;box-shadow:0 0 16px #ffd65a66}
+.brushbtn .rimg,.brushbtn svg{width:34px;height:34px;border-radius:8px}.brushbtn.on{padding:4px 18px}
+.mnode.brush{filter:none;cursor:pointer;box-shadow:0 0 0 3px #ffd65a,0 0 20px 5px #ffd65aaa}.mnode.nobrush{filter:saturate(.2) brightness(.35);animation:none}.mnode.bsel{transform:scale(1.25)}.mnode.brushed:not(.brush):not(.cur):after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dashed #ffd65a;pointer-events:none}
+.brushbox{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:#0009}.brushbox>div{width:640px;padding:22px 26px;text-align:center;border-radius:16px;border:2px solid #ffd65a;background:#1c130e;color:#f3e7cc;box-shadow:0 0 50px #000}.brushbox h3{margin:0;font:700 24px/1.2 var(--title);color:#ffe9b0}.brushbox p{margin:6px 0 16px;font-size:16px}
+.brtypes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.brtypes button{display:flex;align-items:center;gap:12px;height:64px;padding:0 12px;border-radius:12px;border:2px solid var(--nc);background:#0d0907;color:#fff;font:700 17px/1.1 var(--title);text-align:left;cursor:pointer}.brtypes button:disabled{opacity:.35;cursor:default}.brtypes i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff4,var(--nc) 60%,#1a0f0a 120%)}.brtypes svg{width:30px;height:30px}
+
 /* ---------- Emplacements de sauvegarde ---------- */
 .slotsveil{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1c130ee6,#000f 85%);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
 .slotsveil[hidden]{display:none}
@@ -3697,16 +3707,25 @@ const RELICS = {
   collieravare: { name: 'Collier de l’avare', k: '吝', col: '#d2ad5c', sap: true, text: '<b>+1</b> Sève à chaque tour. Après un combat, tu choisis entre <b>2</b> cartes au lieu de 3.', onGet: () => { G.maxEnergy += 1; } },
   /* v124 : talisman de navigation (tous les Gardiens) */
   boussole:     { name: 'Boussole du renard', k: '狐', col: '#b07ae8', text: 'Une fois par acte, sur la carte : passe sur <b>un autre chemin</b> de l’étage suivant, même si aucun trait n’y mène.' },
+  /* v250 (Mehdi, 02/01) : talisman légendaire, proposé seulement après un boss d'acte */
+  pinceau:      { name: 'Pinceau de Shinroku', k: '筆', col: '#ffd65a', special: true, text: 'Une fois par run, sur la carte : transforme <b>une case</b> en combat, élite, trésor, feu de camp, Mystère ou marchand.' },
   miel:         { name: 'Pot de miel', k: '蜜', col: '#e8a83a', for: 'wawa', text: 'Chaque fois qu’un ennemi est Étourdi : soigne <b>3</b> PV.' },
 };
 const has = r => G.relics.includes(r);
 function gainRelic(r, quiet) { if (!r || has(r) || pure()) return; G.relics.push(r); if (RELICS[r].onGet) RELICS[r].onGet(); if (!quiet) (G.relicPop = G.relicPop || []).push(r); }
 function relicOk(r) { const R = RELICS[r]; if (R.hero || R.special || R.sap) return false; if (R.for && (!G || R.for !== G.hero)) return false; if (R.lv) return G && R.lv[0] === G.hero && (DEV || heroLevel(G.hero) >= R.lv[1]); return true; }
-/* rang des talismans (pour la Lune rousse) */
-const RTIER = r => RELICS[r].lv ? (RELICS[r].lv[1] >= 5 ? 3 : 2) : ({ aiguiser: 2, eventailor: 2, oni: 2, miroir: 2, mousse: 2, tambourin: 2, gong: 2, bolthe: 2 }[r] || 1);
+/* rang des talismans : 1 commun, 2 peu commun, 3 rare, 4 légendaire (v250, Mehdi : les talismans +1 Sève et le Pinceau) */
+const RTIER = r => RELICS[r].sap || r === 'pinceau' ? 4 : RELICS[r].lv ? (RELICS[r].lv[1] >= 5 ? 3 : 2) : ({ aiguiser: 2, eventailor: 2, oni: 2, miroir: 2, mousse: 2, tambourin: 2, gong: 2, bolthe: 2 }[r] || 1);
+const relicRank = r => RELICS[r].vow ? TR('Vœu', 'Vow') : RELICS[r].hero ? TR('Talisman de départ', 'Starting talisman') : [, TR('Commun', 'Common'), TR('Peu commun', 'Uncommon'), TR('Rare', 'Rare'), TR('Légendaire', 'Legendary')][RTIER(r)];
+const relicRankHTML = r => `<em class="rrank rk${RELICS[r].vow || RELICS[r].hero ? 0 : RTIER(r)}">${relicRank(r)}</em>`;
 function rareRelics(n) { if (pure()) return []; const ok = r => relicOk(r) && !has(r); let L = Object.keys(RELICS).filter(r => ok(r) && RTIER(r) >= 2).sort(() => Math.random() - .5).slice(0, n); if (L.length < n) L = L.concat(Object.keys(RELICS).filter(r => ok(r) && !L.includes(r)).sort(() => Math.random() - .5).slice(0, n - L.length)); return L; }
-/* après un boss d'acte : 2 talismans de Sève (avec défaut) + 1 talisman rare */
-function bossRelics() { if (pure()) return null; const S = (G.relics || []).some(r => RELICS[r] && RELICS[r].sap) ? [] /* v185 : un seul talisman +1 Sève par run */ : Object.keys(RELICS).filter(r => RELICS[r].sap && !has(r)).sort(() => Math.random() - .5).slice(0, 2); return S.concat(rareRelics(3 - S.length)); }
+/* après un boss d'acte : 2 talismans légendaires + 1 rare. Un seul talisman +1 Sève par run (v185) : ensuite, seul le Pinceau peut encore sortir, avec la même chance (2 sur 9). */
+function bossRelics() {
+  if (pure()) return null;
+  const sap = (G.relics || []).some(r => RELICS[r] && RELICS[r].sap), L = Object.keys(RELICS).filter(r => RTIER(r) === 4 && !has(r));
+  const S = sap ? L.filter(r => !RELICS[r].sap && Math.random() < 2 / 9) : shuffle(L).slice(0, 2); /* vrai mélange : avec sort(random), le dernier de la liste ne sortait que 3 % du temps */
+  return S.concat(rareRelics(3 - S.length));
+}
 function randomRelic() { if (pure()) return null; const L = Object.keys(RELICS).filter(r => relicOk(r) && !has(r)); return L.length ? L[rnd(0, L.length - 1)] : null; }
 
 /* ---------------- ENNEMIS ---------------- */
@@ -3982,7 +4001,7 @@ function genMap() {
 const nodePos = n => n.id === 'boss' ? { x: 1190, y: 394 } : { x: 92 + n.f * 89 + n.jx, y: 206 + n.l * 94 + n.jy * .7 };
 /* Mode super dev : caché (7 touches sur le logo + code), mémorisé sur cet appareil seulement */
 const TESTER = false; /*TESTER_FLAG*/
-const BUILD_TAG = 'v248';
+const BUILD_TAG = 'v250';
 const giftOk = id => { const d = CARDS[id] || upDef(id); return !!d && d.type !== 'cur' && d.rar !== 'x' && baseId(id) !== 'mazout'; }; /* v185 : le tanuki joueur refuse les malus */
 
 /* v196 : tanuki joueur, 2e choix « Le défier » selon le Gardien + vol d'une carte commune (Refuser, pas en Facile) */
@@ -4006,6 +4025,21 @@ const reachable = () => { const M = G.map; if (DEV) return Object.keys(M.nodes);
 /* v124 : Boussole du renard, une fois par acte, cases de l'étage suivant hors des chemins */
 const foxReady = () => !!(G && G.map && G.map.cur && has('boussole') && G.foxAct !== (G.act || 0));
 const foxJumps = () => { if (!foxReady()) return []; const M = G.map, c = M.nodes[M.cur]; return Object.values(M.nodes).filter(n => n.f === c.f + 1 && n.type !== 'boss' && !c.next.includes(n.id)).map(n => n.id); };
+
+/* v250 : Pinceau de Shinroku, une fois par run. brushSel : null (rangé), 'pick' (choisir une case) ou l'id de la case. */
+let brushSel = null;
+const BRUSH_TYPES = ['combat', 'elite', 'treasure', 'rest', 'event', 'shop'];
+const brushReady = () => !!(G && G.map && has('pinceau') && !G.brushUsed);
+/* cases encore accessibles devant soi, sauf le boss et le feu de camp juste avant lui */
+function brushNodes() {
+  const M = G.map, N = M.nodes, out = [], seen = {}, go = id => { if (seen[id]) return; seen[id] = 1; const n = N[id]; if (!n || n.type === 'boss') return; if (n.f < FLOORS - 1) out.push(id); n.next.forEach(go); };
+  reachable().forEach(go); return out;
+}
+function brushPaint(id, ty) {
+  if (!brushReady() || !BRUSH_TYPES.includes(ty) || !brushNodes().includes(id)) return false;
+  const n = G.map.nodes[id]; n.type = ty; n.brushed = 1; delete n.cat; if (G.rumor && G.rumor.P) delete G.rumor.P[id];
+  G.brushUsed = 1; brushSel = null; return true;
+}
 
 /* ---------------- ÉVÉNEMENTS ---------------- */
 /* v192 : source de sève, 2e choix de « Remonter le filet » */
@@ -4160,7 +4194,7 @@ const EVENTS = [
     choices: () => { if (G.event && G.event.sub === 'kata') return [
         { label: TR('Combattre ton ombre', 'Fight your shadow'), desc: TR('Combat d’élite contre l’Ombre de Hiko. Si tu gagnes, 2 de tes Attaques sont améliorées.', 'Elite fight against Hiko’s Shadow. If you win, 2 of your Attacks are upgraded.'), go: () => { G.shadowFight = 1; startFight(['ombrehiko'], TR('Sous la lune rousse', 'Under the Russet Moon'), 'elite'); return null; } },
         { label: TR('Saluer ton ombre', 'Bow to your shadow'), desc: TR('Au prochain combat, ta 1re Attaque est jouée 2 fois.', 'In your next fight, your first Attack is played twice.'), go: () => { G.shadowKata = 1; return TR('Poing contre paume, tu salues ton ombre à la manière des moines. Elle s’incline à son tour… puis se fond en toi. Ta prochaine technique aura deux souffles.', 'Fist against palm, you bow to your shadow as the monks do. It bows in return… then melts into you. Your next technique will have two breaths.'); } }];
-      const T = G.relics.filter(r => !RELICS[r].hero && !RELICS[r].vow).sort((a, b) => RTIER(a) - RTIER(b)).slice(0, 2);
+      const T = G.relics.filter(r => !RELICS[r].hero && !RELICS[r].vow && RTIER(r) < 4).sort((a, b) => RTIER(a) - RTIER(b)).slice(0, 2);
       return T.map(r => ({ label: TR(`Offrir ${RELICS[r].name}`, `Offer ${RELICS[r].name}`), desc: TR('Échange-le contre un talisman tiré au hasard, de rang supérieur.', 'Trade it for a random talisman of a higher tier.'), go: () => moonTrade(r) }))
         .concat(T.length ? [] : [{ label: TR('Offrir un talisman', 'Offer a talisman'), desc: TR('Tu n’as aucun talisman à offrir.', 'You have no talisman to offer.'), ok: false, go: () => null }])
         .concat(G.hero === 'hiko' ? [{ label: TR('Pratiquer le kata sous la lune', 'Practice your kata under the moon'), desc: TR('Ton ombre te défie… Ouvre un 2e choix.', 'Your shadow challenges you… Opens a second choice.'), go: () => { G.event.sub = 'kata'; render(); return null; } }] : [])
@@ -4598,7 +4632,7 @@ const FEATHER_SIT = {
    Le tirage est fait au moment du don et gardé dans G.catGift : quitter et revenir ne le change pas. */
 const CAT_ODDS = { facile: [70, 20, 10], normal: [45, 25, 30], difficile: [40, 25, 35], cauchemar: [35, 25, 40] };
 const catOdds = () => CAT_ODDS[(G && G.diff) || DIFF] || CAT_ODDS.normal;
-const catRelics = () => (G.relics || []).filter(r => RELICS[r] && !RELICS[r].hero && !RELICS[r].vow && !RELICS[r].sap); /* pas ceux à défaut : le chat n'est pas dupe */
+const catRelics = () => (G.relics || []).filter(r => RELICS[r] && !RELICS[r].hero && !RELICS[r].vow && RTIER(r) < 4); /* pas ceux à défaut : le chat n'est pas dupe */
 function catTeas() { /* places de la sacoche acceptées ; Hana sans thé peut donner un onguent */
   const of = k => bag().map((x, i) => i).filter(i => ITEMS[bag()[i].id].kind === k), T = of('tea');
   return T.length || G.hero !== 'hana' ? T : of('salve');
@@ -5220,6 +5254,7 @@ function startTurn() {
 }
 /* ---------------- ICÔNES DE TALISMANS ---------------- */
 const RICON = {
+  pinceau: '<path d="M20 3 11 12M14 6l4 4" /><path d="M11 12c-3 0-4 2-4.500 4.500S4.500 20 3 21c4 .500 8-.500 9.500-3 1.200-2.200.500-4.500-1.500-6Z" fill="currentColor" fill-opacity=".3"/><path d="M15 20h5M18 17v0"/>',
   mousse: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="currentColor" fill-opacity=".3"/><path d="M12 17v-6M12 13.5l-2.6-2M12 11.5l2.6-2"/>',
   plume: '<path d="M19 4C11 5 6 10 5 19c5-1 10-5 13-10" fill="currentColor" fill-opacity=".3"/><path d="M19 4 5 19M10 13l3 1M12 10l3 1M8 16l2 .5"/>',
   crocvent: '<path d="M7 4c0 7 2 12 5 16 3-4 5-9 5-16" fill="currentColor" fill-opacity=".3"/><path d="M7 4h10M3 9c2 1 3 1 4 0M17 13c2 1 3 1 4 0"/>',
@@ -5689,6 +5724,7 @@ i18nObj(RELICS, {
   pierrecoeur: { name: 'Heartstone', text: 'Start of fight: <b>3</b> Anchor and <b>2</b> Rumble.' },
   grainemere: { name: 'Mother Seed', text: 'Start of fight: <b>2</b> Buds on all enemies.' },
   lanternerouge: { name: 'Red Lantern', text: 'Start of fight: <b>3</b> Heat.' },
+  pinceau: { name: 'Shinroku’s Brush', text: 'Once per run, on the map: turn <b>one space</b> into a fight, elite, treasure, campfire, Mystery or merchant.' },
   gland: { name: 'Golden Acorn', text: '<b>+10</b> max HP.' },
   clochette: { name: 'Sap Bell', text: 'First turn of each fight: <b>+1</b> Sap.' },
   omamori: { name: 'Omamori', text: 'After each fight, heal <b>6</b> more HP.' },
@@ -9597,8 +9633,19 @@ function syncUnits() {
     if (e.hp > 0) KZBreath.sync(e, el); else KZBreath.stop(el); /* v246 */
   }); KZEnter.fight = 0; KZEnter.until = Math.max(KZEnter.until, performance.now() + KZEnter.dur); KZEnter.dur = 0; if (KZEnter.banner && !KZEnter.boss) { KZEnter.banner = 0; showBanner(); } /* v236 */
 }
+/* v250 : bouton du Pinceau sur la carte, puis choix du nouveau type de case */
+function brushHTML() {
+  if (!brushReady()) return '';
+  if (!brushSel) return `<button class="brushbtn" data-act="brush-on">${relicIco('pinceau')}<span>${TR('Pinceau de Shinroku', 'Shinroku’s Brush')}</span></button>`;
+  const cancel = `<button class="brushbtn on" data-act="brush-off"><span>${TR('Ranger le pinceau', 'Put the brush away')}</span></button>`;
+  const n = brushSel !== 'pick' && G.map.nodes[brushSel]; if (!n) return cancel;
+  const hid = !n.brushed && document.querySelector(`.mnode.hidden[data-id="${n.id}"]`); /* case dans la brume : ne pas révéler ce qu'elle cache */
+  return `${cancel}<div class="brushbox" role="dialog" aria-modal="true" aria-label="${TR('Pinceau de Shinroku', 'Shinroku’s Brush')}"><div><h3>${hid ? TR('Transformer cette case cachée en…', 'Turn this hidden space into…') : TR(`Transformer ${NODE[n.type].name} en…`, `Turn ${NODE[n.type].name} into…`)}</h3><p>${TR('Une seule fois par run. Ce choix est définitif.', 'Only once per run. This choice is final.')}</p>
+    <div class="brtypes">${BRUSH_TYPES.map(t => `<button data-act="brush-type" data-k="${t}" style="--nc:${NODE[t].col}" ${!hid && t === n.type ? 'disabled' : ''}><i>${NICON[t]}</i>${NODE[t].name}</button>`).join('')}</div>
+    <button class="cta ghost" data-act="brush-on">${TR('Choisir une autre case', 'Pick another space')}</button></div></div>`;
+}
 function mapHTML() {
-  const M = G.map, N = M.nodes, R = reachable(), fox = foxJumps();
+  const M = G.map, N = M.nodes, R = reachable(), fox = foxJumps(), br = brushReady() && brushSel ? brushNodes() : null; if (!br) brushSel = null; /* v250 */
   const paths = [];
   Object.values(N).forEach(n => n.next.forEach(m => {
     const a = nodePos(n), b = nodePos(N[m]); const i = M.path.indexOf(n.id); const done = i >= 0 && M.path[i + 1] === m;
@@ -9608,10 +9655,10 @@ function mapHTML() {
   const band = (x1, x2, k, name, col) => `<rect x="${x1}" y="96" width="${x2 - x1}" height="560" fill="${col}" opacity=".16"/><text x="${(x1 + x2) / 2}" y="140" class="zn">${name}</text>`;
   const nodes = Object.values(N).map(n => {
     const p = nodePos(n), T = NODE[n.type];
-    const cls = [n.type === 'boss' ? 'boss' : '', R.includes(n.id) ? 'can' : '', fox.includes(n.id) ? 'fox' : '', M.path.includes(n.id) ? 'done' : '', M.cur === n.id ? 'cur' : ''].join(' ');
-    const hid = DF().hidden && !DEV && !G.revealAll && n.type !== 'boss' && !M.path.includes(n.id) && !rumorAt(n.id) && (DF().hidden !== 'part' || cycHidden(G.act + '-' + n.id));
-    if (hid) return `<button class="mnode hidden ${cls}" data-act="node" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--nc:#6a6a80" aria-label="${TR('Case cachée dans la brume', 'Space hidden in the mist')}"><span class="hidk">霧</span></button>`;
-    return `<button class="mnode ${cls}" data-act="node" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--nc:${T.col}" aria-label="${n.type === 'boss' ? T.name + ' : ' + ENEMIES[bossKey()].name : T.name}">${NICON[n.type]}${n.type === 'boss' ? `<span class="bossnm">${ENEMIES[bossKey()].name}</span>` : rumorAt(n.id) && !M.path.includes(n.id) ? `<span class="bossnm evnm">${rumorAt(n.id).title}</span>` : ''}</button>`;
+    const cls = [br ? (br.includes(n.id) ? 'brush' : 'nobrush') : '', brushSel === n.id ? 'bsel' : '', n.brushed ? 'brushed' : '', n.type === 'boss' ? 'boss' : '', !br && R.includes(n.id) ? 'can' : '', fox.includes(n.id) ? 'fox' : '', M.path.includes(n.id) ? 'done' : '', M.cur === n.id ? 'cur' : ''].join(' ');
+    const hid = !n.brushed && DF().hidden && !DEV && !G.revealAll && n.type !== 'boss' && !M.path.includes(n.id) && !rumorAt(n.id) && (DF().hidden !== 'part' || cycHidden(G.act + '-' + n.id));
+    if (hid) return `<button class="mnode hidden ${cls}" data-act="${br ? 'brush-node' : 'node'}" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--nc:#6a6a80" aria-label="${TR('Case cachée dans la brume', 'Space hidden in the mist')}"><span class="hidk">霧</span></button>`;
+    return `<button class="mnode ${cls}" data-act="${br ? 'brush-node' : 'node'}" data-id="${n.id}" style="left:${p.x}px;top:${p.y}px;--nc:${T.col}" aria-label="${n.type === 'boss' ? T.name + ' : ' + ENEMIES[bossKey()].name : T.name}">${NICON[n.type]}${n.type === 'boss' ? `<span class="bossnm">${ENEMIES[bossKey()].name}</span>` : rumorAt(n.id) && !M.path.includes(n.id) ? `<span class="bossnm evnm">${rumorAt(n.id).title}</span>` : ''}</button>`;
   }).join('');
   const cur = M.cur ? nodePos(N[M.cur]) : null;
   const legend = (DF().hidden === 'part' && !DEV && !G.revealAll) ? `<span><i style="--nc:#6a6a80"><span class="hidk">霧</span></i>${TR('Brume du Cycle 10 : la moitié des cases est cachée', 'Cycle 10 mist: half of the spaces are hidden')}</span>` + Object.entries(NODE).map(([k, v]) => `<span><i style="--nc:${v.col}">${NICON[k]}</i>${v.name}</span>`).join('') : (DF().hidden && !DEV && !G.revealAll) ? `<span><i style="--nc:#6a6a80"><span class="hidk">霧</span></i>${TR('Mode Cauchemar : toutes les cases sont cachées dans la brume, sauf le boss', 'Nightmare mode: every space is hidden in the mist, except the boss')}</span>` : Object.entries(NODE).map(([k, v]) => `<span><i style="--nc:${v.col}">${NICON[k]}</i>${v.name}</span>`).join('');
@@ -9620,7 +9667,7 @@ function mapHTML() {
       <rect x="40" y="96" width="1210" height="560" rx="14" class="mframe"/><text x="645" y="140" class="zn">${ACT_NAMES[G.act || 0].replace('Bambouseraie', 'Bambouseraie brumeuse').replace('Bamboo Grove', 'Misty Bamboo Grove')}</text>
       <g class="mlines">${paths.join('')}</g></svg>
     ${nodes}${cur ? `<div class="mtoken" style="left:${cur.x}px;top:${cur.y - 76}px">${artHero()}</div>` : ''}
-    <div class="mhint">${fox.length ? TR('<b>Boussole du renard</b> : les cases violettes sont aussi accessibles (une fois par acte).', '<b>Fox Compass</b>: the violet spaces can also be reached (once per act).') + ' ' : ''}${M.cur ? TR('Choisis ta prochaine étape.', 'Choose your next step.') : TR('Choisis ton point de départ, à gauche.', 'Choose your starting point, on the left.')} <small>${TR('Les chemins ne reviennent jamais en arrière : regarde loin devant.', 'Paths never go back: look far ahead.')}</small></div>
+    ${brushHTML()}<div class="mhint${br ? ' brh' : ''}">${br ? `<span class="brl">${TR('<b>Pinceau de Shinroku</b> : touche la case à transformer.', '<b>Shinroku’s Brush</b>: tap the space to transform.')}</span>` : ''}${fox.length ? TR('<b>Boussole du renard</b> : les cases violettes sont aussi accessibles (une fois par acte).', '<b>Fox Compass</b>: the violet spaces can also be reached (once per act).') + ' ' : ''}${M.cur ? TR('Choisis ta prochaine étape.', 'Choose your next step.') : TR('Choisis ton point de départ, à gauche.', 'Choose your starting point, on the left.')} <small>${TR('Les chemins ne reviennent jamais en arrière : regarde loin devant.', 'Paths never go back: look far ahead.')}</small></div>
     ${DEV ? devBarHTML() : `<div class="legend">${legend}</div>`}</div>`;
 }
 function devBarHTML() {
@@ -9685,7 +9732,7 @@ function kzRelicTip(btn) {
   const W = 330, x = Math.max(10, Math.min(1270 - W, bx + bw / 2 - 28));
   const el = document.createElement('div'); el.id = 'relictip'; el.className = 'relictip'; el.dataset.r = r;
   el.style.cssText = `left:${x}px;top:${by + 10}px;--rc:${R.col};--ax:${Math.round(bx + bw / 2 - x - 6)}px`;
-  el.innerHTML = `<strong class="rtn">${R.name}</strong>${R.text}`;
+  el.innerHTML = `<strong class="rtn">${R.name}</strong>${relicRankHTML(r)}${R.text}`;
   $('#fx').appendChild(el);
 }
 document.addEventListener('pointerdown', ev => { const tip = document.getElementById('relictip'); if (tip && !ev.target.closest('.relic, #relictip')) tip.remove(); }, true);
@@ -9747,9 +9794,9 @@ function render() {
   } else if (ph === 'reward' && G.reward.stage === 'relics') {
     const R = G.reward;
     html = topbar(TR('Récompense de boss', 'Boss reward')) + `<div class="veil">
-      <div class="bigtitle"><span class="k">宝</span>${TR('Talisman rare', 'Rare talisman')}</div>
+      <div class="bigtitle"><span class="k">宝</span>${R.relics.some(r => RTIER(r) === 4) ? TR('Talisman légendaire', 'Legendary talisman') : TR('Talisman rare', 'Rare talisman')}</div>
       <p class="lead" style="font-size:16px">${TR('Choisis un talisman parmi ces trois.', 'Choose one of these three talismans.')}</p>
-      <div class="rwrelics">${R.relics.map((r, i) => `<button class="rwrel" data-act="rpick" data-i="${i}" style="--rc:${RELICS[r].col}"><i>${relicIco(r)}</i><b>${RELICS[r].name}</b><small>${RELICS[r].text}</small></button>`).join('')}</div>
+      <div class="rwrelics">${R.relics.map((r, i) => `<button class="rwrel${RTIER(r) === 4 ? ' leg' : ''}" data-act="rpick" data-i="${i}" style="--rc:${RELICS[r].col}"><i>${relicIco(r)}</i><b>${RELICS[r].name}</b>${relicRankHTML(r)}<small>${RELICS[r].text}</small></button>`).join('')}</div>
       <button class="cta ghost" data-act="skip">${TR('Retour', 'Back')}</button></div>`;
   } else if (ph === 'reward' && (G.reward.gold || G.reward.list) && G.reward.stage !== 'cards') {
     const R = G.reward;
@@ -9830,7 +9877,7 @@ function render() {
       <div class="hand">${handHTML}</div>`;
   }
   if (G.overlay) html += deckOverlayHTML();
-  if (G.relicPop && G.relicPop.length && !['title', 'select', 'player', 'enemy'].includes(G.phase)) { const r = G.relicPop[0], R = RELICS[r]; html += `<div class="relicpop" role="dialog" aria-modal="true" aria-label="${TR('Nouveau talisman', 'New talisman')}"><div class="rpcard" style="--rc:${R.col}"><small>${TR('Nouveau talisman', 'New talisman')}</small><div class="rpico">${relicIco(r)}</div><b>${R.name}</b><p>${R.text}</p><button class="cta" data-act="relic-ok">${G.relicPop.length > 1 ? TR('Suivant', 'Next') : TR('Super !', 'Great!')}</button></div></div>`; }
+  if (G.relicPop && G.relicPop.length && !['title', 'select', 'player', 'enemy'].includes(G.phase)) { const r = G.relicPop[0], R = RELICS[r]; html += `<div class="relicpop" role="dialog" aria-modal="true" aria-label="${TR('Nouveau talisman', 'New talisman')}"><div class="rpcard" style="--rc:${R.col}"><small>${TR('Nouveau talisman', 'New talisman')}</small><div class="rpico">${relicIco(r)}</div><b>${R.name}</b>${relicRankHTML(r)}<p>${R.text}</p><button class="cta" data-act="relic-ok">${G.relicPop.length > 1 ? TR('Suivant', 'Next') : TR('Super !', 'Great!')}</button></div></div>`; }
   if (G.itemPop && G.map) html += itemPopHTML();
   if (G.coll) html += collHTML();
   $('#ui').innerHTML = html;
@@ -10246,6 +10293,10 @@ document.addEventListener('click', ev => {
   else if (act === 'dev-shop') openShop();
   else if (act === 'dev-foes') { devFoes = !devFoes; render(); }
   else if (act === 'dev-foe') { const k = t.dataset.k, E = ENEMIES[k]; devFoes = false; startFight([k], 'Combat dev', E.boss ? 'boss' : E.elite ? 'elite' : 'combat'); }
+  else if (act === 'brush-on') { if (G.phase === 'map' && brushReady()) { brushSel = 'pick'; render(); } }
+  else if (act === 'brush-off') { brushSel = null; render(); }
+  else if (act === 'brush-node') { if (G.phase === 'map' && brushSel && brushNodes().includes(t.dataset.id)) { brushSel = t.dataset.id; render(); } }
+  else if (act === 'brush-type') { const ty = t.dataset.k; if (G.phase === 'map' && brushPaint(brushSel, ty)) { sfx('talisman'); saveRun(); render(); toast(TR(`Le pinceau glisse sur la carte : ${NODE[ty].name} !`, `The brush glides over the map: ${NODE[ty].name}!`)); } }
   else if (act === 'node') { if (G.phase === 'map' && !G.overlay) enterNode(t.dataset.id); }
   else if (act === 'relic') { kzRelicTip(t); }
   else if (act === 'target') {
@@ -10317,7 +10368,7 @@ $('#rotate-skip').addEventListener('click', () => { rotateSkipped = true; fit();
 window.addEventListener('resize', fit);
 setZone('racines');
 kzGfxApply(); newRun(); fit(); render(); requestAnimationFrame(loop);
-window.__sylvaria = { heroPose, heroPoseEnd, wpnImg, ENC, CARDS, upDef, impactPlayer, spcPick, bossAI, SPC, makeEnemy, RELICS, RTIER, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun, setDiff, get DIFF() { return DIFF; }, cycSel, setCycSel, cycUnl, cycWon, cycStart, cycWin, DF, enemyAtkValue, rollCards, bitterAge: () => bitterAge(), bossKey, bossPlace, EVENTS, ENEMIES, intentText, bossRelics, openDeck, cardHTML, genieStart, GENIE_OPTS, dmgCalc, randomRelic, openShop };
+window.__sylvaria = { heroPose, heroPoseEnd, wpnImg, ENC, CARDS, upDef, impactPlayer, spcPick, bossAI, SPC, makeEnemy, RELICS, RTIER, brushNodes, get brushSel() { return brushSel; }, season, dailyDef, startDaily, dailyState, dailyShareText, dayKey, DAILY_MODS, ITEMS, useItem, addItem, bag, rollItem, get G() { return G; }, get mus() { return musKey + (musEl ? (musEl.paused ? ":paused" : ":playing") : ""); }, get busy() { return busy; }, playCard, endTurn, startFight, setZone, enterNode, reachable, goMap, newRun, genMap, assignTypes, render: (...a) => render(...a), CARDS, HEROES, poolFor, winFight, continueRun, saveRun, setDiff, get DIFF() { return DIFF; }, cycSel, setCycSel, cycUnl, cycWon, cycStart, cycWin, DF, enemyAtkValue, rollCards, bitterAge: () => bitterAge(), bossKey, bossPlace, EVENTS, ENEMIES, intentText, bossRelics, openDeck, cardHTML, genieStart, GENIE_OPTS, dmgCalc, randomRelic, openShop };
 
 /* ---------- Musique ---------- */
 const MUSIC = { accueil: 'music/accueil.mp3', combat: 'music/combat.mp3', elite: 'music/elite.mp3', boss0: 'music/boss1.mp3', boss1: 'music/boss2.mp3', boss2: 'music/boss3.mp3', fin: 'music/fin.mp3', mystere: 'music/mystere.mp3', camp: 'music/camp.mp3', marchand: 'music/marchand.mp3', defaite: 'music/defaite.mp3' };
@@ -10581,6 +10632,8 @@ const MECH_TIPS = [
   { id: 'grond8', when: () => tutoFight() && G.hero === 'wawa' && !!document.querySelector('.g-wawa'), target: () => document.querySelector('.g-wawa'),
     text: () => TR('Nouveau : chaque carte d’<b>Attaque</b> de Wawa donne <b>+1 Grondement</b>, et le <b>Séisme</b> se déclenche dès <b>8</b> Grondement (au lieu de 10). Frappe pour faire trembler la terre !', 'New: each <b>Attack</b> card Wawa plays gives <b>+1 Rumble</b>, and the <b>Quake</b> now triggers at <b>8</b> Rumble (instead of 10). Strike to make the earth shake!') },
   /* v177 : vente de cartes chez Ricanou (bulle montrée une fois, hors combat) */
+  { id: 'pinceau', map: true, when: () => G.phase === 'map' && !G.overlay && !(G.relicPop && G.relicPop.length) && !brushSel && !!document.querySelector('[data-act="brush-on"]'), target: () => document.querySelector('[data-act="brush-on"]'),
+    text: () => TR('Le <b>Pinceau de Shinroku</b> est un talisman <b>légendaire</b> : une fois par run, touche ce bouton, choisis une case devant toi et transforme-la en ce que tu veux.', '<b>Shinroku’s Brush</b> is a <b>legendary</b> talisman: once per run, tap this button, pick a space ahead of you and turn it into whatever you want.') },
   { id: 'vente', shop: true, when: () => G.phase === 'shop' && !G.overlay && !!document.querySelector('[data-act="buy-sell"]:not([disabled])'), target: () => document.querySelector('[data-act="buy-sell"]'),
     text: () => TR('Nouveau : <b>Ricanou rachète une carte</b> par visite. Plus elle est rare, plus elle rapporte de graines (Commune 20, Peu commune 35, Rare 60, Légendaire 100, +10 par amélioration). Pratique pour alléger ton deck. Tu peux trier tes cartes en haut de la liste.', 'New: <b>Ricanou buys one card</b> per visit. The rarer it is, the more seeds it brings (Common 20, Uncommon 35, Rare 60, Legendary 100, +10 per upgrade). Handy to slim down your deck. You can sort your cards at the top of the list.') },
   { id: 'speciale', when: () => tutoFight() && !!mFoe(e => e.intent && e.intent.spc), target: mFoeEl(e => e.intent && e.intent.spc),
@@ -10734,7 +10787,7 @@ const TUTO = (() => {
     tick, skip() { if (on) skipAll(); },
     mtick() {
       if (on || !G || !menuBox.hidden || tutoOff()) return;
-      if (cur && cur.tip) { if (!['player', 'enemy'].includes(G.phase) && !(cur.tip.shop && G.phase === 'shop' && !G.overlay)) { cur = null; hide(); } return; }
+      if (cur && cur.tip) { if (!['player', 'enemy'].includes(G.phase) && !(cur.tip.shop && G.phase === 'shop' && !G.overlay) && !(cur.tip.map && cur.tip.when())) { cur = null; hide(); } return; }
       if (document.querySelector('#fx .banner') || Date.now() - (MECH.t0 || 0) < 2200) { clearTimeout(TUTO._mt); TUTO._mt = setTimeout(TUTO.mtick, 700); return; }
       let ms = {}; try { ms = JSON.parse(localStorage.getItem(MTIPS_KEY) || '{}'); } catch (e) {}
       for (const t of MECH_TIPS) if (!ms[t.id] && t.when()) { ms[t.id] = 1; try { localStorage.setItem(MTIPS_KEY, JSON.stringify(ms)); } catch (e) {} cur = { tip: t }; show(t, true); return; }
